@@ -2,6 +2,4 @@
 
 # shellcheck source=./_/husky.sh
 
-PATH="/usr/local/bin:$PATH"
-
-npx --no-install commitlint --edit "$1"
+pnpm exec commitlint --edit "$1"

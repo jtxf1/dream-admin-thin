@@ -12,9 +12,9 @@ allowedDeprecatedVersions:
   abab: "*"
   glob: "*"
 
-peerDependencyRules:
-  allowedVersions:
-    eslint: "9"
+overrides:
+  "eslint:peer": ">=9"
+  'sass:peer': '^1.70.0'
 
 allowBuilds:
   "@parcel/watcher": true
