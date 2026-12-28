@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useGenerator, useDetail } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -10,6 +11,7 @@ defineOptions({
   name: "Generator"
 });
 
+const { t } = useI18n();
 const { toDetail } = useDetail();
 const formRef = ref();
 const {
@@ -39,10 +41,15 @@ const {
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
       @submit.prevent
     >
-      <el-form-item label="表名" prop="name">
+      <el-form-item
+        :label="t('pages.monitor.generator.fields.tableName')"
+        prop="name"
+      >
         <el-input
           v-model="form.name"
-          placeholder="请输入表名"
+          :placeholder="
+            t('pages.monitor.generator.search.tableNamePlaceholder')
+          "
           clearable
           class="!w-[180px]"
           @keyup.enter="onSearch"
@@ -55,15 +62,19 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="代码生成" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.monitor.generator.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
         <el-button
           type="success"
@@ -71,7 +82,7 @@ const {
           :disabled="changeList.length <= 0"
           @click="syncCode(null)"
         >
-          同步
+          {{ t("pages.monitor.generator.actions.sync") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -110,12 +121,12 @@ const {
                     id: row.tableName,
                     name: 'TabQueryDetail',
                     path: 'queryDetail',
-                    title: '预览',
+                    title: t('pages.monitor.generator.actions.preview'),
                     apiName: row.remark
                   })
                 "
               >
-                预览
+                {{ t("pages.monitor.generator.actions.preview") }}
               </el-button>
               <el-button
                 class="reset-margin"
@@ -124,7 +135,7 @@ const {
                 :size="size"
                 @click="downloadCode(row.tableName)"
               >
-                下载
+                {{ t("pages.monitor.generator.actions.download") }}
               </el-button>
               <el-button
                 class="reset-margin"
@@ -136,12 +147,12 @@ const {
                     id: row.tableName,
                     name: 'TabQueryPreview',
                     path: 'preview',
-                    title: '配置',
+                    title: t('pages.monitor.generator.actions.config'),
                     apiName: row.remark
                   })
                 "
               >
-                配置
+                {{ t("pages.monitor.generator.actions.config") }}
               </el-button>
               <el-button
                 class="reset-margin"
@@ -151,7 +162,7 @@ const {
                 :disabled="!row.previewType"
                 @click="generateCode(row.tableName)"
               >
-                生成
+                {{ t("pages.monitor.generator.actions.generate") }}
               </el-button>
             </div>
           </template>

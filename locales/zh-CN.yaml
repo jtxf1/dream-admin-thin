@@ -1,26 +1,80 @@
+common:
+  confirm: 确认
+  cancel: 取消
+  save: 保存
+  add: 新增
+  edit: 编辑
+  delete: 删除
+  search: 搜索
+  reset: 重置
+  refresh: 刷新
+  expand: 展开
+  collapse: 折叠
+  expandAll: 全部展开
+  collapseAll: 全部折叠
+  selectAll: 全选
+  unselectAll: 全不选
+  invert: 反选
+  clear: 清空
+  close: 关闭
+  back: 返回
+  retry: 重试
+  export: 导出数据
+  loading: 加载中...
+  fullscreen: 全屏
+  exitFullscreen: 退出全屏
+  backHome: 返回首页
+  confirmAction: 是否确认执行{action}操作？
+  submit: 提交
+  operation: 操作
+  status: 状态
+  createTime: 创建时间
+  createDate: 创建日期
+  updateTime: 更新时间
+  sort: 排序
+  remark: 备注
+  description: 描述
+  name: 名称
+  yes: 是
+  no: 否
+  enable: 启用
+  disable: 停用
+  active: 激活
+  locked: 锁定
+  male: 男
+  female: 女
+  selectPlaceholder: 请选择
+  systemTip: 系统提示
+  ok: 确定
+  copy: 复制
+  all: 全部
+  success: 成功
+  failed: 失败
+  dateShortcuts:
+    today: 今天
+    yesterday: 昨天
+    dayBeforeYesterday: 前天
+    thisWeek: 本周
+    lastWeek: 上周
+    thisMonth: 本月
+    lastMonth: 上个月
+    thisYear: 本年
+  messages:
+    exportSuccess: 导出成功
+    exportFailed: 导出失败，请稍后重试
+    fetchFailed: 获取数据失败，请稍后重试
+    loadFailed: 加载数据失败，请重试
+    addFailed: 新增失败，请稍后重试
+    editFailed: 编辑失败，请稍后重试
+    deleteFailed: 删除失败，请稍后重试
+    operationFailed: 操作失败：{error}
+    unknownError: 未知错误
+    saveSuccess: 保存成功
+language:
+  zh: 简体中文
+  en: English
 buttons:
   userInfo: 个人信息
-  hsfullscreen: 全屏
-  hsexitfullscreen: 退出全屏
-  hsrefreshRoute: 刷新路由
-  hsadd: 新增
-  hsmark: 标记/取消
-  hssave: 保存
-  hssearch: 搜索
-  hsexpendAll: 全部展开
-  hscollapseAll: 全部折叠
-  hssystemSet: 打开项目配置
-  hsdelete: 删除
-  hsreload: 重新加载
-  hscloseCurrentTab: 关闭当前标签页
-  hscloseLeftTabs: 关闭左侧标签页
-  hscloseRightTabs: 关闭右侧标签页
-  hscloseOtherTabs: 关闭其他标签页
-  hscloseAllTabs: 关闭全部标签页
-  hswholeFullScreen: 全屏
-  hswholeExitFullScreen: 退出全屏
-  hscontentFullScreen: 内容区全屏
-  hscontentExitFullScreen: 内容区退出全屏
   pureLoginOut: 退出系统
   pureLogin: 登录
   pureOpenSystemSet: 打开系统配置
@@ -54,28 +108,28 @@ panel:
   pureClearCache: 清空缓存
   pureOverallStyle: 整体风格
   pureOverallStyleLight: 浅色
-  pureOverallStyleLightTip: 清新启航，点亮舒适的工作界面
+  pureOverallStyleLightTip: 清新明亮，营造舒适的工作界面
   pureOverallStyleDark: 深色
-  pureOverallStyleDarkTip: 月光序曲，沉醉于夜的静谧雅致
+  pureOverallStyleDarkTip: 静谧优雅，适合夜间使用
   pureOverallStyleSystem: 自动
-  pureOverallStyleSystemTip: 同步时光，界面随晨昏自然呼应
+  pureOverallStyleSystemTip: 跟随系统设置，自动切换明暗主题
   pureThemeColor: 主题色
   pureLayoutModel: 导航模式
-  pureVerticalTip: 左侧菜单，亲切熟悉
-  pureHorizontalTip: 顶部菜单，简洁概览
-  pureMixTip: 混合菜单，灵活多变
+  pureVerticalTip: 左侧菜单，符合常见操作习惯
+  pureHorizontalTip: 顶部菜单，信息一目了然
+  pureMixTip: 混合菜单，兼顾层级与效率
   pureStretch: 页宽
   pureStretchFixed: 固定
-  pureStretchFixedTip: 紧凑页面，轻松找到所需信息
+  pureStretchFixedTip: 紧凑布局，快速定位所需信息
   pureStretchCustom: 自定义
   pureStretchCustomTip: 最小1280、最大1600
   pureTagsStyle: 页签风格
   pureTagsStyleSmart: 灵动
-  pureTagsStyleSmartTip: 灵动标签，添趣生辉
+  pureTagsStyleSmartTip: 灵动标签，轻巧有趣
   pureTagsStyleCard: 卡片
   pureTagsStyleCardTip: 卡片标签，高效浏览
   pureTagsStyleChrome: 谷歌
-  pureTagsStyleChromeTip: 谷歌风格，经典美观
+  pureTagsStyleChromeTip: 经典美观的浏览器标签风格
   pureInterfaceDisplay: 界面显示
   pureGreyModel: 灰色模式
   pureWeakModel: 色弱模式
@@ -134,10 +188,11 @@ status:
   pureNoTodo: 暂无待办
 login:
   username: 账号
+  usernameRuleReg: 用户名长度应为3-20位字母、数字或下划线
   password: 密码
   verifyCode: 验证码
   remember: 天内免登录
-  rememberInfo: 勾选并登录后，规定天数内无需输入用户名和密码会自动登入系统
+  rememberInfo: 勾选并登录后，规定天数内无需输入用户名和密码即可自动登录系统
   sure: 确认密码
   forget: 忘记密码？
   login: 登录
@@ -153,11 +208,11 @@ login:
   smsVerifyCode: 短信验证码
   back: 返回
   test: 模拟测试
-  tip: 扫码后点击"确认"，即可完成登录
+  tip: 扫码后点击“确认”，即可完成登录
   definite: 确定
   loginSuccess: 登录成功
   registerSuccess: 注册成功
-  tickPrivacy: 请勾选隐私政策
+  tickPrivacy: 请先勾选隐私政策
   readAccept: 我已仔细阅读并接受
   privacyPolicy: 《隐私政策》
   getVerifyCode: 获取验证码
@@ -169,16 +224,1059 @@ login:
   verifyCodeSixReg: 请输入6位数字验证码
   phoneReg: 请输入手机号码
   phoneCorrectReg: 请输入正确的手机号码格式
-  passwordRuleReg: 密码格式应为5-12位数字、字母、符号的任意两种组合
+  passwordRuleReg: 密码格式应为6-18位数字、字母、符号的任意两种组合
   passwordSureReg: 请输入确认密码
-  passwordDifferentReg: 两次密码不一致！
+  passwordDifferentReg: 两次输入的密码不一致！
   passwordUpdateReg: 修改密码成功
-
-  pureUsername: 账号
-  purePassword: 密码
-  pureLogin: 登录
-  pureLoginSuccess: 登录成功
-  pureLoginFail: 登录失败
-  pureUsernameReg: 请输入账号
-  purePassWordReg: 请输入密码
-  purePassWordRuleReg: 密码格式应为8-18位数字、字母、符号的任意两种组合
+  validationError: 输入信息有误，请检查后重试
+  networkError: 网络连接失败，请检查网络后重试
+  authenticationError: 登录状态已失效，请重新登录
+  unknownError: 登录失败，请稍后重试
+components:
+  tableBar:
+    title: 列表
+    loose: 宽松
+    default: 默认
+    compact: 紧凑
+    columnSetting: 列设置
+    density: 密度
+    columns: 列展示
+  deptTree:
+    title: 菜单分配
+    placeholder: 请输入部门名称
+  cropper:
+    tip: 温馨提示：右键上方裁剪区可开启功能菜单
+    imageSize: 图像大小：{width} × {height} 像素
+    fileSize: 文件大小：{size}（{bytes} 字节）
+  error:
+    message: 加载失败，请稍后重试
+  iconSelect:
+    placeholder: 搜索图标
+    empty: "{keyword} 图标不存在"
+  animateSelector:
+    placeholder: 请选择动画
+    empty: "{keyword} 动画不存在"
+  typeIt:
+    invalidElement: 请确保有且只有一个 class 为 'type-it' 的元素
+  datePicker:
+    lastWeek: 最近1周
+    lastMonth: 最近1个月
+    last3Months: 最近3个月
+    startTime: 开始时间
+    endTime: 结束时间
+  sse:
+    title: SSE 消息订阅
+    connectionFailed: SSE 连接失败
+    authFailed: 获取认证信息失败
+    connected: SSE 连接已建立
+    connectionError: "连接或消息错误: {type}"
+    connectError: "连接失败: {message}"
+  line:
+    usageRate: 使用率 (%)
+  upload:
+    attachment: 附件
+    attachmentRequired: 附件不能为空
+    dropTip: 可点击或拖拽上传
+    sqlTip: 上传后，系统会自动执行 SQL 脚本
+    submit: 提交
+    submitSuccess: 提交成功
+    submitFailed: 提交失败
+    submitError: 提交异常 {error}
+layout:
+  notice:
+    message1Title: 小铭 评论了你
+    message1Desc: 诚在于心，信在于行，诚信在于心行合一。
+    today: 今天
+    message2Title: 李白 回复了你
+    message2Desc: 长风破浪会有时，直挂云帆济沧海。
+    yesterday: 昨天
+    message3Title: 标题
+    message3Desc: 请将鼠标移动到此处，以便测试超长消息的显示效果。本例中描述最多显示两行，超出部分将被省略，并可通过悬浮提示查看完整内容
+    time: 时间
+    todo1Title: 第三方紧急代码变更
+    todo1Desc: 小林提交于 2024-05-10，需在 2024-05-11 前完成代码变更任务
+    dueSoon: 马上到期
+    todo2Title: 版本发布
+    todo2Desc: 指派小铭于 2024-06-18 前完成更新并发布
+    elapsed8Days: 已耗时 8 天
+    todo3Title: 新功能开发
+    todo3Desc: 开发多租户管理
+    inProgress: 进行中
+    todo4Title: 任务名称
+    todo4Desc: 任务需要在 2030-10-30 10:00 前启动
+    notStarted: 未开始
+pages:
+  about:
+    description: vue-dream-admin 是一款开源免费、开箱即用的中后台管理系统模板，完全采用 ECMAScript 模块（ESM）规范编写和组织代码，并使用 Vue 3、Vite、Element Plus、TypeScript、Pinia、Tailwind CSS 等主流技术开发。
+    platformInfo: 平台信息
+    productionDeps: 生产环境依赖
+    devDeps: 开发环境依赖
+    currentVersion: 当前版本
+    buildTime: 最后编译时间
+    nodeVersion: 推荐 node 版本
+    pnpmVersion: 推荐 pnpm 版本
+    fullRepo: 完整版代码地址
+    fullRepoLink: 完整版代码链接
+    thinRepo: 精简版代码地址
+    thinRepoLink: 精简版代码链接
+    docs: 文档地址
+    docsLink: 文档链接
+    preview: 预览地址
+    previewLink: 预览链接
+  welcome:
+    demandCount: 需求人数
+    questionCount: 提问数量
+    resolvedCount: 解决数量
+    satisfaction: 用户满意度
+    running: 运行
+    remaining: 剩余
+    os: 系统
+    cpu: CPU
+    memory: 内存
+    disk: 硬盘
+    gpu: 显卡
+    swap: 交换区
+    gauge:
+      memory: 内存
+      swap: 交换空间
+      systemMonitor: 系统监控
+  editor:
+    richText: 富文本编辑器
+    preview: 编辑器内容预览
+    defaultContent: 仅提供代码参考，暂不可上传图片，可根据实际业务改写
+    placeholder: 请输入内容...
+    codeIntro: 编辑器组件，采用开源的
+    basicUsage: 基础用法
+  error:
+    forbidden:
+      title: "403"
+      message: 抱歉，你无权访问该页面
+    notFound:
+      title: "404"
+      message: 抱歉，你访问的页面不存在
+    serverError:
+      title: "500"
+      message: 抱歉，服务器出错了
+  system:
+    user:
+      actions:
+        addUser: 新增用户
+        deleteUser: 删除用户
+        editUser: 编辑用户
+        getCode: 获取验证码
+        modify: 修改
+        resetPassword: 重置密码
+        uploadAvatar: 上传头像
+      dialogs:
+        batchResetPasswordConfirmPrefix: "确定要重置选中的 "
+        batchResetPasswordConfirmSuffix: " 个用户的密码吗？"
+        batchResetPasswordTitle: 批量重置密码
+        changeEmailTitle: 更换 {name} 用户的邮箱
+        resetPasswordConfirmPrefix: "确定要重置 "
+        resetPasswordConfirmSuffix: " 用户的密码吗？"
+        resetPasswordTip: 重置后密码将恢复为默认值
+        resetPasswordTitle: 重置 {name} 用户的密码
+        statusConfirm: 确认要<strong>{action}</strong><strong style='color:var(--el-color-primary)'>{name}</strong>用户吗?
+        uploadAvatarTitle: 裁剪、上传头像
+      fields:
+        action: 行为
+        avatar: 用户头像
+        belongDept: 归属部门
+        browser: 浏览器
+        codeLabel: 验证码：
+        confirmPasswordLabel: 请确认新密码：
+        currentPasswordLabel: 当前密码：
+        dept: 部门
+        email: 邮箱
+        gender: 性别
+        ipSource: IP来源
+        job: 岗位
+        newEmailLabel: 新邮箱：
+        newPasswordLabel: 请输入新密码：
+        nickName: 用户昵称
+        nickNameLabel: 昵称
+        oldPasswordLabel: 请输入旧密码：
+        password: 用户密码
+        phone: 手机号码
+        phoneLabel: 手机号
+        role: 角色
+        roleList: 角色列表
+        selection: 勾选列
+        time: 请求耗时
+        userGender: 用户性别
+        userId: 用户编号
+        userStatus: 用户状态
+        username: 用户名称
+      info:
+        changeEmail: 修改邮箱
+        changePassword: 修改密码
+        dept: 所属部门
+        editAvatar: 编辑头像
+        email: 用户邮箱
+        loginAccount: 登录账号
+        logsTab: 操作日志
+        nickNameTip: ⚠️用户昵称不作为登录使用
+        personalInfo: 个人信息
+        phoneTip: ⚠️手机号码不能重复
+        profileTab: 用户资料
+        saveConfig: 保存配置
+        securitySettings: 安全设置
+      messages:
+        addSuccess: 您新增了用户名称为 {name} 的这条数据
+        addUserFailed: 新增用户失败，请稍后重试
+        avatarUpdateFailed: 更新头像失败
+        avatarUpdateInfoFailed: 更新头像信息失败，请稍后重试
+        avatarUpdateSuccess: 更新头像成功
+        avatarUploadFailed: 上传头像失败，请稍后重试
+        avatarUploadSuccess: 上传头像成功
+        batchDeleteFailed: 批量删除用户失败，请稍后重试
+        batchDeleteSuccess: 已删除用户编号为 {ids} 的数据
+        batchResetPasswordFailed: 批量重置密码失败，请稍后重试
+        batchResetPasswordSuccess: 已成功重置 {count} 个用户的密码
+        codeError: 验证码错误：{error}
+        deleteConfirm: 是否确认删除用户编号为 {id} 的这条数据
+        deleteFailed: 删除用户失败，请稍后重试
+        deleteSuccess: 您删除了用户编号为 {id} 的这条数据!
+        deptTreeFetchFailed: 获取部门树数据失败
+        editSuccess: 您编辑了用户名称为 {name} 的这条数据
+        editUserFailed: 编辑用户失败，请稍后重试
+        emailInvalid: email格式错误
+        emailRequired: email必填
+        emailUpdateSuccess: 已成功更换 {name} 用户的邮箱
+        fetchUsersFailed: 获取用户列表失败，请稍后重试
+        initFailedDetail: 初始化数据失败：{error}
+        jobFetchFailed: 获取岗位数据失败
+        jobFetchFailedDetail: 获取岗位数据失败：{error}
+        passwordMismatch: 两次密码不一致
+        passwordUpdateSuccess: 已成功修改 {name} 用户的密码
+        resetPasswordFailed: 重置密码失败，请稍后重试
+        resetPasswordSuccess: 已成功重置 {name} 用户的密码
+        roleFetchFailed: 获取角色数据失败
+        roleFetchFailedDetail: 获取角色数据失败：{error}
+        selectUsersToDelete: 请先选择要删除的用户
+        selectUsersToReset: 请先选择要重置密码的用户
+        statusUpdateSuccess: 已成功修改用户状态
+        submitError: 提交异常 {error}
+        verificationCodeSent: 验证码发送成功
+      passwordStrength:
+        medium: 一般
+        strong: 强
+        veryStrong: 非常强
+        veryWeak: 非常弱
+        weak: 弱
+      placeholders:
+        code: 请输入验证码
+        confirmPassword: 请确认新密码
+        currentPassword: 请输入当前密码
+        dept: 请选择归属部门
+        email: 请输入邮箱
+        newPassword: 请输入新密码
+        nickName: 请输入用户昵称
+        oldPassword: 请输入旧密码
+        password: 请输入用户密码
+        phone: 请输入手机号
+        remark: 请输入备注信息
+        username: 请输入用户名称
+      rules:
+        codeLength: 验证码长度为6位
+        codeRequired: 验证码为必填项
+        confirmPasswordRequired: 确认新密码为必填项
+        deptRequired: 部门为必填项
+        emailInvalid: 请输入正确的邮箱格式
+        emailRequired: 邮箱为必填项
+        jobRequired: 岗位为必填项
+        newPasswordRequired: 新密码为必填项
+        nickNameInvalid: 昵称长度应在2-20个字符之间，支持中英文、数字和下划线
+        nickNameLength: 昵称长度应为 4 到 12 个字符
+        nickNameRequired: 用户昵称为必填项
+        nickNameShortRequired: 昵称为必填项
+        oldPasswordRequired: 旧密码为必填项
+        passwordInvalid: 密码长度应在6-18个字符之间，支持字母、数字和特殊字符
+        passwordLength: 密码长度应在6-18个字符之间
+        passwordNotMatch: 两次输入的密码不一致
+        passwordRequired: 用户密码为必填项
+        phoneInvalid: 请输入正确的手机号码格式
+        phoneRequired: 手机号为必填项
+        roleRequired: 角色为必填项
+        usernameInvalid: 用户名长度应在3-20个字符之间，支持英文、数字和下划线
+        usernameRequired: 用户名称为必填项
+      search:
+        status: 状态：
+        userName: 用户名称：
+        userNamePlaceholder: 请输入用户名或邮箱
+      title: 用户管理
+    dept:
+      actions:
+        addDept: 新增部门
+        deleteDept: 删除部门
+        editDept: 编辑部门
+      fields:
+        higherDept: 上级部门
+        name: 部门名称
+        status: 部门状态
+      messages:
+        addSuccess: 您新增了部门名称为{name}的这条数据
+        deleteConfirm: 是否确认删除部门名称为{name}的这条数据
+        deleteFailed: 删除部门失败：{error}
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个部门吗?
+        deleteSelectedSuccess: 已删除所选的部门
+        deleteSuccess: 您删除了部门名称为{name}的这条数据
+        editSuccess: 您编辑了部门名称为{name}的这条数据
+        fetchFailed: 获取部门数据失败：{error}
+        loadFailed: 加载部门数据失败：{error}
+        statusUpdateFailed: 修改部门状态失败：{error}
+        statusUpdateSuccess: 已成功修改部门状态
+        toggleStatusConfirm: 确认要<strong>{action}</strong><strong style='color:var(--el-color-primary)'>{name}</strong>部门吗?
+      placeholders:
+        higherDept: 请选择上级部门
+        name: 请输入部门名称
+        status: 请选择状态
+      rules:
+        emailFormat: 请输入正确的邮箱格式
+        nameLength: 部门名称长度应在2-20个字符之间，支持中英文、数字和下划线
+        nameRequired: 部门名称为必填项
+        phoneFormat: 请输入正确的手机号码格式
+      search:
+        nameLabel: 部门名称：
+        statusLabel: 状态：
+      title: 部门列表
+    role:
+      actions:
+        addRole: 新增角色
+        editRole: 编辑角色
+        modify: 修改
+      fields:
+        dataPermission: 数据权限
+        dataScope: 数据范围
+        level: 角色级别
+        name: 角色名称
+      messages:
+        addFailed: 新增角色失败，请稍后重试
+        addSuccess: 您新增了角色名称为{name}的这条数据
+        deleteConfirm: 是否确认删除角色名称为{name}的这条数据
+        deleteFailed: 删除角色失败，请稍后重试
+        deleteSuccess: 您删除了角色名称为{name}的这条数据
+        deptListFetchFailed: 获取部门列表失败
+        editFailed: 编辑角色失败，请稍后重试
+        editSuccess: 您编辑了角色名称为{name}的这条数据
+        fetchFailed: 获取角色数据失败：{error}
+        initFailed: 初始化数据失败，请稍后重试
+        invalidParams: 请求参数格式错误
+        invalidResponse: 返回数据格式错误
+        menuConfigFailed: 角色菜单配置失败，请稍后重试
+        menuConfigSuccess: 角色菜单配置成功
+        noData: 未找到角色数据
+      options:
+        all: 全部
+        currentLevel: 本级
+        custom: 自定义
+      placeholders:
+        dataScope: 请选择数据范围
+        dept: 请选择部门
+        level: 请输入角色级别
+        name: 请输入角色名称
+        remark: 请输入备注信息
+      rules:
+        nameLength: 角色名称长度应在2-20个字符之间，支持中英文、数字和下划线
+        nameRequired: 角色名称为必填项
+      search:
+        nameLabel: 角色名称：
+      title: 角色列表
+    menu:
+      actions:
+        addMenu: 新增菜单
+        modify: 修改
+      dialogs:
+        editMenu: 修改菜单
+      fields:
+        activeMenu: 菜单激活
+        auths: 权限标识
+        componentPath: 组件路径
+        enterTransition: 进场动画
+        extraIcon: 右侧图标
+        fixedTag: 固定标签页
+        frameLoading: 加载动画
+        frameSrc: 链接地址
+        hidden: 隐藏
+        hiddenTag: 标签页
+        keepAlive: 缓存页面
+        leaveTransition: 离场动画
+        menuIcon: 菜单图标
+        menuName: 菜单名称
+        menuSort: 菜单排序
+        menuType: 菜单类型
+        parentMenu: 上级菜单
+        redirect: 路由重定向
+        routeName: 路由名称
+        routePath: 路由路径
+        showMenu: 菜单
+        showParent: 父级菜单
+      messages:
+        addSuccess: 您新增了菜单名称为{name}的这条数据
+        deleteConfirm: 是否确认删除菜单名称为{name}的这条数据
+        deleteConfirmWithChildren: 是否确认删除菜单名称为{name}的这条数据。注意下级菜单也会一并删除，请谨慎操作
+        deleteFailed: 删除菜单失败：{error}
+        deleteSuccess: 您删除了菜单名称为{name}的这条数据
+        editSuccess: 您修改了菜单名称为{name}的这条数据
+        exportFailed: 导出菜单数据失败：{error}
+        exportSuccess: 您导出了菜单的数据
+        fetchFailed: 获取菜单数据失败：{error}
+      options:
+        fixedTag:
+          fixed: 固定
+          fixedTip: 当前菜单名称固定显示在标签页且不可关闭
+          unfixed: 不固定
+          unfixedTip: 当前菜单名称不固定显示在标签页且可关闭
+        frameLoading:
+          off: 关闭
+          offTip: 无首次加载动画
+          on: 开启
+          onTip: 有首次加载动画
+        hiddenTag:
+          allow: 允许
+          allowTip: 当前菜单名称或自定义信息允许添加到标签页
+          forbid: 禁止
+          forbidTip: 当前菜单名称或自定义信息禁止添加到标签页
+        keepAlive:
+          cache: 缓存
+          cacheTip: 会保存该页面的整体状态，刷新后会清空状态
+          noCache: 不缓存
+          noCacheTip: 不会保存该页面的整体状态
+        menuType:
+          button: 按钮
+          external: 外链
+          iframe: iframe
+          menu: 菜单
+        showLink:
+          hide: 隐藏
+          hideTip: 不会在菜单中显示
+          show: 显示
+          showTip: 会在菜单中显示
+        showParent:
+          hide: 隐藏
+          hideTip: 不会显示父级菜单
+          show: 显示
+          showTip: 会显示父级菜单
+      placeholders:
+        activeMenu: 请输入需要激活的菜单
+        auths: 请输入权限标识
+        componentPath: 请输入组件路径
+        enterTransition: 请选择页面进场加载动画
+        extraIcon: 菜单名称右侧的额外图标
+        frameSrc: 请输入 iframe 链接地址
+        leaveTransition: 请选择页面离场加载动画
+        menuName: 请输入菜单名称
+        parentMenu: 请选择上级菜单
+        redirect: 请输入默认跳转地址
+        routeName: 请输入路由名称
+        routePath: 请输入路由路径
+      rules:
+        nameRequired: 路由名称为必填项
+        pathRequired: 路由路径为必填项
+        titleRequired: 菜单名称为必填项
+      search:
+        titleLabel: 菜单名称：
+      title: 菜单管理
+    dict:
+      actions:
+        export: 导出
+      detailTitle: 字典详情列表
+      dialogs:
+        addDetailTitle: 新增字典详情
+        addTitle: 新增字典
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个字典吗?
+        editDetailTitle: 编辑字典详情
+        editTitle: 编辑字典
+      fields:
+        dict: 所属字典
+        label: 字典标签
+        name: 字典名称
+        value: 字典值
+      messages:
+        addDetailSuccess: 您新增了字典详情名称为{name}的这条数据
+        addSuccess: 您新增了字典名称为{name}的这条数据
+        deleteConfirm: 是否确认删除字典名称为{name}的这条数据
+        deleteDetailConfirm: 是否确认删除字典详情名称为{name}的这条数据
+        deleteDetailFailed: 删除字典详情失败：{error}
+        deleteDetailSuccess: 您删除了字典详情名称为{name}的这条数据
+        deleteFailed: 删除字典失败：{error}
+        deleteSelectedSuccess: 已删除所选的字典
+        deleteSuccess: 您删除了字典名称为{name}的这条数据
+        editDetailSuccess: 您编辑了字典详情名称为{name}的这条数据
+        editSuccess: 您编辑了字典名称为{name}的这条数据
+        exportFailed: 导出字典数据失败：{error}
+        fetchDetailFailed: 获取字典详情数据失败：{error}
+        fetchFailed: 获取字典数据失败：{error}
+      placeholders:
+        description: 请输入描述
+        detailDescription: 请输入字典描述
+        label: 请输入字典标签
+        name: 请输入字典名称
+        value: 请输入字典值
+      rules:
+        dictSortRequired: 字典排序为必填项
+        labelRequired: 字典标签为必填项
+        nameRequired: 字典名称为必填项
+        valueRequired: 字典值为必填项
+      search:
+        name: 字典名称：
+      title: 字典列表
+    job:
+      actions:
+        export: 导出
+      dialogs:
+        addTitle: 新增岗位
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个岗位吗?
+        editTitle: 编辑岗位
+        statusConfirm: 确认要<strong>{action}</strong><strong style='color:var(--el-color-primary)'>{name}</strong>岗位吗?
+      fields:
+        name: 岗位名称
+        status: 岗位状态
+      messages:
+        addSuccess: 您新增了岗位名称为{name}的这条数据
+        deleteConfirm: 是否确认删除岗位名称为{name}的这条数据
+        deleteFailed: 删除岗位失败：{error}
+        deleteSelectedSuccess: 已删除所选的岗位
+        deleteSuccess: 您删除了岗位名称为{name}的这条数据
+        dictFetchFailed: 获取字典数据失败：{error}
+        editSuccess: 您编辑了岗位名称为{name}的这条数据
+        exportFailed: 导出岗位数据失败：{error}
+        fetchFailed: 获取岗位数据失败：{error}
+        invalidParams: 请求参数格式错误
+        invalidResponse: 返回数据格式错误
+        noData: 未找到岗位数据
+        statusUpdateFailed: 修改岗位状态失败：{error}
+        statusUpdateSuccess: 已成功修改岗位状态
+      placeholders:
+        name: 请输入岗位名称
+      rules:
+        jobSortRequired: 岗位排序为必填项
+        nameRequired: 岗位名称为必填项
+      search:
+        name: 岗位名称：
+        status: 状态：
+        statusPlaceholder: 请选择状态
+      title: 岗位列表
+    jobs:
+      actions:
+        export: 导出
+        logs: 日志
+        recover: 恢复
+        run: 执行
+      dialogs:
+        addTitle: 新增定时任务
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个定时任务吗?
+        editTitle: 编辑定时任务
+        logsTitle: 定时任务日志列表
+        statusConfirm: 确认要<strong>{action}</strong><strong style='color:var(--el-color-primary)'>{name}</strong>任务吗?
+      fields:
+        beanName: Bean名称
+        description: 任务描述
+        email: 报警邮箱
+        exceptionDetail: 异常详情
+        id: 任务ID
+        jobName: 任务名称
+        methodName: 执行方法
+        params: 参数
+        pauseAfterFailure: 失败后暂停
+        personInCharge: 负责人
+        subTask: 子任务ID
+        time: 耗时
+      logs:
+        viewException: 查看异常详情
+      messages:
+        addSuccess: 您新增了定时任务名称为{name}的这条数据
+        deleteConfirm: 是否确认删除定时任务名称为{name}的这条数据
+        deleteFailed: 删除定时任务失败：{error}
+        deleteSelectedSuccess: 已删除所选的定时任务
+        deleteSuccess: 您删除了定时任务名称为{name}的这条数据
+        editSuccess: 您编辑了定时任务名称为{name}的这条数据
+        exportFailed: 导出定时任务数据失败：{error}
+        fetchFailed: 获取定时任务数据失败：{error}
+        recoverFailed: 恢复定时任务失败：{error}
+        recoverSuccess: 恢复成功
+        runFailed: 执行定时任务失败：{error}
+        runSuccess: 执行成功
+        statusUpdateFailed: 修改定时任务状态失败：{error}
+      placeholders:
+        beanName: 请输入Bean名称
+        cronExpression: 请输入cron表达式
+        description: 请输入任务描述
+        email: 请输入报警邮箱
+        jobName: 请输入任务名称
+        methodName: 请输入执行方法
+        params: 请输入参数内容
+        personInCharge: 请输入负责人
+        subTask: 请输入子任务ID
+      rules:
+        beanNameRequired: 执行方法为必填项
+        cronExpressionRequired: Cron表达式为必填项
+        descriptionRequired: 任务描述为必填项
+        jobNameRequired: 任务名称为必填项
+        methodNameRequired: 执行方法为必填项
+        personInChargeRequired: 负责人为必填项
+      search:
+        createDate: 创建日期：
+        jobName: 任务名称：
+        logType: 日志类型
+      title: 定时任务列表
+  monitor:
+    generator:
+      actions:
+        config: 配置
+        download: 下载
+        generate: 生成
+        preview: 预览
+        saveAndGenerate: 保存&生成
+        sync: 同步
+      fields:
+        apiAlias: 接口名称
+        apiCover: 后端代码
+        apiPath: 接口目录
+        author: 作者名称
+        charset: 字符编码集
+        columnName: 字段名称
+        columnRemark: 字段描述
+        columnType: 字段类型
+        cover: 是否覆盖
+        dictName: 关联字典
+        engine: 数据库引擎
+        formShow: 表单
+        formType: 表单类型
+        listShow: 列表
+        moduleName: 模块名称
+        notNull: 必填
+        pack: 至于包下
+        path: 前端路径
+        prefix: 去表前缀
+        queryType: 查询方式
+        tableName: 表名
+        webCover: 前端代码
+      messages:
+        generateSuccess: 生成成功
+        offlineSuccess: "{name}已被强制下线"
+        saveAndGenerateSuccess: 保存&生成成功
+        syncSuccess: 同步成功
+      options:
+        date: 日期框
+        input: 文本框
+        number: 数字框
+        password: 密码框
+        radio: 单选框
+        select: 下拉框
+        textarea: 文本域
+      preview:
+        apiAliasPlaceholder: 请输入接口名称
+        apiAliasTip: 接口的名称，用于控制器与接口文档中
+        apiPathPlaceholder: 请输入接口目录
+        apiPathTip: Api存放路径[src/api]，为空则自动生成路径
+        authorPlaceholder: 请输入作者名称
+        authorTip: 类上面的作者名称
+        coverTip: 谨防误操作，请慎重选择
+        fieldConfigTitle: 字段配置：{id}
+        generateConfig: 生成配置
+        moduleNamePlaceholder: 请输入模块名称
+        moduleNameTip: 模块的名称，请选择项目中已存在的模块
+        packPlaceholder: 请输入包名
+        packTip: 项目包的名称，生成的代码放到哪个包里面
+        pathPlaceholder: 请输入前端路径
+        pathTip: 输入views文件夹下的目录，不存在即创建
+        prefixPlaceholder: 请输入去表前缀
+        prefixTip: 默认不去除表前缀，可自定义
+      rules:
+        apiAliasRequired: 接口名称不能为空
+        authorRequired: 部门名称为必填项
+        coverRequired: 不能为空
+        packRequired: 包路径不能为空
+        pathRequired: 前端路径不能为空
+      search:
+        tableNamePlaceholder: 请输入表名
+      title: 代码生成
+    log:
+      actions:
+        clearLog: 清空日志
+        viewException: 查看异常详情
+      expand:
+        requestMethod: "请求方法: {method}"
+        requestParams: "请求参数: {params}"
+      fields:
+        browser: 浏览器类型
+        exceptionDetail: 异常详情
+        logType: 日志类型
+        loginAddress: 登录地点
+        loginIp: 登录 IP
+        operationTime: 操作时间
+        requestTime: 请求耗时
+        requestType: 请求类型
+        username: 用户名
+      messages:
+        clearConfirm: 确定要删除所有日志数据吗？
+        clearSuccess: 已删除所有日志数据
+      search:
+        endTimePlaceholder: 结束日期时间
+        startTimePlaceholder: 开始日期时间
+        to: 至
+        usernamePlaceholder: 请输入用户名
+      title: 操作日志
+    online:
+      actions:
+        export: 导出
+        forceOffline: 强退
+      fields:
+        browser: 浏览器类型
+        dept: 部门
+        loginAddress: 登录地点
+        loginIp: 登录 IP
+        loginTime: 登录时间
+        nickName: 用户昵称
+        username: 用户名
+      messages:
+        offlineAllFailed: 强制下线失败
+        offlineAllSuccess: 已被强制下线
+        offlineConfirm: 是否强制下线{name}
+        offlineFailed: "{name}强制下线失败"
+        offlineSuccess: "{name}已被强制下线"
+      search:
+        usernamePlaceholder: 请输入用户名
+      title: 在线用户
+    server:
+      available: 剩余：{value}
+      dataStatistics: 数据统计
+      fields:
+        disk: 硬盘
+        gpu: 显卡
+        memory: 内存
+        running: 运行
+        swap: 交换区
+      systemConfig: 系统配置
+      systemMonitor: 系统监控
+    showSql:
+      fields:
+        database: 数据库
+        host: 主机
+        insertId: 插入id
+        lastInsertId: 最后插入id
+        lockTime: 锁定时间
+        queryTime: 查询时间
+        rowsExamined: 查询行
+        rowsSent: 发送行
+        serverId: 服务id
+        startTime: 开始时间
+        threadId: 线程id
+      title: 慢Sql列表
+  maint:
+    app:
+      actions:
+        export: 导出
+      dialogs:
+        addConfirm: 是否确认新增当前数据
+        addTitle: 新增应用管理
+        copyConfirm: 是否确认复制当前数据
+        copyTitle: 复制应用管理
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个应用管理吗?
+        editConfirm: 是否确认编辑当前数据
+        editTitle: 编辑应用管理
+      fields:
+        backupPath: 备份路径
+        backupPathPlaceholder: 请输入备份路径
+        deployPath: 部署路径
+        deployPathPlaceholder: 请输入部署路径
+        deployScript: 部署脚本
+        deployScriptPlaceholder: 请输入部署脚本
+        name: 应用名称
+        namePlaceholder: 请输入应用名称
+        port: 应用端口
+        portPlaceholder: 请输入应用端口
+        startScript: 启动脚本
+        startScriptPlaceholder: 请输入启动脚本
+        uploadPath: 上传目录
+        uploadPathPlaceholder: 请输入上传目录
+      messages:
+        addSuccess: 您新增了应用管理名称为{name}的这条数据
+        deleteConfirm: 是否确认删除应用管理名称为{name}的这条数据
+        deleted: 您删除了应用管理名称为{name}的这条数据
+        deletedSelected: 已删除所选的应用管理
+        editSuccess: 您编辑了应用管理名称为{name}的这条数据
+      rules:
+        backupPathRequired: 备份路径为必填项
+        deployPathRequired: 部署路径为必填项
+        deployScriptRequired: 部署脚本为必填项
+        nameRequired: 应用名称为必填项
+        portRequired: 应用端口为必填项
+        startScriptRequired: 启动脚本为必填项
+        uploadPathRequired: 上传目录为必填项
+      search:
+        createDate: 创建日期：
+        name: 应用名称：
+      title: 应用管理列表
+    database:
+      actions:
+        export: 导出
+        runScript: 执行脚本
+        testConnect: 测试连接
+      dialogs:
+        addConfirm: 是否确认新增当前数据
+        addTitle: 新增数据库管理
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个数据库管理吗?
+        editConfirm: 是否确认编辑当前数据
+        editTitle: 编辑数据库管理
+      fields:
+        jdbcUrl: jdbc连接
+        jdbcUrlPlaceholder: 请输入jdbc连接
+        namePlaceholder: 请输入名称
+        pwd: 密码
+        pwdPlaceholder: 请输入密码
+        userName: 账号
+        userNamePlaceholder: 请输入账号
+      messages:
+        addSuccess: 您新增了数据库管理名称为{name}的这条数据
+        deleteConfirm: 是否确认删除数据库管理名称为{name}的这条数据
+        deleted: 您删除了数据库管理名称为{name}的这条数据
+        deletedSelected: 已删除所选的数据库管理
+        editSuccess: 您编辑了数据库管理名称为{name}的这条数据
+      rules:
+        jdbcUrlRequired: jdbc连接为必填项
+        nameRequired: 名称为必填项
+        pwdRequired: 密码为必填项
+        userNameRequired: 账号为必填项
+      search:
+        createTime: 创建时间：
+        name: 名称：
+      title: 数据库管理列表
+    deploy:
+      actions:
+        export: 导出
+        oneClickDeploy: 一件部署
+        runScript: 执行脚本
+        start: 启动
+        statusQuery: 状态查询
+        stop: 停止
+        systemRestore: 系统还原
+      dialogs:
+        addConfirm: 是否确认新增当前数据
+        addTitle: 新增部署管理
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个部署管理吗?
+        editConfirm: 是否确认编辑当前数据
+        editTitle: 编辑部署管理
+        restoreConfirm: 是否确认系统还原当前数据
+      fields:
+        app: 应用
+        appName: 应用名称
+        deployDate: 部署日期
+        server: 服务器
+        serverList: 服务器列表
+      messages:
+        addSuccess: 您新增了部署管理名称为{name}的这条数据
+        deleteConfirm: 是否确认删除部署管理名称为{name}的这条数据
+        deleted: 您删除了部署管理名称为{name}的这条数据
+        deletedSelected: 已删除所选的部署管理
+        editSuccess: 您编辑了部署管理名称为{name}的这条数据
+        fetchAppListFailed: 获取应用列表失败
+        fetchServerListFailed: 获取服务器列表失败
+        restoreFailed: 系统还原失败，请稍后重试
+        restoreSuccess: 您系统还原了部署管理名称为{name}的这条数据
+        selectDataRequired: 请选择数据
+        startFailed: 启动{name}失败!{error}
+        startSuccess: 启动{name}成功
+        statusFailed: 查询{name}的状态失败!
+        statusResult: "{name}的状态:{status}"
+        stopFailed: 停止{name}失败!{error}
+        stopSuccess: 停止{name}成功
+      rules:
+        appRequired: 应用为必填项
+        serverRequired: 服务器为必填项
+      search:
+        deployTime: 部署时间
+        name: 应用名称
+        namePlaceholder: 请输入应用名称
+      title: 部署管理列表
+    history:
+      actions:
+        export: 导出
+      dialogs:
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个部署备份管理吗?
+      fields:
+        appName: 应用名称
+        deployDate: 部署日期
+        deployUser: 部署用户
+        serverIp: 服务器IP
+      messages:
+        deleteConfirm: 是否确认删除部署备份管理名称为{name}的这条数据
+        deleted: 您删除了部署备份管理名称为{name}的这条数据
+        deletedSelected: 已删除所选的部署备份管理
+      search:
+        deployDate: 部署日期：
+      title: 部署备份管理列表
+    server:
+      actions:
+        export: 导出
+        testConnect: 测试连接
+      dialogs:
+        addConfirm: 是否确认新增当前数据
+        addTitle: 新增服务器管理
+        deleteSelectedConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个服务器管理吗?
+        editConfirm: 是否确认编辑当前数据
+        editTitle: 编辑服务器管理
+      fields:
+        account: 账号
+        accountPlaceholder: 请输入账号
+        ip: IP地址
+        ipPlaceholder: 请输入IP地址
+        namePlaceholder: 请输入名称
+        password: 密码
+        passwordPlaceholder: 请输入密码
+        port: 端口
+        portPlaceholder: 请输入端口
+      messages:
+        addSuccess: 您新增了服务器管理名称为{name}的这条数据
+        deleteConfirm: 是否确认删除服务器管理名称为{name}的这条数据
+        deleted: 您删除了服务器管理名称为{name}的这条数据
+        deletedSelected: 已删除所选的服务器管理
+        editSuccess: 您编辑了服务器管理名称为{name}的这条数据
+      rules:
+        accountRequired: 账号为必填项
+        ipRequired: IP地址为必填项
+        nameRequired: 名称为必填项
+        passwordRequired: 密码为必填项
+        portRequired: 端口为必填项
+      search:
+        createTime: 创建时间：
+        name: 名称：
+      title: 服务器管理列表
+  sysTools:
+    cos:
+      actions:
+        export: 导出
+      dialogs:
+        addTitle: 新增CosBucket
+        confirmAdd: 是否确认新增当前数据
+        confirmEdit: 是否确认编辑当前数据
+        editTitle: 编辑CosBucket
+      fields:
+        bucketName: 存储桶名称
+        bucketType: 存储桶类型
+        createBy: 创建人
+        creationDate: 存储桶创建时间
+        deleted: 删除状态
+        location: 存储桶位置
+        ownerId: 作者id
+        ownerName: 作者名称
+        type: 内部设置的类型
+        updateBy: 更新人
+        version: 乐观锁
+      messages:
+        addFailed: 新增数据失败，请重试
+        addSuccess: 您新增了CosBucket名称为{name}的这条数据
+        batchDeleteConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个CosBucket吗?
+        batchDeleteFailed: 批量删除数据失败，请重试
+        batchDeleteSuccess: 已删除所选的CosBucket
+        deleteConfirm: 是否确认删除CosBucket名称为{name}的这条数据
+        deleteFailed: 删除数据失败，请重试
+        deleteSuccess: 您删除了CosBucket名称为{name}的这条数据
+        editFailed: 编辑数据失败，请重试
+        editSuccess: 您编辑了CosBucket名称为{name}的这条数据
+        exportFailed: 导出数据失败，请重试
+        unknown: 未知
+      placeholders:
+        bucketName: 请输入存储桶名称
+        bucketType: 请输入存储桶类型
+        createTime: 请选择创建时间
+        creationDate: 请选择存储桶创建时间
+        deleted: 请输入删除状态
+        location: 请输入存储桶位置
+        ownerId: 请输入作者id
+        ownerName: 请输入作者名称
+        type: 请输入内部设置的类型
+        updateBy: 请输入更新人
+        updateTime: 请选择更新时间
+        version: 请输入乐观锁
+      rules:
+        bucketNameRequired: 存储桶名称为必填项
+      search:
+        bucketName: 存储桶名称：
+        ownerName: 作者名称：
+      title: CosBucket列表
+    email:
+      fields:
+        fromUser: 发件人邮箱
+        host: SMTP地址
+        pass: 邮箱密码
+        port: SMTP端口
+        subject: 邮件标题
+        tos: 收件地址
+        user: 发件用户名
+      messages:
+        loadFailed: 加载邮件配置失败，请重试
+        submitError: 提交异常 {error}
+        submitFailed: 提交失败
+        submitSuccess: 提交成功
+      placeholders:
+        fromUser: 请输入发件人邮箱
+        host: SMTP地址
+        pass: 邮箱密码
+        port: SMTP端口
+        subject: 请输入邮件标题
+        tos: 收件地址
+        user: 发件用户名
+      rules:
+        contentRequired: 邮件内容为必填项
+        fromUserRequired: 发件人邮箱为必填项
+        hostRequired: SMTP地址为必填项
+        passRequired: 邮箱密码为必填项
+        portRequired: SMTP端口为必填项
+        subjectRequired: 邮件标题为必填项
+        tosRequired: 收件地址为必填项
+        userRequired: 发件用户名为必填项
+      tabs:
+        config: 邮件配置
+        send: 发送邮件
+        usage: 使用说明
+      usage:
+        helpDoc: 更多帮助请查看文档：
+        hutool: hutool工具包
+        moreHelp: 更多帮助
+        password: "# 密码（注意，某些邮箱需要为SMTP服务单独设置密码，如QQ和163等等）"
+        sender: "# 发件人（必须正确，否则发送失败）"
+        smtpHost: "# 邮件服务器的SMTP地址，可选，默认为smtp"
+        smtpPort: "# 邮件服务器的SMTP端口，可选，默认465或者25"
+        ssl: "# 是否开启ssl，默认开启"
+        username: "# 用户名，默认为发件人邮箱前缀"
+    storage:
+      actions:
+        export: 导出
+        upload: 上传
+      dialogs:
+        addTitle: 新增本地存储
+        confirmAdd: 是否确认新增当前数据
+        confirmEdit: 是否确认编辑当前数据
+        editTitle: 编辑本地存储
+        uploadTitle: 上传文件
+      fields:
+        createBy: 操作人
+        image: 图像
+        name: 文件名
+        size: 大小
+        suffix: 文件类型
+        type: 类别
+      messages:
+        addFailed: 新增数据失败，请重试
+        addSuccess: 您新增了本地存储名称为{name}的这条数据
+        batchDeleteConfirm: 确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>{count}</strong>个本地存储吗?
+        batchDeleteFailed: 批量删除数据失败，请重试
+        batchDeleteSuccess: 已删除所选的本地存储
+        deleteFailed: 删除数据失败，请重试
+        deleteSuccess: 您删除了本地存储名称为{name}的这条数据
+        editFailed: 编辑数据失败，请重试
+        editSuccess: 您编辑了本地存储名称为{name}的这条数据
+        exportFailed: 导出数据失败，请重试
+        unknown: 未知
+      placeholders:
+        name: 请输入文件名
+      rules:
+        fileNameRequired: 文件名不能为空
+        nameRequired: 名称为必填项
+      search:
+        createDate: 创建日期：
+      title: 本地存储列表
+      upload:
+        sizeTip: 限制文件大小小于50KB

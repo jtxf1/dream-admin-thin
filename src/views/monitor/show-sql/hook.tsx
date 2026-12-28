@@ -1,4 +1,5 @@
-import { reactive, ref, onMounted } from "vue";
+import { computed, reactive, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import dayjs from "dayjs";
 import { getShowSql } from "@/api/monitor/log";
 import type { PageQuery } from "@/utils/http/ApiAbstract";
@@ -8,6 +9,7 @@ import { Code } from "@/views/editor/components";
 import { View as IconView } from "@element-plus/icons-vue";
 
 export function useSql() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<PageQuery>({ sort: "id,asc" });
   /** 表格数据 */
@@ -17,56 +19,56 @@ export function useSql() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
-      label: "开始时间",
+      label: t("pages.monitor.showSql.fields.startTime"),
       prop: "startTime",
       minWidth: 100
     },
     {
-      label: "主机",
+      label: t("pages.monitor.showSql.fields.host"),
       prop: "userHost",
       minWidth: 70
     },
     {
-      label: "查询时间",
+      label: t("pages.monitor.showSql.fields.queryTime"),
       prop: "queryTime",
       minWidth: 40,
       formatter: ({ queryTime }) => dayjs(queryTime).format("mm:ss")
     },
     {
-      label: "锁定时间",
+      label: t("pages.monitor.showSql.fields.lockTime"),
       prop: "lockTime",
       minWidth: 40,
       formatter: ({ lockTime }) => dayjs(lockTime).format("mm:ss")
     },
     {
-      label: "发送行",
+      label: t("pages.monitor.showSql.fields.rowsSent"),
       prop: "rowsSent",
       minWidth: 70
     },
     {
-      label: "查询行",
+      label: t("pages.monitor.showSql.fields.rowsExamined"),
       prop: "rowsExamined",
       minWidth: 70
     },
     {
-      label: "数据库",
+      label: t("pages.monitor.showSql.fields.database"),
       prop: "db",
       minWidth: 70
     },
     {
-      label: "最后插入id",
+      label: t("pages.monitor.showSql.fields.lastInsertId"),
       prop: "lastInsertId",
       minWidth: 70
     },
     {
-      label: "插入id",
+      label: t("pages.monitor.showSql.fields.insertId"),
       prop: "insertId",
       minWidth: 70
     },
     {
-      label: "服务id",
+      label: t("pages.monitor.showSql.fields.serverId"),
       prop: "serverId",
       minWidth: 70
     },
@@ -87,11 +89,11 @@ export function useSql() {
       )
     },
     {
-      label: "线程id",
+      label: t("pages.monitor.showSql.fields.threadId"),
       prop: "threadId",
       minWidth: 70
     }
-  ];
+  ]);
 
   function onHideFooterClick(row) {
     addDialog({

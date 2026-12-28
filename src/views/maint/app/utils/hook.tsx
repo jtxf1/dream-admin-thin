@@ -1,13 +1,15 @@
 import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types.ts";
 import { ElMessageBox } from "element-plus";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 import { CRUD, pagination } from "@/api/utils";
 
 export function useApp() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -27,7 +29,7 @@ export function useApp() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -36,42 +38,42 @@ export function useApp() {
       index: indexMethod
     },
     {
-      label: "应用名称",
+      label: t("pages.maint.app.fields.name"),
       prop: "name",
       minWidth: 70
     },
     {
-      label: "应用端口",
+      label: t("pages.maint.app.fields.port"),
       prop: "port",
       minWidth: 70
     },
     {
-      label: "上传目录",
+      label: t("pages.maint.app.fields.uploadPath"),
       prop: "uploadPath",
       minWidth: 70
     },
     {
-      label: "部署路径",
+      label: t("pages.maint.app.fields.deployPath"),
       prop: "deployPath",
       minWidth: 70
     },
     {
-      label: "备份路径",
+      label: t("pages.maint.app.fields.backupPath"),
       prop: "backupPath",
       minWidth: 70
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -94,7 +96,7 @@ export function useApp() {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message("获取数据失败，请稍后重试", {
+      message(t("common.messages.fetchFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -104,23 +106,39 @@ export function useApp() {
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(
+    mode: "add" | "edit" | "copy" = "add",
+    row?: FormItemProps
+  ) {
+    const isCopy = mode === "copy";
     const formInline = {
-      id: title == "复制" ? null : row?.id,
-      version: title == "复制" ? null : row?.version,
-      name: title == "复制" ? null : row?.name,
+      id: isCopy ? null : row?.id,
+      version: isCopy ? null : row?.version,
+      name: isCopy ? null : row?.name,
       uploadPath: row?.uploadPath,
       deployPath: row?.deployPath,
       backupPath: row?.backupPath,
       port: row?.port,
-      startScript: title == "复制" ? null : row?.startScript,
-      deployScript: title == "复制" ? null : row?.deployScript
+      startScript: isCopy ? null : row?.startScript,
+      deployScript: isCopy ? null : row?.deployScript
     };
+    const title =
+      mode === "add"
+        ? t("pages.maint.app.dialogs.addTitle")
+        : mode === "edit"
+          ? t("pages.maint.app.dialogs.editTitle")
+          : t("pages.maint.app.dialogs.copyTitle");
+    const confirmTitle =
+      mode === "add"
+        ? t("pages.maint.app.dialogs.addConfirm")
+        : mode === "edit"
+          ? t("pages.maint.app.dialogs.editConfirm")
+          : t("pages.maint.app.dialogs.copyConfirm");
     addDialog({
-      title: `${title}应用管理`,
+      title,
       props: {
         formInline: formInline
       },
@@ -128,40 +146,48 @@ export function useApp() {
       draggable: true,
       fullscreenIcon: true,
       closeOnClickModal: false,
-      popconfirm: { title: `是否确认${title}当前数据` },
+      popconfirm: { title: confirmTitle },
       contentRenderer: () =>
         h(editForm, { ref: formRef, formInline: formInline }),
       beforeSure: (done, { options }) => {
         const FormRef = formRef.value.getRef();
         const curData = options.props.formInline as FormItemProps;
         function chores() {
-          message(`您${title}了应用管理名称为${curData.name}的这条数据`, {
-            type: "success"
-          });
+          message(
+            t(
+              mode === "add"
+                ? "pages.maint.app.messages.addSuccess"
+                : "pages.maint.app.messages.editSuccess",
+              { name: curData.name }
+            ),
+            {
+              type: "success"
+            }
+          );
           done(); // 关闭弹框
           onSearch(); // 刷新表格数据
         }
         FormRef.validate(valid => {
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (mode === "add") {
               // 实际开发先调用新增接口，再进行下面操作
               CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               })
                 .then(() => chores())
                 .catch(() => {
-                  message("新增失败，请稍后重试", {
+                  message(t("common.messages.addFailed"), {
                     type: "error"
                   });
                 });
-            } else if (title === "编辑") {
+            } else if (mode === "edit") {
               CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               })
                 .then(() => chores())
                 .catch(() => {
-                  message("编辑失败，请稍后重试", {
+                  message(t("common.messages.editFailed"), {
                     type: "error"
                   });
                 });
@@ -180,13 +206,13 @@ export function useApp() {
       data: [row.id]
     })
       .then(() => {
-        message(`您删除了应用管理名称为${row.name}的这条数据`, {
+        message(t("pages.maint.app.messages.deleted", { name: row.name }), {
           type: "success"
         });
         onSearch();
       })
       .catch(() => {
-        message("删除失败，请稍后重试", {
+        message(t("common.messages.deleteFailed"), {
           type: "error"
         });
       });
@@ -194,11 +220,13 @@ export function useApp() {
 
   async function deleteAll() {
     ElMessageBox.confirm(
-      `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个应用管理吗?`,
-      "系统提示",
+      t("pages.maint.app.dialogs.deleteSelectedConfirm", {
+        count: multipleSelection.value.length
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -208,13 +236,13 @@ export function useApp() {
         data: multipleSelection.value.map(dept => dept.id)
       })
         .then(() => {
-          message("已删除所选的应用管理", {
+          message(t("pages.maint.app.messages.deletedSelected"), {
             type: "success"
           });
           onSearch();
         })
         .catch(() => {
-          message("删除失败，请稍后重试", {
+          message(t("common.messages.deleteFailed"), {
             type: "error"
           });
         });
@@ -226,11 +254,11 @@ export function useApp() {
   const exportClick = async () => {
     try {
       CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message("导出失败，请稍后重试", {
+      message(t("common.messages.exportFailed"), {
         type: "error"
       });
       console.log(error.message);

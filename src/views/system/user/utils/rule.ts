@@ -1,6 +1,7 @@
 import { reactive } from "vue";
 import type { FormRules } from "element-plus";
 import { isPhone, isEmail } from "@pureadmin/utils";
+import { $t, transformI18n } from "@/plugins/i18n";
 
 // 正则表达式定义
 const REGEXP_USERNAME = /^[a-zA-Z0-9_]{3,20}$/;
@@ -12,14 +13,16 @@ export const formRules = reactive(<FormRules>{
   nickName: [
     {
       required: true,
-      message: "用户昵称为必填项",
+      message: transformI18n($t("pages.system.user.rules.nickNameRequired")),
       trigger: "blur"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_NICKNAME.test(value)) {
           callback(
-            new Error("昵称长度应在2-20个字符之间，支持中英文、数字和下划线")
+            new Error(
+              transformI18n($t("pages.system.user.rules.nickNameInvalid"))
+            )
           );
         } else {
           callback();
@@ -31,14 +34,16 @@ export const formRules = reactive(<FormRules>{
   username: [
     {
       required: true,
-      message: "用户名称为必填项",
+      message: transformI18n($t("pages.system.user.rules.usernameRequired")),
       trigger: "blur"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_USERNAME.test(value)) {
           callback(
-            new Error("用户名长度应在3-20个字符之间，支持英文、数字和下划线")
+            new Error(
+              transformI18n($t("pages.system.user.rules.usernameInvalid"))
+            )
           );
         } else {
           callback();
@@ -50,14 +55,16 @@ export const formRules = reactive(<FormRules>{
   password: [
     {
       required: true,
-      message: "用户密码为必填项",
+      message: transformI18n($t("pages.system.user.rules.passwordRequired")),
       trigger: "blur"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_PASSWORD.test(value)) {
           callback(
-            new Error("密码长度应在6-18个字符之间，支持字母、数字和特殊字符")
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordInvalid"))
+            )
           );
         } else {
           callback();
@@ -71,9 +78,15 @@ export const formRules = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("手机号为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.phoneRequired"))
+            )
+          );
         } else if (!isPhone(value)) {
-          callback(new Error("请输入正确的手机号码格式"));
+          callback(
+            new Error(transformI18n($t("pages.system.user.rules.phoneInvalid")))
+          );
         } else {
           callback();
         }
@@ -86,9 +99,15 @@ export const formRules = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("邮箱为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.emailRequired"))
+            )
+          );
         } else if (!isEmail(value)) {
-          callback(new Error("请输入正确的邮箱格式"));
+          callback(
+            new Error(transformI18n($t("pages.system.user.rules.emailInvalid")))
+          );
         } else {
           callback();
         }
@@ -96,23 +115,53 @@ export const formRules = reactive(<FormRules>{
       trigger: "blur"
     }
   ],
-  parentId: [{ required: true, message: "部门为必填项", trigger: "blur" }],
-  roleOptionsId: [{ required: true, message: "角色为必填项", trigger: "blur" }],
-  jobOptionsId: [{ required: true, message: "岗位为必填项", trigger: "blur" }]
+  parentId: [
+    {
+      required: true,
+      message: transformI18n($t("pages.system.user.rules.deptRequired")),
+      trigger: "blur"
+    }
+  ],
+  roleOptionsId: [
+    {
+      required: true,
+      message: transformI18n($t("pages.system.user.rules.roleRequired")),
+      trigger: "blur"
+    }
+  ],
+  jobOptionsId: [
+    {
+      required: true,
+      message: transformI18n($t("pages.system.user.rules.jobRequired")),
+      trigger: "blur"
+    }
+  ]
 });
 
 /** 自定义修改密码规则校验 */
 export const formRulesPwd = reactive(<FormRules>{
-  oldPwd: [{ required: true, message: "旧密码为必填项", trigger: "blur" }],
+  oldPwd: [
+    {
+      required: true,
+      message: transformI18n($t("pages.system.user.rules.oldPasswordRequired")),
+      trigger: "blur"
+    }
+  ],
   newPwd: [
     {
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("新密码为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.newPasswordRequired"))
+            )
+          );
         } else if (!REGEXP_PASSWORD.test(value)) {
           callback(
-            new Error("密码长度应在6-18个字符之间，支持字母、数字和特殊字符")
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordInvalid"))
+            )
           );
         } else {
           callback();
@@ -126,9 +175,19 @@ export const formRulesPwd = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback, form) => {
         if (value === "") {
-          callback(new Error("确认新密码为必填项"));
+          callback(
+            new Error(
+              transformI18n(
+                $t("pages.system.user.rules.confirmPasswordRequired")
+              )
+            )
+          );
         } else if (value !== form.newPwd) {
-          callback(new Error("两次输入的密码不一致"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordNotMatch"))
+            )
+          );
         } else {
           callback();
         }
@@ -147,10 +206,18 @@ export function formRulesEmail(emailButton) {
         validator: (rule, value, callback) => {
           if (value === "") {
             emailButton.value = true;
-            callback(new Error("邮箱为必填项"));
+            callback(
+              new Error(
+                transformI18n($t("pages.system.user.rules.emailRequired"))
+              )
+            );
           } else if (!isEmail(value)) {
             emailButton.value = true;
-            callback(new Error("请输入正确的邮箱格式"));
+            callback(
+              new Error(
+                transformI18n($t("pages.system.user.rules.emailInvalid"))
+              )
+            );
           } else {
             emailButton.value = false; // 格式正确，启用按钮
             callback();
@@ -160,15 +227,28 @@ export function formRulesEmail(emailButton) {
       }
     ],
     code: [
-      { required: true, message: "验证码为必填项", trigger: "blur" },
-      { min: 6, max: 6, message: "验证码长度为6位", trigger: "blur" }
+      {
+        required: true,
+        message: transformI18n($t("pages.system.user.rules.codeRequired")),
+        trigger: "blur"
+      },
+      {
+        min: 6,
+        max: 6,
+        message: transformI18n($t("pages.system.user.rules.codeLength")),
+        trigger: "blur"
+      }
     ],
     pwd: [
-      { required: true, message: "密码为必填项", trigger: "blur" },
+      {
+        required: true,
+        message: transformI18n($t("pages.system.user.rules.passwordRequired")),
+        trigger: "blur"
+      },
       {
         min: 6,
         max: 18,
-        message: "密码长度应在6-18个字符之间",
+        message: transformI18n($t("pages.system.user.rules.passwordLength")),
         trigger: "blur"
       }
     ]
@@ -180,14 +260,16 @@ export const formRulesRealTime = reactive(<FormRules>{
   nickName: [
     {
       required: true,
-      message: "用户昵称为必填项",
+      message: transformI18n($t("pages.system.user.rules.nickNameRequired")),
       trigger: "input"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_NICKNAME.test(value)) {
           callback(
-            new Error("昵称长度应在2-20个字符之间，支持中英文、数字和下划线")
+            new Error(
+              transformI18n($t("pages.system.user.rules.nickNameInvalid"))
+            )
           );
         } else {
           callback();
@@ -199,14 +281,16 @@ export const formRulesRealTime = reactive(<FormRules>{
   username: [
     {
       required: true,
-      message: "用户名称为必填项",
+      message: transformI18n($t("pages.system.user.rules.usernameRequired")),
       trigger: "input"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_USERNAME.test(value)) {
           callback(
-            new Error("用户名长度应在3-20个字符之间，支持英文、数字和下划线")
+            new Error(
+              transformI18n($t("pages.system.user.rules.usernameInvalid"))
+            )
           );
         } else {
           callback();
@@ -218,14 +302,16 @@ export const formRulesRealTime = reactive(<FormRules>{
   password: [
     {
       required: true,
-      message: "用户密码为必填项",
+      message: transformI18n($t("pages.system.user.rules.passwordRequired")),
       trigger: "input"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_PASSWORD.test(value)) {
           callback(
-            new Error("密码长度应在6-18个字符之间，支持字母、数字和特殊字符")
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordInvalid"))
+            )
           );
         } else {
           callback();
@@ -239,9 +325,15 @@ export const formRulesRealTime = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("手机号为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.phoneRequired"))
+            )
+          );
         } else if (!isPhone(value)) {
-          callback(new Error("请输入正确的手机号码格式"));
+          callback(
+            new Error(transformI18n($t("pages.system.user.rules.phoneInvalid")))
+          );
         } else {
           callback();
         }
@@ -254,9 +346,15 @@ export const formRulesRealTime = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("邮箱为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.emailRequired"))
+            )
+          );
         } else if (!isEmail(value)) {
-          callback(new Error("请输入正确的邮箱格式"));
+          callback(
+            new Error(transformI18n($t("pages.system.user.rules.emailInvalid")))
+          );
         } else {
           callback();
         }
@@ -268,16 +366,28 @@ export const formRulesRealTime = reactive(<FormRules>{
 
 /** 修改密码实时验证规则 */
 export const formRulesPwdRealTime = reactive(<FormRules>{
-  oldPwd: [{ required: true, message: "旧密码为必填项", trigger: "input" }],
+  oldPwd: [
+    {
+      required: true,
+      message: transformI18n($t("pages.system.user.rules.oldPasswordRequired")),
+      trigger: "input"
+    }
+  ],
   newPwd: [
     {
       required: true,
       validator: (rule, value, callback) => {
         if (value === "") {
-          callback(new Error("新密码为必填项"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.newPasswordRequired"))
+            )
+          );
         } else if (!REGEXP_PASSWORD.test(value)) {
           callback(
-            new Error("密码长度应在6-18个字符之间，支持字母、数字和特殊字符")
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordInvalid"))
+            )
           );
         } else {
           callback();
@@ -291,9 +401,19 @@ export const formRulesPwdRealTime = reactive(<FormRules>{
       required: true,
       validator: (rule, value, callback, form) => {
         if (value === "") {
-          callback(new Error("确认新密码为必填项"));
+          callback(
+            new Error(
+              transformI18n(
+                $t("pages.system.user.rules.confirmPasswordRequired")
+              )
+            )
+          );
         } else if (form.newPwd !== value) {
-          callback(new Error("两次输入的密码不一致"));
+          callback(
+            new Error(
+              transformI18n($t("pages.system.user.rules.passwordNotMatch"))
+            )
+          );
         } else {
           callback();
         }

@@ -1,6 +1,7 @@
 import type { El } from "typeit/dist/types";
 import TypeIt, { type Options } from "typeit";
 import { ref, defineComponent, onMounted, type PropType } from "vue";
+import { $t, transformI18n } from "@/plugins/i18n";
 
 // 打字机效果组件（配置项详情请查阅 https://www.typeitjs.com/docs/vanilla/usage#options）
 export default defineComponent({
@@ -20,24 +21,13 @@ export default defineComponent({
       throw new TypeError(message);
     }
 
-    /**
-     * 获取浏览器默认语言
-     */
-    function getBrowserLanguage() {
-      return navigator.language;
-    }
-
     const typedItRef = ref<Element | null>(null);
 
     onMounted(() => {
       const $typed = typedItRef.value!.querySelector(".type-it") as El;
 
       if (!$typed) {
-        const errorMsg =
-          getBrowserLanguage() === "zh-CN"
-            ? "请确保有且只有一个具有class属性为 'type-it' 的元素"
-            : "Please make sure that there is only one element with a Class attribute with 'type-it'";
-        throwError(errorMsg);
+        throwError(transformI18n($t("components.typeIt.invalidElement")));
       }
       const typeIt = new TypeIt($typed, props.options).go();
 

@@ -1,11 +1,45 @@
-import { reactive } from "vue";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormRules } from "element-plus";
 
 /** 自定义表单规则校验 */
-export const formRules = reactive(<FormRules>{
-  account: [{ required: true, message: "账号为必填项", trigger: "blur" }],
-  ip: [{ required: true, message: "IP地址为必填项", trigger: "blur" }],
-  name: [{ required: true, message: "名称为必填项", trigger: "blur" }],
-  password: [{ required: true, message: "密码为必填项", trigger: "blur" }],
-  port: [{ required: true, message: "端口为必填项", trigger: "blur" }]
-});
+export function useFormRules() {
+  const { t } = useI18n();
+  return computed<FormRules>(() => ({
+    account: [
+      {
+        required: true,
+        message: t("pages.maint.server.rules.accountRequired"),
+        trigger: "blur"
+      }
+    ],
+    ip: [
+      {
+        required: true,
+        message: t("pages.maint.server.rules.ipRequired"),
+        trigger: "blur"
+      }
+    ],
+    name: [
+      {
+        required: true,
+        message: t("pages.maint.server.rules.nameRequired"),
+        trigger: "blur"
+      }
+    ],
+    password: [
+      {
+        required: true,
+        message: t("pages.maint.server.rules.passwordRequired"),
+        trigger: "blur"
+      }
+    ],
+    port: [
+      {
+        required: true,
+        message: t("pages.maint.server.rules.portRequired"),
+        trigger: "blur"
+      }
+    ]
+  }));
+}

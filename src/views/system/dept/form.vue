@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { usePublicHooks } from "@/utils/theme";
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -47,7 +50,7 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col>
-        <el-form-item label="上级部门">
+        <el-form-item :label="t('pages.system.dept.fields.higherDept')">
           <el-cascader
             v-model="newFormInline.pid"
             class="w-full"
@@ -56,7 +59,7 @@ defineExpose({ getRef });
             :options="newFormInline.deptCascader"
             clearable
             filterable
-            placeholder="请选择上级部门"
+            :placeholder="t('pages.system.dept.placeholders.higherDept')"
           >
             <template #default="{ node, data }">
               <span>{{ data.label }}</span>
@@ -67,17 +70,17 @@ defineExpose({ getRef });
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="部门名称" prop="name">
+        <el-form-item :label="t('pages.system.dept.fields.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入部门名称"
+            :placeholder="t('pages.system.dept.placeholders.name')"
           />
         </el-form-item>
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="排序">
+        <el-form-item :label="t('common.sort')">
           <el-input-number
             v-model="newFormInline.deptSort"
             :min="0"
@@ -87,14 +90,14 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="部门状态">
+        <el-form-item :label="t('pages.system.dept.fields.status')">
           <el-switch
             v-model="newFormInline.enabled"
             inline-prompt
             :active-value="true"
             :inactive-value="false"
-            active-text="启用"
-            inactive-text="停用"
+            :active-text="t('common.enable')"
+            :inactive-text="t('common.disable')"
             :style="switchStyle"
           />
         </el-form-item>

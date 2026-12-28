@@ -2,13 +2,15 @@ import editForm from "../form.vue";
 import upload from "../upload.vue";
 import { message } from "@/utils/message";
 import { addDialog, closeDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 import { CRUD, pagination } from "@/api/utils";
 
 export function useDatabase() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -24,37 +26,37 @@ export function useDatabase() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
     {
-      label: "名称",
+      label: t("common.name"),
       prop: "name",
       minWidth: 70
     },
     {
-      label: "jdbc连接",
+      label: t("pages.maint.database.fields.jdbcUrl"),
       prop: "jdbcUrl",
       minWidth: 70
     },
     {
-      label: "账号",
+      label: t("pages.maint.database.fields.userName"),
       prop: "userName",
       minWidth: 70
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -77,7 +79,7 @@ export function useDatabase() {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message("获取数据失败，请稍后重试", {
+      message(t("common.messages.fetchFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -87,10 +89,10 @@ export function useDatabase() {
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     const formInline = {
       id: row?.id,
       version: row?.version,
@@ -99,8 +101,16 @@ export function useDatabase() {
       userName: row?.userName,
       pwd: row?.pwd
     };
+    const title =
+      mode === "add"
+        ? t("pages.maint.database.dialogs.addTitle")
+        : t("pages.maint.database.dialogs.editTitle");
+    const confirmTitle =
+      mode === "add"
+        ? t("pages.maint.database.dialogs.addConfirm")
+        : t("pages.maint.database.dialogs.editConfirm");
     addDialog({
-      title: `${title}数据库管理`,
+      title,
       props: {
         formInline: formInline
       },
@@ -108,29 +118,37 @@ export function useDatabase() {
       draggable: true,
       fullscreenIcon: true,
       closeOnClickModal: false,
-      popconfirm: { title: `是否确认${title}当前数据` },
+      popconfirm: { title: confirmTitle },
       contentRenderer: () =>
         h(editForm, { ref: formRef, formInline: formInline }),
       footerButtons: [
         {
-          label: "确认",
+          label: t("common.confirm"),
           size: "small",
           type: "success",
-          popconfirm: { title: `是否确认${title}当前数据` },
+          popconfirm: { title: confirmTitle },
           btnClick: ({ dialog: { options, index } }) => {
             const FormRef = formRef.value.getRef();
             const curData = options.props.formInline as FormItemProps;
             function chores() {
-              message(`您${title}了数据库名称为${curData.name}的这条数据`, {
-                type: "success"
-              });
+              message(
+                t(
+                  mode === "add"
+                    ? "pages.maint.database.messages.addSuccess"
+                    : "pages.maint.database.messages.editSuccess",
+                  { name: curData.name }
+                ),
+                {
+                  type: "success"
+                }
+              );
               closeDialog(options, index); // 关闭弹框
               onSearch(); // 刷新表格数据
             }
             FormRef.validate(valid => {
               if (valid) {
                 // 表单规则校验通过
-                if (title === "新增") {
+                if (mode === "add") {
                   curData.id = null;
                   // 实际开发先调用新增接口，再进行下面操作
                   CRUD.post<FormItemProps, FormItemProps>(crudURL, {
@@ -138,17 +156,17 @@ export function useDatabase() {
                   })
                     .then(() => chores())
                     .catch(() => {
-                      message("新增失败，请稍后重试", {
+                      message(t("common.messages.addFailed"), {
                         type: "error"
                       });
                     });
-                } else if (title === "编辑") {
+                } else if (mode === "edit") {
                   CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                     data: curData
                   })
                     .then(() => chores())
                     .catch(() => {
-                      message("编辑失败，请稍后重试", {
+                      message(t("common.messages.editFailed"), {
                         type: "error"
                       });
                     });
@@ -158,7 +176,7 @@ export function useDatabase() {
           }
         },
         {
-          label: "测试连接",
+          label: t("pages.maint.database.actions.testConnect"),
           type: "warning",
           text: true,
           bg: true,
@@ -176,17 +194,17 @@ export function useDatabase() {
                 )
                   .then(test => {
                     if (test.data) {
-                      message(`成功`, {
+                      message(t("common.success"), {
                         type: "success"
                       });
                     } else {
-                      message(`失败`, {
+                      message(t("common.failed"), {
                         type: "error"
                       });
                     }
                   })
                   .catch(() => {
-                    message(`失败`, {
+                    message(t("common.failed"), {
                       type: "error"
                     });
                   });
@@ -206,13 +224,16 @@ export function useDatabase() {
       data: [row.id]
     })
       .then(() => {
-        message(`您删除了数据库管理名称为${row.name}的这条数据`, {
-          type: "success"
-        });
+        message(
+          t("pages.maint.database.messages.deleted", { name: row.name }),
+          {
+            type: "success"
+          }
+        );
         onSearch();
       })
       .catch(() => {
-        message("删除失败，请稍后重试", {
+        message(t("common.messages.deleteFailed"), {
           type: "error"
         });
       });
@@ -220,11 +241,13 @@ export function useDatabase() {
 
   async function deleteAll() {
     ElMessageBox.confirm(
-      `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个数据库管理吗?`,
-      "系统提示",
+      t("pages.maint.database.dialogs.deleteSelectedConfirm", {
+        count: multipleSelection.value.length
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -234,13 +257,13 @@ export function useDatabase() {
         data: multipleSelection.value.map(dept => dept.id)
       })
         .then(() => {
-          message("已删除所选的数据库管理", {
+          message(t("pages.maint.database.messages.deletedSelected"), {
             type: "success"
           });
           onSearch();
         })
         .catch(() => {
-          message("删除失败，请稍后重试", {
+          message(t("common.messages.deleteFailed"), {
             type: "error"
           });
         });
@@ -252,11 +275,11 @@ export function useDatabase() {
   const exportClick = async () => {
     try {
       CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message("导出失败，请稍后重试", {
+      message(t("common.messages.exportFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -289,7 +312,10 @@ export function useDatabase() {
     multipleSelection.value = val;
   };
 
-  function formUpload(title = "执行脚本", row?: FormItemProps) {
+  function formUpload(
+    title = t("pages.maint.database.actions.runScript"),
+    row?: FormItemProps
+  ) {
     const formInline = {
       id: row?.id
     };

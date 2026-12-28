@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hookLogs";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import datePicker from "@/views/components/date-picker.vue";
@@ -11,6 +12,7 @@ defineOptions({
   // 定义组件的名称
   name: "JobsLogs"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -38,26 +40,35 @@ const {
       :model="formQuery"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="任务名称：" prop="jobName">
+      <el-form-item
+        :label="t('pages.system.jobs.search.jobName')"
+        prop="jobName"
+      >
         <el-input
           v-model="formQuery.jobName"
-          placeholder="请输入任务名称"
+          :placeholder="t('pages.system.jobs.placeholders.jobName')"
           clearable
           class="!w-[200px]"
         />
       </el-form-item>
-      <el-form-item label="创建日期：" prop="createTime">
+      <el-form-item
+        :label="t('pages.system.jobs.search.createDate')"
+        prop="createTime"
+      >
         <datePicker v-model="formQuery.createTime" />
       </el-form-item>
-      <el-form-item label="日志类型" prop="isSuccess">
+      <el-form-item
+        :label="t('pages.system.jobs.search.logType')"
+        prop="isSuccess"
+      >
         <el-select
           v-model="formQuery.isSuccess"
-          placeholder="请选择"
+          :placeholder="t('common.selectPlaceholder')"
           clearable
           class="!w-[150px]"
         >
-          <el-option label="成功" value="true" />
-          <el-option label="失败" value="false" />
+          <el-option :label="t('common.success')" value="true" />
+          <el-option :label="t('common.failed')" value="false" />
         </el-select>
       </el-form-item>
       <el-form-item>
@@ -67,10 +78,10 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="exportClick()">
-          导出
+          {{ t("pages.system.jobs.actions.export") }}
         </el-button>
       </el-form-item>
     </el-form>

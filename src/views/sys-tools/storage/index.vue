@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useStorage } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -15,6 +16,7 @@ defineOptions({
   // 定义组件的名称
   name: "ToolLocalStorage"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -44,7 +46,10 @@ const {
       :model="formQuery"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="创建日期：" prop="createTime">
+      <el-form-item
+        :label="t('pages.sysTools.storage.search.createDate')"
+        prop="createTime"
+      >
         <datePicker v-model="formQuery.createTime" />
       </el-form-item>
       <el-form-item>
@@ -54,30 +59,34 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="本地存储列表" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.sysTools.storage.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
         <el-button
           type="primary"
           :icon="useRenderIcon(Upload)"
           @click="formUpload()"
         >
-          上传
+          {{ t("pages.sysTools.storage.actions.upload") }}
         </el-button>
         <el-button
           type="success"
           :disabled="multipleSelection.length !== 1"
           :icon="useRenderIcon(EditPen)"
-          @click="openDialog('编辑', multipleSelection[0])"
+          @click="openDialog('edit', multipleSelection[0])"
         >
-          编辑
+          {{ t("common.edit") }}
         </el-button>
         <el-button
           type="danger"
@@ -85,14 +94,14 @@ const {
           :icon="useRenderIcon(Delete)"
           @click="deleteAll()"
         >
-          删除
+          {{ t("common.delete") }}
         </el-button>
         <el-button
           type="warning"
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出
+          {{ t("pages.sysTools.storage.actions.export") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">

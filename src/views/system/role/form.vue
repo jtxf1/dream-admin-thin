@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { handleTree } from "@/utils/tree";
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -50,42 +53,61 @@ defineExpose({ getRef, newFormInline });
   >
     <el-row>
       <el-col>
-        <el-form-item label="角色名称" prop="name">
+        <el-form-item :label="t('pages.system.role.fields.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入角色名称"
+            :placeholder="t('pages.system.role.placeholders.name')"
           />
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="角色级别" prop="level">
+        <el-form-item :label="t('pages.system.role.fields.level')" prop="level">
           <el-input-number
             v-model="newFormInline.level"
             clearable
             :min="0"
-            placeholder="请输入角色级别"
+            :placeholder="t('pages.system.role.placeholders.level')"
           />
         </el-form-item>
       </el-col>
       <el-col :span="12">
-        <el-form-item label="数据范围" prop="dataScope">
+        <el-form-item
+          :label="t('pages.system.role.fields.dataScope')"
+          prop="dataScope"
+        >
           <el-select
             v-model="newFormInline.dataScope"
             filterable
-            placeholder="请选择数据范围"
+            :placeholder="t('pages.system.role.placeholders.dataScope')"
           >
-            <el-option key="全部" value="全部" label="全部" default />
-            <el-option key="本级" value="本级" label="本级" />
-            <el-option key="自定义" value="自定义" label="自定义" />
+            <el-option
+              key="全部"
+              value="全部"
+              :label="t('pages.system.role.options.all')"
+              default
+            />
+            <el-option
+              key="本级"
+              value="本级"
+              :label="t('pages.system.role.options.currentLevel')"
+            />
+            <el-option
+              key="自定义"
+              value="自定义"
+              :label="t('pages.system.role.options.custom')"
+            />
           </el-select>
         </el-form-item>
       </el-col>
       <el-col v-show="newFormInline.dataScope === '自定义'">
-        <el-form-item label="数据权限" prop="deptIds">
+        <el-form-item
+          :label="t('pages.system.role.fields.dataPermission')"
+          prop="deptIds"
+        >
           <el-cascader
             v-model="newFormInline.deptIds"
-            placeholder="请选择部门"
+            :placeholder="t('pages.system.role.placeholders.dept')"
             clearable
             filterable
             :props="props1"
@@ -102,10 +124,10 @@ defineExpose({ getRef, newFormInline });
         </el-form-item>
       </el-col>
       <el-col>
-        <el-form-item label="备注">
+        <el-form-item :label="t('common.remark')">
           <el-input
             v-model="newFormInline.description"
-            placeholder="请输入备注信息"
+            :placeholder="t('pages.system.role.placeholders.remark')"
             type="textarea"
           />
         </el-form-item>

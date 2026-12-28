@@ -3,12 +3,14 @@ import logsList from "../logs.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
 import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, h } from "vue";
+import { reactive, ref, onMounted, h, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { CRUD } from "@/api/utils";
 
 export function useDept() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>({ sort: "id,asc" });
   /** 请求URL */
@@ -39,7 +41,7 @@ export function useDept() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -48,27 +50,27 @@ export function useDept() {
       index: indexMethod
     },
     {
-      label: "任务ID",
+      label: t("pages.system.jobs.fields.id"),
       prop: "id",
       minWidth: 40
     },
     {
-      label: "任务名称",
+      label: t("pages.system.jobs.fields.jobName"),
       prop: "jobName",
       minWidth: 70
     },
     {
-      label: "Bean名称",
+      label: t("pages.system.jobs.fields.beanName"),
       prop: "beanName",
       minWidth: 70
     },
     {
-      label: "执行方法",
+      label: t("pages.system.jobs.fields.methodName"),
       prop: "methodName",
       minWidth: 70
     },
     {
-      label: "参数",
+      label: t("pages.system.jobs.fields.params"),
       prop: "params",
       minWidth: 70
     },
@@ -78,7 +80,7 @@ export function useDept() {
       minWidth: 70
     },
     {
-      label: "状态",
+      label: t("common.status"),
       prop: "isPause",
       minWidth: 100,
       cellRenderer: scope => (
@@ -88,34 +90,34 @@ export function useDept() {
           inline-prompt
           active-value={false}
           inactive-value={true}
-          active-text="启用"
-          inactive-text="停用"
+          active-text={t("common.enable")}
+          inactive-text={t("common.disable")}
           onChange={() => onChange(scope as any)}
         />
       )
     },
     {
-      label: "备注",
+      label: t("common.remark"),
       prop: "description",
       minWidth: 70
     },
     {
-      label: "负责人",
+      label: t("pages.system.jobs.fields.personInCharge"),
       prop: "personInCharge",
       minWidth: 70
     },
     {
-      label: "报警邮箱",
+      label: t("pages.system.jobs.fields.email"),
       prop: "email",
       minWidth: 70
     },
     {
-      label: "子任务ID",
+      label: t("pages.system.jobs.fields.subTask"),
       prop: "subTask",
       minWidth: 40
     },
     {
-      label: "失败后暂停",
+      label: t("pages.system.jobs.fields.pauseAfterFailure"),
       prop: "pauseAfterFailure",
       minWidth: 70,
       cellRenderer: scope => (
@@ -124,24 +126,24 @@ export function useDept() {
           inline-prompt
           active-value={false}
           inactive-value={true}
-          active-text="启用"
-          inactive-text="停用"
+          active-text={t("common.enable")}
+          inactive-text={t("common.disable")}
           onChange={() => onChange(scope as any)}
         />
       )
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 110
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 200,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -165,21 +167,29 @@ export function useDept() {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message(`获取定时任务数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.jobs.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
+    const isEdit = mode === "edit";
     addDialog({
-      title: `${title}定时任务`,
+      title: isEdit
+        ? t("pages.system.jobs.dialogs.editTitle")
+        : t("pages.system.jobs.dialogs.addTitle"),
       props: {
         formInline: {
           id: row?.id,
@@ -211,25 +221,39 @@ export function useDept() {
           });
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (!isEdit) {
               await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               });
-            } else if (title === "编辑") {
+            } else {
               await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               });
             }
-            message(`您${title}了定时任务名称为${curData.beanName}的这条数据`, {
-              type: "success"
-            });
+            message(
+              isEdit
+                ? t("pages.system.jobs.messages.editSuccess", {
+                    name: curData.beanName
+                  })
+                : t("pages.system.jobs.messages.addSuccess", {
+                    name: curData.beanName
+                  }),
+              {
+                type: "success"
+              }
+            );
             done(); // 关闭弹框
             onSearch(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -243,25 +267,35 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: [row.id]
       });
-      message(`您删除了定时任务名称为${row.jobName}的这条数据`, {
-        type: "success"
-      });
+      message(
+        t("pages.system.jobs.messages.deleteSuccess", { name: row.jobName }),
+        {
+          type: "success"
+        }
+      );
       onSearch();
     } catch (error) {
-      message(`删除定时任务失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.jobs.messages.deleteFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
 
   async function deleteAll() {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个定时任务吗?`,
-        "系统提示",
+        t("pages.system.jobs.dialogs.deleteSelectedConfirm", {
+          count: multipleSelection.value.length
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -271,54 +305,74 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: multipleSelection.value.map(dept => dept.id)
       });
-      message("已删除所选的定时任务", {
+      message(t("pages.system.jobs.messages.deleteSelectedSuccess"), {
         type: "success"
       });
       onSearch();
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`删除定时任务失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.jobs.messages.deleteFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
       }
     }
   }
   const exportClick = async () => {
     try {
       await CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message(`导出定时任务数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.jobs.messages.exportFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
   const runTask = async (id: number) => {
     try {
       await CRUD.put(crudURL + "/exec/" + id);
-      message("执行成功", {
+      message(t("pages.system.jobs.messages.runSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message(`执行定时任务失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.jobs.messages.runFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
   const recoverTask = async (id: number) => {
     try {
       await CRUD.put(crudURL + "/" + id);
-      message("恢复成功", {
+      message(t("pages.system.jobs.messages.recoverSuccess"), {
         type: "success"
       });
       onSearch();
     } catch (error) {
-      message(`恢复定时任务失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.jobs.messages.recoverFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
   /**
@@ -350,7 +404,7 @@ export function useDept() {
 
   function openLogsDialog() {
     addDialog({
-      title: `定时任务日志列表`,
+      title: t("pages.system.jobs.dialogs.logsTitle"),
       width: "80%",
       draggable: true,
       fullscreenIcon: true,
@@ -363,15 +417,14 @@ export function useDept() {
   async function onChange({ row }) {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>${
-          row.isPause ? "启用" : "停用"
-        }</strong><strong style='color:var(--el-color-primary)'>${
-          row.jobName
-        }</strong>任务吗?`,
-        "系统提示",
+        t("pages.system.jobs.dialogs.statusConfirm", {
+          action: row.isPause ? t("common.enable") : t("common.disable"),
+          name: row.jobName
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确认",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.confirm"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -385,9 +438,14 @@ export function useDept() {
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`修改定时任务状态失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.jobs.messages.statusUpdateFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
       }
       // 恢复原状态
       row.isPause = !row.isPause;

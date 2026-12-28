@@ -1,5 +1,6 @@
 import { reactive } from "vue";
 import type { FormRules } from "element-plus";
+import { $t, transformI18n } from "@/plugins/i18n";
 
 // 正则表达式定义
 const REGEXP_ROLE_NAME = /^[\u4e00-\u9fa5a-zA-Z0-9_]{2,20}$/;
@@ -9,16 +10,14 @@ export const formRules = reactive(<FormRules>{
   name: [
     {
       required: true,
-      message: "角色名称为必填项",
+      message: transformI18n($t("pages.system.role.rules.nameRequired")),
       trigger: "blur"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_ROLE_NAME.test(value)) {
           callback(
-            new Error(
-              "角色名称长度应在2-20个字符之间，支持中英文、数字和下划线"
-            )
+            new Error(transformI18n($t("pages.system.role.rules.nameLength")))
           );
         } else {
           callback();
@@ -34,16 +33,14 @@ export const formRulesRealTime = reactive(<FormRules>{
   name: [
     {
       required: true,
-      message: "角色名称为必填项",
+      message: transformI18n($t("pages.system.role.rules.nameRequired")),
       trigger: "input"
     },
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_ROLE_NAME.test(value)) {
           callback(
-            new Error(
-              "角色名称长度应在2-20个字符之间，支持中英文、数字和下划线"
-            )
+            new Error(transformI18n($t("pages.system.role.rules.nameLength")))
           );
         } else {
           callback();

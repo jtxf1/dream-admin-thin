@@ -1,23 +1,59 @@
-import { reactive } from "vue";
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormRules } from "element-plus";
 
 /** 自定义表单规则校验 */
-export const formRules = reactive(<FormRules>{
-  name: [{ required: true, message: "应用名称为必填项", trigger: "blur" }],
-  uploadPath: [
-    { required: true, message: "上传目录为必填项", trigger: "blur" }
-  ],
-  deployPath: [
-    { required: true, message: "部署路径为必填项", trigger: "blur" }
-  ],
-  backupPath: [
-    { required: true, message: "备份路径为必填项", trigger: "blur" }
-  ],
-  port: [{ required: true, message: "应用端口为必填项", trigger: "blur" }],
-  startScript: [
-    { required: true, message: "启动脚本为必填项", trigger: "blur" }
-  ],
-  deployScript: [
-    { required: true, message: "部署脚本为必填项", trigger: "blur" }
-  ]
-});
+export function useFormRules() {
+  const { t } = useI18n();
+  return computed<FormRules>(() => ({
+    name: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.nameRequired"),
+        trigger: "blur"
+      }
+    ],
+    uploadPath: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.uploadPathRequired"),
+        trigger: "blur"
+      }
+    ],
+    deployPath: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.deployPathRequired"),
+        trigger: "blur"
+      }
+    ],
+    backupPath: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.backupPathRequired"),
+        trigger: "blur"
+      }
+    ],
+    port: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.portRequired"),
+        trigger: "blur"
+      }
+    ],
+    startScript: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.startScriptRequired"),
+        trigger: "blur"
+      }
+    ],
+    deployScript: [
+      {
+        required: true,
+        message: t("pages.maint.app.rules.deployScriptRequired"),
+        trigger: "blur"
+      }
+    ]
+  }));
+}

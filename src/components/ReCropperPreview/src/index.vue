@@ -1,11 +1,14 @@
 <script setup lang="tsx">
 import { ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import ImgCutter from "vue-img-cutter";
 import { formatBytes } from "@pureadmin/utils";
 
 defineOptions({
   name: "ReCropperPreview"
 });
+
+const { t } = useI18n();
 
 const props = defineProps<{ imgSrc: string }>();
 const imgSrc1 = ref<string>("");
@@ -84,7 +87,7 @@ onMounted(() => {
           @onPrintImg="handlePrintImg"
         />
         <p v-show="showPopover" class="mt-1 text-center">
-          温馨提示：右键上方裁剪区可开启功能菜单
+          {{ t("components.cropper.tip") }}
         </p>
       </div>
     </el-col>
@@ -93,11 +96,20 @@ onMounted(() => {
         <el-image :src="imgSrc1" toolBgc="#fff" fit="cover" />
         <div class="mt-1">
           <p>
-            图像大小：{{ parseInt(infos.width) }} ×
-            {{ parseInt(infos.height) }}像素
+            {{
+              t("components.cropper.imageSize", {
+                width: parseInt(String(infos.width)),
+                height: parseInt(String(infos.height))
+              })
+            }}
           </p>
           <p>
-            文件大小：{{ formatBytes(infos.size) }}（{{ infos.size }} 字节）
+            {{
+              t("components.cropper.fileSize", {
+                size: formatBytes(infos.size),
+                bytes: infos.size
+              })
+            }}
           </p>
         </div>
       </div>

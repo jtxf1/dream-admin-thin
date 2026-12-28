@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
-import { formRules } from "./utils/rule";
+import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
+const { t } = useI18n();
+const formRules = useFormRules();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     name: "",
@@ -31,40 +34,46 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="名称" prop="name">
+        <el-form-item :label="t('common.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入名称"
+            :placeholder="t('pages.maint.database.fields.namePlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="jdbc连接" prop="jdbcUrl">
+        <el-form-item
+          :label="t('pages.maint.database.fields.jdbcUrl')"
+          prop="jdbcUrl"
+        >
           <el-input
             v-model="newFormInline.jdbcUrl"
             clearable
-            placeholder="请输入jdbc连接"
+            :placeholder="t('pages.maint.database.fields.jdbcUrlPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="账号" prop="userName">
+        <el-form-item
+          :label="t('pages.maint.database.fields.userName')"
+          prop="userName"
+        >
           <el-input
             v-model="newFormInline.userName"
             clearable
-            placeholder="请输入账号"
+            :placeholder="t('pages.maint.database.fields.userNamePlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="密码" prop="pwd">
+        <el-form-item :label="t('pages.maint.database.fields.pwd')" prop="pwd">
           <el-input
             v-model="newFormInline.pwd"
             clearable
             show-password
             type="password"
-            placeholder="请输入密码"
+            :placeholder="t('pages.maint.database.fields.pwdPlaceholder')"
         /></el-form-item>
       </re-col>
     </el-row>

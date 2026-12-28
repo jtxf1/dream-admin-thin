@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useMenu } from "./utils/hook";
 import { transformI18n } from "@/plugins/i18n";
 import { PureTableBar } from "@/components/RePureTableBar";
@@ -14,6 +15,7 @@ defineOptions({
   name: "SystemMenu"
 });
 
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -34,12 +36,12 @@ function onFullscreen() {
   tableRef.value.setAdaptive();
 }
 
-const searchFields: SearchFormField[] = [
+const searchFields = computed<SearchFormField[]>(() => [
   {
-    label: "菜单名称：",
+    label: t("pages.system.menu.search.titleLabel"),
     prop: "title",
     type: "input",
-    placeholder: "请输入菜单名称",
+    placeholder: t("pages.system.menu.placeholders.menuName"),
     clearable: true,
     width: "180px"
   },
@@ -48,51 +50,57 @@ const searchFields: SearchFormField[] = [
     prop: "createTime",
     type: "daterange"
   }
-];
+]);
 
-const tableActions: TableAction[] = [
+const tableActions = computed<TableAction[]>(() => [
   {
-    label: "新增菜单",
+    label: t("pages.system.menu.actions.addMenu"),
     type: "primary",
     icon: "ri:add-circle-line",
     action: "add",
     disabled: () => false
   },
   {
-    label: "导出数据",
+    label: t("common.export"),
     type: "info",
     icon: "solar:upload-bold",
     action: "export",
     disabled: () => false
   }
-];
+]);
 
-const rowOperations: TableOperation[] = [
+const rowOperations = computed<TableOperation[]>(() => [
   {
-    label: "修改",
+    label: t("pages.system.menu.actions.modify"),
     type: "primary",
     icon: "ep:edit-pen",
     action: "edit",
     visible: () => true
   },
   {
-    label: "新增",
+    label: t("common.add"),
     type: "primary",
     icon: "ri:add-circle-line",
     action: "addChild",
     visible: row => row.menuType !== 3
   },
   {
-    label: "删除",
+    label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     visible: () => true,
     confirm: true,
     confirmMessage: row =>
-      `是否确认删除菜单名称为${transformI18n(row.title)}的这条数据${row?.children?.length > 0 ? "。注意下级菜单也会一并删除，请谨慎操作" : ""}`
+      row?.children?.length > 0
+        ? t("pages.system.menu.messages.deleteConfirmWithChildren", {
+            name: transformI18n(row.title)
+          })
+        : t("pages.system.menu.messages.deleteConfirm", {
+            name: transformI18n(row.title)
+          })
   }
-];
+]);
 
 const handleTableAction = (action: string) => {
   switch (action) {
@@ -108,10 +116,10 @@ const handleTableAction = (action: string) => {
 const handleRowOperation = (action: string, row: any) => {
   switch (action) {
     case "edit":
-      openDialog("修改", row);
+      openDialog("edit", row);
       break;
     case "addChild":
-      openDialog("新增", { parentId: row.id } as any);
+      openDialog("add", { parentId: row.id } as any);
       break;
     case "delete":
       handleDelete(row);
@@ -131,7 +139,7 @@ const handleRowOperation = (action: string, row: any) => {
     />
 
     <PureTableBar
-      title="菜单管理"
+      :title="t('pages.system.menu.title')"
       :columns="columns"
       :isExpandAll="false"
       :tableRef="tableRef?.getTableRef()"

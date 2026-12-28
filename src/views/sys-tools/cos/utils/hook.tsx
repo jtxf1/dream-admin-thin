@@ -1,13 +1,15 @@
 import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 import { CRUD, pagination } from "@/api/utils";
 
 export function useCosBucket() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -27,7 +29,7 @@ export function useCosBucket() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -36,52 +38,52 @@ export function useCosBucket() {
       index: indexMethod
     },
     {
-      label: "存储桶名称",
+      label: t("pages.sysTools.cos.fields.bucketName"),
       prop: "bucketName",
       minWidth: 70
     },
     {
-      label: "作者名称",
+      label: t("pages.sysTools.cos.fields.ownerName"),
       prop: "ownerName",
       minWidth: 70
     },
     {
-      label: "作者id",
+      label: t("pages.sysTools.cos.fields.ownerId"),
       prop: "ownerId",
       minWidth: 70
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "存储桶创建时间",
+      label: t("pages.sysTools.cos.fields.creationDate"),
       prop: "creationDate",
       minWidth: 70
     },
     {
-      label: "存储桶位置",
+      label: t("pages.sysTools.cos.fields.location"),
       prop: "location",
       minWidth: 70
     },
     {
-      label: "存储桶类型",
+      label: t("pages.sysTools.cos.fields.bucketType"),
       prop: "bucketType",
       minWidth: 70
     },
     {
-      label: "内部设置的类型",
+      label: t("pages.sysTools.cos.fields.type"),
       prop: "type",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -110,13 +112,13 @@ export function useCosBucket() {
           }
         })
         .catch(error => {
-          message("加载数据失败，请重试", {
+          message(t("common.messages.loadFailed"), {
             type: "error"
           });
           console.error("加载数据失败:", error);
         });
     } catch (error) {
-      message("加载数据失败，请重试", {
+      message(t("common.messages.loadFailed"), {
         type: "error"
       });
       console.error("加载数据失败:", error);
@@ -126,10 +128,10 @@ export function useCosBucket() {
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     const formInline = {
       id: row?.id,
       version: row?.version,
@@ -147,7 +149,11 @@ export function useCosBucket() {
       type: row?.type || ""
     };
     addDialog({
-      title: `${title}CosBucket`,
+      title: t(
+        mode === "add"
+          ? "pages.sysTools.cos.dialogs.addTitle"
+          : "pages.sysTools.cos.dialogs.editTitle"
+      ),
       props: {
         formInline: formInline
       },
@@ -155,7 +161,13 @@ export function useCosBucket() {
       draggable: true,
       fullscreenIcon: true,
       closeOnClickModal: false,
-      popconfirm: { title: `是否确认${title}当前数据` },
+      popconfirm: {
+        title: t(
+          mode === "add"
+            ? "pages.sysTools.cos.dialogs.confirmAdd"
+            : "pages.sysTools.cos.dialogs.confirmEdit"
+        )
+      },
       contentRenderer: () =>
         h(editForm, { ref: formRef, formInline: formInline }),
       beforeSure: (done, { options }) => {
@@ -166,7 +178,15 @@ export function useCosBucket() {
         if (!curData) return;
         function chores() {
           message(
-            `您${title}了CosBucket名称为${curData.bucketName || "未知"}的这条数据`,
+            t(
+              mode === "add"
+                ? "pages.sysTools.cos.messages.addSuccess"
+                : "pages.sysTools.cos.messages.editSuccess",
+              {
+                name:
+                  curData.bucketName || t("pages.sysTools.cos.messages.unknown")
+              }
+            ),
             {
               type: "success"
             }
@@ -177,25 +197,25 @@ export function useCosBucket() {
         FormRef.validate(valid => {
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (mode === "add") {
               // 实际开发先调用新增接口，再进行下面操作
               CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               })
                 .then(() => chores())
                 .catch(error => {
-                  message("新增数据失败，请重试", {
+                  message(t("pages.sysTools.cos.messages.addFailed"), {
                     type: "error"
                   });
                   console.error("新增数据失败:", error);
                 });
-            } else if (title === "编辑") {
+            } else if (mode === "edit") {
               CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               })
                 .then(() => chores())
                 .catch(error => {
-                  message("编辑数据失败，请重试", {
+                  message(t("pages.sysTools.cos.messages.editFailed"), {
                     type: "error"
                   });
                   console.error("编辑数据失败:", error);
@@ -217,7 +237,9 @@ export function useCosBucket() {
     })
       .then(() => {
         message(
-          `您删除了CosBucket名称为${row.bucketName || "未知"}的这条数据`,
+          t("pages.sysTools.cos.messages.deleteSuccess", {
+            name: row.bucketName || t("pages.sysTools.cos.messages.unknown")
+          }),
           {
             type: "success"
           }
@@ -225,7 +247,7 @@ export function useCosBucket() {
         onSearch();
       })
       .catch(error => {
-        message("删除数据失败，请重试", {
+        message(t("pages.sysTools.cos.messages.deleteFailed"), {
           type: "error"
         });
         console.error("删除数据失败:", error);
@@ -236,11 +258,13 @@ export function useCosBucket() {
     if (!multipleSelection.value || multipleSelection.value.length === 0)
       return;
     ElMessageBox.confirm(
-      `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个CosBucket吗?`,
-      "系统提示",
+      t("pages.sysTools.cos.messages.batchDeleteConfirm", {
+        count: multipleSelection.value.length
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -254,13 +278,13 @@ export function useCosBucket() {
           data: ids
         })
           .then(() => {
-            message("已删除所选的CosBucket", {
+            message(t("pages.sysTools.cos.messages.batchDeleteSuccess"), {
               type: "success"
             });
             onSearch();
           })
           .catch(error => {
-            message("批量删除数据失败，请重试", {
+            message(t("pages.sysTools.cos.messages.batchDeleteFailed"), {
               type: "error"
             });
             console.error("批量删除数据失败:", error);
@@ -274,11 +298,11 @@ export function useCosBucket() {
   const exportClick = async () => {
     try {
       CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message("导出数据失败，请重试", {
+      message(t("pages.sysTools.cos.messages.exportFailed"), {
         type: "error"
       });
       console.error("导出数据失败:", error);

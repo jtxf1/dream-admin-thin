@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { usePublicHooks } from "@/utils/theme";
+
+const { t } = useI18n();
 
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -41,16 +44,16 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="岗位名称" prop="name">
+        <el-form-item :label="t('pages.system.job.fields.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入岗位名称"
+            :placeholder="t('pages.system.job.placeholders.name')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="排序">
+        <el-form-item :label="t('common.sort')">
           <el-input-number
             v-model="newFormInline.jobSort"
             :min="0"
@@ -60,7 +63,7 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="岗位状态">
+        <el-form-item :label="t('pages.system.job.fields.status')">
           <el-switch
             v-model="newFormInline.enabled"
             inline-prompt

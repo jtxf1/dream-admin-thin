@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, getCurrentInstance } from "vue";
+import { useI18n } from "vue-i18n";
 import { ElTree } from "element-plus";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 
@@ -24,6 +25,7 @@ const currentRow = defineModel<TreeKey[]>("currentRow");
 const deptId = defineModel<number>("deptId");
 
 const emit = defineEmits<DeptTreeEmits>();
+const { t } = useI18n();
 
 const treeRef = ref<InstanceType<typeof ElTree>>();
 const treeRef2 = ref();
@@ -114,14 +116,14 @@ defineExpose({ onTreeReset, testClick, treeRef });
       :style="{ minHeight: `calc(100vh - 133px)` }"
     >
       <el-row v-if="props.visible" :gutter="20">
-        <el-col :span="12"> 菜单分配</el-col>
+        <el-col :span="12">{{ t("components.deptTree.title") }}</el-col>
         <el-col :span="4">
           <el-button
             type="primary"
             :icon="useRenderIcon(Check)"
             size="small"
             @click="testClick"
-            >保存</el-button
+            >{{ t("common.save") }}</el-button
           >
         </el-col>
       </el-row>
@@ -130,7 +132,7 @@ defineExpose({ onTreeReset, testClick, treeRef });
           v-model="searchValue"
           class="ml-2"
           size="small"
-          placeholder="请输入部门名称"
+          :placeholder="t('components.deptTree.placeholder')"
           clearable
         >
           <template #suffix>
@@ -155,7 +157,9 @@ defineExpose({ onTreeReset, testClick, treeRef });
                   :icon="useRenderIcon(isExpand ? ExpandIcon : UnExpandIcon)"
                   @click="toggleRowExpansionAll(isExpand ? false : true)"
                 >
-                  {{ isExpand ? "折叠全部" : "展开全部" }}
+                  {{
+                    isExpand ? t("common.collapseAll") : t("common.expandAll")
+                  }}
                 </el-button>
               </el-dropdown-item>
               <el-dropdown-item>
@@ -168,7 +172,11 @@ defineExpose({ onTreeReset, testClick, treeRef });
                   "
                   @click="onTreeReset(isSelectAll ? false : true)"
                 >
-                  {{ isSelectAll ? "全选" : "全不选" }}
+                  {{
+                    isSelectAll
+                      ? t("common.selectAll")
+                      : t("common.unselectAll")
+                  }}
                 </el-button>
               </el-dropdown-item>
               <el-dropdown-item>
@@ -179,7 +187,7 @@ defineExpose({ onTreeReset, testClick, treeRef });
                   :icon="useRenderIcon(SemiSelect)"
                   @click="onTreeInvert"
                 >
-                  反选
+                  {{ t("common.invert") }}
                 </el-button>
               </el-dropdown-item>
             </el-dropdown-menu>

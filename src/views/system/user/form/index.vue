@@ -1,13 +1,15 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules } from "../utils/rule";
 import { FormProps } from "../utils/types";
 import { usePublicHooks } from "@/utils/theme";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
-    title: "新增",
+    title: "add",
     higherDeptOptions: [],
     id: null,
     parentId: 0,
@@ -26,16 +28,16 @@ const props = withDefaults(defineProps<FormProps>(), {
   })
 });
 
-const sexOptions = [
+const sexOptions = computed(() => [
   {
     value: "男",
-    label: "男"
+    label: t("common.male")
   },
   {
     value: "女",
-    label: "女"
+    label: t("common.female")
   }
-];
+]);
 const ruleFormRef = ref();
 const { switchStyle } = usePublicHooks();
 const newFormInline = ref(props.formInline);
@@ -56,73 +58,90 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="用户昵称" prop="nickName">
+        <el-form-item
+          :label="t('pages.system.user.fields.nickName')"
+          prop="nickName"
+        >
           <el-input
             v-model="newFormInline.nickName"
             clearable
-            placeholder="请输入用户昵称"
+            :placeholder="t('pages.system.user.placeholders.nickName')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="用户名称" prop="username">
+        <el-form-item
+          :label="t('pages.system.user.fields.username')"
+          prop="username"
+        >
           <el-input
             v-model="newFormInline.username"
             clearable
-            placeholder="请输入用户名称"
+            :placeholder="t('pages.system.user.placeholders.username')"
           />
         </el-form-item>
       </re-col>
 
       <re-col
-        v-if="newFormInline.title === '新增'"
+        v-if="newFormInline.title === 'add'"
         :value="12"
         :xs="24"
         :sm="24"
       >
-        <el-form-item label="用户密码" prop="password">
+        <el-form-item
+          :label="t('pages.system.user.fields.password')"
+          prop="password"
+        >
           <el-input
             v-model="newFormInline.password"
             clearable
-            placeholder="请输入用户密码"
+            :placeholder="t('pages.system.user.placeholders.password')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="手机号" prop="phone">
+        <el-form-item
+          :label="t('pages.system.user.fields.phoneLabel')"
+          prop="phone"
+        >
           <el-input
             v-model="newFormInline.phone"
             clearable
-            placeholder="请输入手机号"
+            :placeholder="t('pages.system.user.placeholders.phone')"
           />
         </el-form-item>
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="邮箱" prop="email">
+        <el-form-item :label="t('pages.system.user.fields.email')" prop="email">
           <el-input
             v-model="newFormInline.email"
             clearable
-            placeholder="请输入邮箱"
+            :placeholder="t('pages.system.user.placeholders.email')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="用户性别">
+        <el-form-item :label="t('pages.system.user.fields.userGender')">
           <el-radio-group v-model="newFormInline.gender">
             <el-radio
               v-for="(item, index) in sexOptions"
               :key="index"
-              :label="item.label"
+              :label="item.value"
               :value="item.value"
               border
-            />
+            >
+              {{ item.label }}
+            </el-radio>
           </el-radio-group>
         </el-form-item>
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="归属部门" prop="parentId">
+        <el-form-item
+          :label="t('pages.system.user.fields.belongDept')"
+          prop="parentId"
+        >
           <el-cascader
             v-model="newFormInline.parentId"
             class="w-full"
@@ -135,7 +154,7 @@ defineExpose({ getRef });
             }"
             clearable
             filterable
-            placeholder="请选择归属部门"
+            :placeholder="t('pages.system.user.placeholders.dept')"
           >
             <template #default="{ node, data }">
               <span>{{ data.name }}</span>
@@ -145,23 +164,26 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="用户状态">
+        <el-form-item :label="t('pages.system.user.fields.userStatus')">
           <el-switch
             v-model="newFormInline.enabled"
             inline-prompt
             :active-value="true"
             :inactive-value="false"
-            active-text="激活"
-            inactive-text="锁定"
+            :active-text="t('common.active')"
+            :inactive-text="t('common.locked')"
             :style="switchStyle"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="角色" prop="roleOptionsId">
+        <el-form-item
+          :label="t('pages.system.user.fields.role')"
+          prop="roleOptionsId"
+        >
           <el-select
             v-model="newFormInline.roleOptionsId"
-            placeholder="请选择"
+            :placeholder="t('common.selectPlaceholder')"
             class="w-full"
             clearable
             multiple
@@ -178,10 +200,13 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="岗位" prop="jobOptionsId">
+        <el-form-item
+          :label="t('pages.system.user.fields.job')"
+          prop="jobOptionsId"
+        >
           <el-select
             v-model="newFormInline.jobOptionsId"
-            placeholder="请选择"
+            :placeholder="t('common.selectPlaceholder')"
             class="w-full"
             clearable
             multiple
@@ -198,10 +223,10 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col>
-        <el-form-item label="备注">
+        <el-form-item :label="t('common.remark')">
           <el-input
             v-model="newFormInline.remark"
-            placeholder="请输入备注信息"
+            :placeholder="t('pages.system.user.placeholders.remark')"
             type="textarea"
           />
         </el-form-item>

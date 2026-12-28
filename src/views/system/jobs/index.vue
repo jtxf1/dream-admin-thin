@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -15,6 +16,7 @@ defineOptions({
   // 定义组件的名称
   name: "Jobs"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -47,15 +49,21 @@ const {
       :model="formQuery"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="任务名称：" prop="jobName">
+      <el-form-item
+        :label="t('pages.system.jobs.search.jobName')"
+        prop="jobName"
+      >
         <el-input
           v-model="formQuery.jobName"
-          placeholder="请输入任务名称"
+          :placeholder="t('pages.system.jobs.placeholders.jobName')"
           clearable
           class="!w-[200px]"
         />
       </el-form-item>
-      <el-form-item label="创建日期：" prop="createTime">
+      <el-form-item
+        :label="t('pages.system.jobs.search.createDate')"
+        prop="createTime"
+      >
         <datePicker v-model="formQuery.createTime" />
       </el-form-item>
       <el-form-item>
@@ -65,30 +73,34 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="定时任务列表" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.system.jobs.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
         <el-button
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="openDialog()"
         >
-          新增
+          {{ t("common.add") }}
         </el-button>
         <el-button
           type="success"
           :disabled="multipleSelection.length !== 1"
           :icon="useRenderIcon(EditPen)"
-          @click="openDialog('编辑', multipleSelection[0])"
+          @click="openDialog('edit', multipleSelection[0])"
         >
-          编辑
+          {{ t("common.edit") }}
         </el-button>
         <el-button
           type="danger"
@@ -96,21 +108,21 @@ const {
           :icon="useRenderIcon(Delete)"
           @click="deleteAll()"
         >
-          删除
+          {{ t("common.delete") }}
         </el-button>
         <el-button
           type="warning"
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出
+          {{ t("pages.system.jobs.actions.export") }}
         </el-button>
         <el-button
           type="warning"
           :icon="useRenderIcon('ep:document')"
           @click="openLogsDialog()"
         >
-          日志
+          {{ t("pages.system.jobs.actions.logs") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -144,9 +156,9 @@ const {
               link
               type="primary"
               :size="size"
-              @click="openDialog('编辑', row)"
+              @click="openDialog('edit', row)"
             >
-              编辑
+              {{ t("common.edit") }}
             </el-button>
 
             <el-button
@@ -156,7 +168,7 @@ const {
               :size="size"
               @click="runTask(row.id)"
             >
-              执行
+              {{ t("pages.system.jobs.actions.run") }}
             </el-button>
             <el-button
               class="reset-margin"
@@ -165,10 +177,14 @@ const {
               :size="size"
               @click="recoverTask(row.id)"
             >
-              恢复
+              {{ t("pages.system.jobs.actions.recover") }}
             </el-button>
             <el-popconfirm
-              :title="`是否确认删除定时任务名称为${row.jobName}的这条数据`"
+              :title="
+                t('pages.system.jobs.messages.deleteConfirm', {
+                  name: row.jobName
+                })
+              "
               @confirm="handleDelete(row)"
             >
               <template #reference>
@@ -178,7 +194,7 @@ const {
                   type="primary"
                   :size="size"
                 >
-                  删除
+                  {{ t("common.delete") }}
                 </el-button>
               </template>
             </el-popconfirm>

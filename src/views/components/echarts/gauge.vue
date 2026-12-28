@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDark, useECharts } from "@pureadmin/utils";
 
 /**
@@ -33,6 +34,8 @@ const props = withDefaults(defineProps<Props>(), {
   swapValue: 90
 });
 
+const { t, locale } = useI18n();
+
 // --- 兼容dark主题 ---
 const { isDark } = useDark();
 const theme = computed(() => {
@@ -59,7 +62,7 @@ const gaugeData = ref([
   },
   {
     value: props.romValue,
-    name: "内存",
+    name: t("pages.welcome.gauge.memory"),
     title: {
       offsetCenter: ["0%", "80%"]
     },
@@ -69,7 +72,7 @@ const gaugeData = ref([
   },
   {
     value: props.swapValue,
-    name: "交换空间",
+    name: t("pages.welcome.gauge.swap"),
     title: {
       offsetCenter: ["40%", "80%"]
     },
@@ -89,7 +92,7 @@ const initChartOptions = () => {
     },
     series: [
       {
-        name: "系统监控",
+        name: t("pages.welcome.gauge.systemMonitor"),
         type: "gauge",
         title: {
           fontSize: 14
@@ -145,6 +148,16 @@ watch(
   },
   {
     deep: true // 必须启用深层监听
+  }
+);
+
+// --- 监听语言变化 ---
+watch(
+  () => locale.value,
+  () => {
+    gaugeData.value[1].name = t("pages.welcome.gauge.memory");
+    gaugeData.value[2].name = t("pages.welcome.gauge.swap");
+    initChartOptions();
   }
 );
 

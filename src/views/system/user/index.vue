@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useUser } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
@@ -14,6 +15,7 @@ defineOptions({
   name: "User"
 });
 
+const { t } = useI18n();
 const treeRef = ref();
 const formRef = ref();
 const tableRef = ref();
@@ -43,12 +45,12 @@ const {
   exportClick
 } = useUser(tableRef);
 
-const searchFields: SearchFormField[] = [
+const searchFields = computed<SearchFormField[]>(() => [
   {
-    label: "用户名称：",
+    label: t("pages.system.user.search.userName"),
     prop: "blurry",
     type: "input",
-    placeholder: "请输入用户名或邮箱",
+    placeholder: t("pages.system.user.search.userNamePlaceholder"),
     clearable: true,
     width: "160px"
   },
@@ -58,89 +60,90 @@ const searchFields: SearchFormField[] = [
     type: "daterange"
   },
   {
-    label: "状态：",
+    label: t("pages.system.user.search.status"),
     prop: "enabled",
     type: "select",
-    placeholder: "请选择",
+    placeholder: t("common.selectPlaceholder"),
     clearable: true,
     width: "160px",
     options: [
-      { label: "激活", value: "true" },
-      { label: "锁定", value: "false" }
+      { label: t("common.active"), value: "true" },
+      { label: t("common.locked"), value: "false" }
     ]
   }
-];
+]);
 
-const tableActions: TableAction[] = [
+const tableActions = computed<TableAction[]>(() => [
   {
-    label: "新增用户",
+    label: t("pages.system.user.actions.addUser"),
     type: "success",
     icon: "ri:add-circle-line",
     action: "add",
     disabled: () => false
   },
   {
-    label: "编辑用户",
+    label: t("pages.system.user.actions.editUser"),
     type: "primary",
     icon: "ep:edit-pen",
     action: "edit",
     disabled: count => count !== 1
   },
   {
-    label: "删除用户",
+    label: t("pages.system.user.actions.deleteUser"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
   },
   {
-    label: "导出数据",
+    label: t("common.export"),
     type: "info",
     icon: "solar:upload-bold",
     action: "export",
     disabled: () => false
   },
   {
-    label: "重置密码",
+    label: t("pages.system.user.actions.resetPassword"),
     type: "warning",
     icon: "ep:refresh",
     action: "resetBatch",
     disabled: count => count <= 0
   }
-];
+]);
 
-const rowOperations: TableOperation[] = [
+const rowOperations = computed<TableOperation[]>(() => [
   {
-    label: "修改",
+    label: t("pages.system.user.actions.modify"),
     type: "primary",
     icon: "ep:edit-pen",
     action: "edit",
     visible: () => true
   },
   {
-    label: "删除",
+    label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     visible: () => true,
     confirm: true,
-    confirmMessage: row => `是否确认删除用户编号为${row.id}的这条数据`
+    confirmMessage: row =>
+      t("pages.system.user.messages.deleteConfirm", { id: row.id })
   },
   {
-    label: "上传头像",
+    label: t("pages.system.user.actions.uploadAvatar"),
     type: "info",
     icon: "ri:upload-line",
     action: "upload",
     visible: () => true
   },
   {
-    label: "重置密码",
+    label: t("pages.system.user.actions.resetPassword"),
     type: "warning",
     icon: "ri:lock-password-line",
     action: "reset",
     visible: () => true
   }
-];
+]);
 
 const handleTableAction = (action: string) => {
   switch (action) {
@@ -148,7 +151,7 @@ const handleTableAction = (action: string) => {
       openDialog();
       break;
     case "edit":
-      openDialog("编辑", userEdit.user);
+      openDialog("edit", userEdit.user);
       break;
     case "delete":
       onbatchDel();
@@ -165,7 +168,7 @@ const handleTableAction = (action: string) => {
 const handleRowOperation = (action: string, row: any) => {
   switch (action) {
     case "edit":
-      openDialog("编辑", row);
+      openDialog("edit", row);
       break;
     case "delete":
       handleDelete(row);
@@ -213,7 +216,11 @@ const handleSearch = () => {
         @reset="handleResetForm(formRef)"
       />
 
-      <PureTableBar title="用户管理" :columns="columns" @refresh="onSearch">
+      <PureTableBar
+        :title="t('pages.system.user.title')"
+        :columns="columns"
+        @refresh="onSearch"
+      >
         <template #buttons>
           <ReTableActions
             :actions="tableActions"

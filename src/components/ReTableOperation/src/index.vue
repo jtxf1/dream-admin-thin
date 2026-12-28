@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { TableOperationProps, TableOperationEmits } from "./types";
+import { useI18n } from "vue-i18n";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 
 const props = withDefaults(defineProps<TableOperationProps>(), {
@@ -7,6 +8,7 @@ const props = withDefaults(defineProps<TableOperationProps>(), {
 });
 
 const emit = defineEmits<TableOperationEmits>();
+const { t } = useI18n();
 
 const handleOperation = (action: string, row: any) => {
   emit("operation", action, row);
@@ -23,7 +25,7 @@ const getConfirmMessage = (operation: any) => {
   if (typeof operation.confirmMessage === "function") {
     return operation.confirmMessage(props.row);
   }
-  return `是否确认执行${operation.label}操作？`;
+  return t("common.confirmAction", { action: operation.label });
 };
 </script>
 

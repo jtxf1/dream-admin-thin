@@ -7,6 +7,7 @@ import {
   generate
 } from "@/api/generator/generator";
 import { onMounted, ref, reactive } from "vue";
+import { useI18n } from "vue-i18n";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import ReCol from "@/components/ReCol";
@@ -23,6 +24,7 @@ defineOptions({
   name: "TabQueryPreview"
 });
 
+const { t } = useI18n();
 const tableRef = ref();
 const ruleFormRef = ref();
 const { initToDetail, getParameter } = useDetail();
@@ -59,7 +61,7 @@ async function onSearch() {
 
 async function putConfig() {
   await pugGenerateConfig(props).then(data => {
-    message("保存成功", {
+    message(t("common.messages.saveSuccess"), {
       type: "success"
     });
     generateConfig<FormItemProps>(getParameter.id).then(data => {
@@ -71,7 +73,7 @@ async function putConfig() {
 async function generateCode() {
   await getColumns(getParameter.id).then(data => {
     generate(getParameter.id).then(data => {
-      message("保存&生成成功", {
+      message(t("pages.monitor.generator.messages.saveAndGenerateSuccess"), {
         type: "success"
       });
     });
@@ -87,7 +89,11 @@ defineExpose({ getRef });
   <el-row :gutter="15">
     <el-col style="margin-bottom: 10px">
       <PureTableBar
-        :title="'字段配置：' + getParameter.id"
+        :title="
+          t('pages.monitor.generator.preview.fieldConfigTitle', {
+            id: getParameter.id
+          })
+        "
         :columns="columns1"
         :tableRef="tableRef?.getTableRef()"
         :loadingBool="true"
@@ -98,21 +104,21 @@ defineExpose({ getRef });
             :icon="useRenderIcon(Refresh)"
             @click="syncCode([getParameter.id.toString()])"
           >
-            同步
+            {{ t("pages.monitor.generator.actions.sync") }}
           </el-button>
           <el-button
             type="primary"
             :icon="useRenderIcon(Select)"
             @click="saveCode"
           >
-            保存
+            {{ t("common.save") }}
           </el-button>
           <el-button
             type="warning"
             :icon="useRenderIcon(Finished)"
             @click="generateCode"
           >
-            保存&生成
+            {{ t("pages.monitor.generator.actions.saveAndGenerate") }}
           </el-button>
         </template>
         <template v-slot="{ dynamicColumns }">
@@ -146,14 +152,16 @@ defineExpose({ getRef });
       <el-card>
         <template #header>
           <el-row :gutter="24">
-            <el-col :span="2">生成配置</el-col>
+            <el-col :span="2">{{
+              t("pages.monitor.generator.preview.generateConfig")
+            }}</el-col>
             <el-col :span="2" :offset="20">
               <el-button
                 type="primary"
                 :icon="useRenderIcon(Select)"
                 @click="putConfig"
               >
-                保存
+                {{ t("common.save") }}
               </el-button></el-col
             >
           </el-row>
@@ -167,133 +175,177 @@ defineExpose({ getRef });
           >
             <el-row :gutter="22">
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="作者名称" prop="author">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.author')"
+                  prop="author"
+                >
                   <el-input
                     v-model="props.author"
                     clearable
-                    placeholder="请输入作者名称"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.authorPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                类上面的作者名称
+                {{ t("pages.monitor.generator.preview.authorTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="模块名称" prop="moduleName">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.moduleName')"
+                  prop="moduleName"
+                >
                   <el-input
                     v-model="props.moduleName"
                     clearable
-                    placeholder="请输入模块名称"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.moduleNamePlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                模块的名称，请选择项目中已存在的模块
+                {{ t("pages.monitor.generator.preview.moduleNameTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="至于包下" prop="pack">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.pack')"
+                  prop="pack"
+                >
                   <el-input
                     v-model="props.pack"
                     clearable
-                    placeholder="请输入包名"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.packPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                项目包的名称，生成的代码放到哪个包里面
+                {{ t("pages.monitor.generator.preview.packTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="接口名称" prop="apiAlias">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.apiAlias')"
+                  prop="apiAlias"
+                >
                   <el-input
                     v-model="props.apiAlias"
                     clearable
-                    placeholder="请输入接口名称"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.apiAliasPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                接口的名称，用于控制器与接口文档中
+                {{ t("pages.monitor.generator.preview.apiAliasTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="前端路径" prop="path">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.path')"
+                  prop="path"
+                >
                   <el-input
                     v-model="props.path"
                     clearable
-                    placeholder="请输入前端路径"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.pathPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                输入views文件夹下的目录，不存在即创建
+                {{ t("pages.monitor.generator.preview.pathTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="接口目录" prop="apiPath">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.apiPath')"
+                  prop="apiPath"
+                >
                   <el-input
                     v-model="props.apiPath"
                     clearable
-                    placeholder="请输入接口目录"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.apiPathPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                Api存放路径[src/api]，为空则自动生成路径
+                {{ t("pages.monitor.generator.preview.apiPathTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="去表前缀" prop="prefix">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.prefix')"
+                  prop="prefix"
+                >
                   <el-input
                     v-model="props.prefix"
                     clearable
-                    placeholder="请输入去表前缀"
+                    :placeholder="
+                      t('pages.monitor.generator.preview.prefixPlaceholder')
+                    "
                   />
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                默认不去除表前缀，可自定义
+                {{ t("pages.monitor.generator.preview.prefixTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="是否覆盖" prop="cover">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.cover')"
+                  prop="cover"
+                >
                   <el-radio-group
                     v-model="props.cover"
                     size="small"
                     style="width: 40%"
                   >
-                    <el-radio-button label="是" value="true" />
-                    <el-radio-button label="否" value="false" />
+                    <el-radio-button :label="t('common.yes')" value="true" />
+                    <el-radio-button :label="t('common.no')" value="false" />
                   </el-radio-group>
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                谨防误操作，请慎重选择
+                {{ t("pages.monitor.generator.preview.coverTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="前端代码" prop="webCover">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.webCover')"
+                  prop="webCover"
+                >
                   <el-radio-group
                     v-model="props.webCover"
                     size="small"
                     style="width: 40%"
                   >
-                    <el-radio-button label="是" :value="true" />
-                    <el-radio-button label="否" :value="false" />
+                    <el-radio-button :label="t('common.yes')" :value="true" />
+                    <el-radio-button :label="t('common.no')" :value="false" />
                   </el-radio-group>
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                谨防误操作，请慎重选择
+                {{ t("pages.monitor.generator.preview.coverTip") }}
               </re-col>
               <re-col :value="10" :xs="20" :sm="20">
-                <el-form-item label="后端代码" prop="apiCover">
+                <el-form-item
+                  :label="t('pages.monitor.generator.fields.apiCover')"
+                  prop="apiCover"
+                >
                   <el-radio-group
                     v-model="props.apiCover"
                     size="small"
                     style="width: 40%"
                   >
-                    <el-radio-button label="是" :value="true" />
-                    <el-radio-button label="否" :value="false" />
+                    <el-radio-button :label="t('common.yes')" :value="true" />
+                    <el-radio-button :label="t('common.no')" :value="false" />
                   </el-radio-group>
                 </el-form-item>
               </re-col>
               <re-col :value="10" :xs="14" :sm="14" class="spenFone">
-                谨防误操作，请慎重选择
+                {{ t("pages.monitor.generator.preview.coverTip") }}
               </re-col>
             </el-row>
           </el-form>

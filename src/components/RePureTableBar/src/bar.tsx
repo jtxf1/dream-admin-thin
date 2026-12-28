@@ -1,4 +1,5 @@
 import Sortable from "sortablejs";
+import { useI18n } from "vue-i18n";
 import { transformI18n } from "@/plugins/i18n";
 import { useEpThemeStoreHook } from "@/store/modules/epTheme";
 import {
@@ -30,7 +31,7 @@ const props = {
   /** 头部最左边的标题 */
   title: {
     type: String,
-    default: "列表"
+    default: ""
   },
   /** 对于树形表格，如果想启用展开和折叠功能，传入当前表格的ref即可 */
   tableRef: {
@@ -56,6 +57,7 @@ export default defineComponent({
   props,
   emits: ["refresh", "fullscreen"],
   setup(props, { emit, slots, attrs }) {
+    const { t } = useI18n();
     const size = ref("default");
     const loading = ref(false);
     const checkAll = ref(true);
@@ -169,19 +171,19 @@ export default defineComponent({
             style={getDropdownItemStyle.value("large")}
             onClick={() => (size.value = "large")}
           >
-            宽松
+            {t("components.tableBar.loose")}
           </el-dropdown-item>
           <el-dropdown-item
             style={getDropdownItemStyle.value("default")}
             onClick={() => (size.value = "default")}
           >
-            默认
+            {t("components.tableBar.default")}
           </el-dropdown-item>
           <el-dropdown-item
             style={getDropdownItemStyle.value("small")}
             onClick={() => (size.value = "small")}
           >
-            紧凑
+            {t("components.tableBar.compact")}
           </el-dropdown-item>
         </el-dropdown-menu>
       )
@@ -245,7 +247,7 @@ export default defineComponent({
       reference: () => (
         <SettingIcon
           class={["w-[16px]", iconClass.value]}
-          v-tippy={rendTippyProps("列设置")}
+          v-tippy={rendTippyProps(t("components.tableBar.columnSetting"))}
         />
       )
     };
@@ -268,7 +270,9 @@ export default defineComponent({
             {slots?.title ? (
               slots.title()
             ) : (
-              <p class="font-bold truncate">{props.title}</p>
+              <p class="font-bold truncate">
+                {props.title || t("components.tableBar.title")}
+              </p>
             )}
             <div class="flex items-center justify-around">
               {slots?.buttons ? (
@@ -282,7 +286,9 @@ export default defineComponent({
                       transform: isExpandAll.value ? "none" : "rotate(-90deg)"
                     }}
                     v-tippy={rendTippyProps(
-                      isExpandAll.value ? "折叠" : "展开"
+                      isExpandAll.value
+                        ? t("common.collapse")
+                        : t("common.expand")
                     )}
                     onClick={() => onExpand()}
                   />
@@ -295,14 +301,14 @@ export default defineComponent({
                   iconClass.value,
                   loading.value ? "animate-spin" : ""
                 ]}
-                v-tippy={rendTippyProps("刷新")}
+                v-tippy={rendTippyProps(t("common.refresh"))}
                 onClick={() => onReFresh()}
               />
               <el-divider direction="vertical" />
               <el-dropdown
                 v-slots={dropdown}
                 trigger="click"
-                v-tippy={rendTippyProps("密度")}
+                v-tippy={rendTippyProps(t("components.tableBar.density"))}
               >
                 <CollapseIcon class={["w-[16px]", iconClass.value]} />
               </el-dropdown>
@@ -318,13 +324,13 @@ export default defineComponent({
                 <div class={[topClass.value]}>
                   <el-checkbox
                     class="-mr-1!"
-                    label="列展示"
+                    label={t("components.tableBar.columns")}
                     v-model={checkAll.value}
                     indeterminate={isIndeterminate.value}
                     onChange={value => handleCheckAllChange(value)}
                   />
                   <el-button type="primary" link onClick={() => onReset()}>
-                    重置
+                    {t("common.reset")}
                   </el-button>
                 </div>
 
@@ -382,7 +388,11 @@ export default defineComponent({
               <iconifyIconOffline
                 class={["w-[16px]", iconClass.value]}
                 icon={isFullscreen.value ? ExitFullscreen : Fullscreen}
-                v-tippy={isFullscreen.value ? "退出全屏" : "全屏"}
+                v-tippy={
+                  isFullscreen.value
+                    ? t("common.exitFullscreen")
+                    : t("common.fullscreen")
+                }
                 onClick={() => onFullscreen()}
               />
             </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useSql } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -10,6 +11,7 @@ defineOptions({
   // 定义组件的名称
   name: "SlowLog"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -40,15 +42,19 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="慢Sql列表" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.monitor.showSql.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
           ref="tableRef"

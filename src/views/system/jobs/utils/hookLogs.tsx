@@ -1,12 +1,14 @@
 import { message } from "@/utils/message";
 import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted } from "vue";
+import { reactive, ref, onMounted, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { LogsProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { Code } from "@/views/editor/components";
 import { addDialog } from "@/components/ReDialog";
 
 export function useDept() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>({ sort: "id,asc" });
   /** 请求URL */
@@ -31,28 +33,28 @@ export function useDept() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "index",
       index: indexMethod
     },
     {
-      label: "任务名称",
+      label: t("pages.system.jobs.fields.jobName"),
       prop: "jobName",
       minWidth: 70
     },
     {
-      label: "Bean名称",
+      label: t("pages.system.jobs.fields.beanName"),
       prop: "beanName",
       minWidth: 70
     },
     {
-      label: "执行方法",
+      label: t("pages.system.jobs.fields.methodName"),
       prop: "methodName",
       minWidth: 70
     },
     {
-      label: "参数",
+      label: t("pages.system.jobs.fields.params"),
       prop: "params",
       minWidth: 70
     },
@@ -62,7 +64,7 @@ export function useDept() {
       minWidth: 70
     },
     {
-      label: "异常详情",
+      label: t("pages.system.jobs.fields.exceptionDetail"),
       prop: "exceptionDetail",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
@@ -73,12 +75,12 @@ export function useDept() {
           effect="dark"
           onClick={() => onHideFooterClick(row)}
         >
-          查看异常详情
+          {t("pages.system.jobs.logs.viewException")}
         </el-tag>
       )
     },
     {
-      label: "耗时",
+      label: t("pages.system.jobs.fields.time"),
       prop: "time",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
@@ -92,7 +94,7 @@ export function useDept() {
       )
     },
     {
-      label: "状态",
+      label: t("common.status"),
       prop: "isSuccess",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
@@ -101,16 +103,16 @@ export function useDept() {
           style={true}
           type={row.isSuccess ? "success" : "danger"}
         >
-          {row.isSuccess ? "成功" : "失败"}
+          {row.isSuccess ? t("common.success") : t("common.failed")}
         </el-tag>
       )
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 110
     }
-  ];
+  ]);
   /**
    * 加载数据
    */
@@ -129,7 +131,7 @@ export function useDept() {
   }
   const exportClick = async () => {
     CRUD.download(crudURL);
-    message("导出成功", {
+    message(t("common.messages.exportSuccess"), {
       type: "success"
     });
   };

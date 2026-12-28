@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
 import { useEmail } from "./utils/hook";
 import Form from "./form.vue";
 import Send from "./send.vue";
@@ -11,6 +12,7 @@ defineOptions({
   // 定义组件的名称
   name: "Email"
 });
+const { t } = useI18n();
 const { formData, loading } = useEmail();
 </script>
 
@@ -22,7 +24,7 @@ const { formData, loading } = useEmail();
           <span class="custom-tabs-label">
             <span>
               <el-icon> <IconifyIconOffline :icon="Setting" /> </el-icon
-              >邮件配置</span
+              >{{ t("pages.sysTools.email.tabs.config") }}</span
             >
           </span>
         </template>
@@ -33,7 +35,7 @@ const { formData, loading } = useEmail();
           <span class="custom-tabs-label">
             <span>
               <el-icon> <IconifyIconOffline :icon="Mail" /> </el-icon
-              >发送邮件</span
+              >{{ t("pages.sysTools.email.tabs.send") }}</span
             >
           </span>
         </template>
@@ -44,7 +46,7 @@ const { formData, loading } = useEmail();
           <span class="custom-tabs-label">
             <span>
               <el-icon> <IconifyIconOffline :icon="Fill" /> </el-icon
-              >使用说明</span
+              >{{ t("pages.sysTools.email.tabs.usage") }}</span
             >
           </span>
         </template>
@@ -54,31 +56,35 @@ const { formData, loading } = useEmail();
               <div class="card-header">
                 <span>
                   <el-icon> <IconifyIconOffline :icon="Fill" /> </el-icon
-                  >使用说明</span
+                  >{{ t("pages.sysTools.email.tabs.usage") }}</span
                 >
               </div>
             </template>
             <div class="text item">
-              # 邮件服务器的SMTP地址，可选，默认为smtp <br />#
-              邮件服务器的SMTP端口，可选，默认465或者25 <br />#
-              发件人（必须正确，否则发送失败） <br />#
-              用户名，默认为发件人邮箱前缀 <br />#
-              密码（注意，某些邮箱需要为SMTP服务单独设置密码，如QQ和163等等）
-              <br /># 是否开启ssl，默认开启
+              {{ t("pages.sysTools.email.usage.smtpHost") }} <br />{{
+                t("pages.sysTools.email.usage.smtpPort")
+              }}
+              <br />{{ t("pages.sysTools.email.usage.sender") }} <br />{{
+                t("pages.sysTools.email.usage.username")
+              }}
+              <br />{{ t("pages.sysTools.email.usage.password") }} <br />{{
+                t("pages.sysTools.email.usage.ssl")
+              }}
             </div>
           </el-card>
           <el-card class="box-card" style="width: 50ch">
             <template #header>
               <div class="card-header">
-                <span>更多帮助</span>
+                <span>{{ t("pages.sysTools.email.usage.moreHelp") }}</span>
               </div>
             </template>
             <div class="text item">
-              更多帮助请查看文档：<el-link
+              {{ t("pages.sysTools.email.usage.helpDoc")
+              }}<el-link
                 type="primary"
                 href="http://hutool.mydoc.io/#text_319499"
                 target="_blank"
-                >hutool工具包</el-link
+                >{{ t("pages.sysTools.email.usage.hutool") }}</el-link
               >
             </div>
           </el-card>

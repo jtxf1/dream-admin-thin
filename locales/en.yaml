@@ -1,41 +1,93 @@
+common:
+  confirm: Confirm
+  cancel: Cancel
+  save: Save
+  add: Add
+  edit: Edit
+  delete: Delete
+  search: Search
+  reset: Reset
+  refresh: Refresh
+  expand: Expand
+  collapse: Collapse
+  expandAll: Expand All
+  collapseAll: Collapse All
+  selectAll: Select All
+  unselectAll: Deselect All
+  invert: Invert Selection
+  clear: Clear
+  close: Close
+  back: Back
+  retry: Retry
+  export: Export Data
+  loading: Loading...
+  fullscreen: Fullscreen
+  exitFullscreen: Exit Fullscreen
+  backHome: Back to Home
+  confirmAction: Are you sure you want to perform "{action}"?
+  submit: Submit
+  operation: Actions
+  status: Status
+  createTime: Created At
+  createDate: Created Date
+  updateTime: Updated At
+  sort: Sort
+  remark: Remark
+  description: Description
+  name: Name
+  yes: Yes
+  no: No
+  enable: Enable
+  disable: Disable
+  active: Active
+  locked: Locked
+  male: Male
+  female: Female
+  selectPlaceholder: Please select
+  systemTip: System Prompt
+  ok: OK
+  copy: Copy
+  all: All
+  success: Success
+  failed: Failed
+  dateShortcuts:
+    today: Today
+    yesterday: Yesterday
+    dayBeforeYesterday: Day Before Yesterday
+    thisWeek: This Week
+    lastWeek: Last Week
+    thisMonth: This Month
+    lastMonth: Last Month
+    thisYear: This Year
+  messages:
+    exportSuccess: Exported successfully
+    exportFailed: Export failed. Please try again later
+    fetchFailed: Failed to fetch data. Please try again later
+    loadFailed: Failed to load data. Please try again
+    addFailed: Failed to add. Please try again later
+    editFailed: Failed to edit. Please try again later
+    deleteFailed: Failed to delete. Please try again later
+    operationFailed: "Operation failed: {error}"
+    unknownError: Unknown error
+    saveSuccess: Saved successfully
+language:
+  zh: 简体中文
+  en: English
 buttons:
-  userInfo: User Info
-  hsfullscreen: Full Screen
-  hsexitfullscreen: Exit Full Screen
-  hsrefreshRoute: Refresh Route
-  hsadd: Add
-  hsmark: Mark/Cancel
-  hssave: Save
-  hssearch: Search
-  hsexpendAll: Expand All
-  hscollapseAll: Collapse All
-  hssystemSet: Open Project Config
-  hsdelete: Delete
-  hsreload: Reload
-  hsDict: Dict Config
-  hsJobs: Jobs Config
-  hscloseCurrentTab: Close Current Tab
-  hscloseLeftTabs: Close Left Tabs
-  hscloseRightTabs: Close Right Tabs
-  hscloseOtherTabs: Close Other Tabs
-  hscloseAllTabs: Close All Tabs
-  hswholeFullScreen: Full Screen
-  hswholeExitFullScreen: Exit Full Screen
-  hscontentFullScreen: Content Full Screen
-  hscontentExitFullScreen: Content Exit Full Screen
-  pureLoginOut: Logout
-  pureLogin: Login
-  pureOpenSystemSet: Open System Config
+  userInfo: Profile
+  pureLoginOut: Sign Out
+  pureLogin: Sign In
+  pureOpenSystemSet: Open System Settings
   pureReload: Reload
   pureCloseCurrentTab: Close Current Tab
   pureCloseLeftTabs: Close Left Tabs
   pureCloseRightTabs: Close Right Tabs
   pureCloseOtherTabs: Close Other Tabs
   pureCloseAllTabs: Close All Tabs
-  pureContentFullScreen: Content Full Screen
-  pureContentExitFullScreen: Content Exit Full Screen
-  pureClickCollapse: Click to Collapse
-  pureClickExpand: Click to Expand
+  pureContentFullScreen: Content Fullscreen
+  pureContentExitFullScreen: Exit Content Fullscreen
+  pureClickCollapse: Collapse
+  pureClickExpand: Expand
   pureConfirm: Confirm
   pureSwitch: Switch
   pureClose: Close
@@ -45,54 +97,54 @@ buttons:
 search:
   pureTotal: Total
   pureHistory: Search History
-  pureCollect: Collect
-  pureDragSort: (Drag Sort)
+  pureCollect: Favorites
+  pureDragSort: (Drag to Sort)
   pureEmpty: No Search Results
-  purePlaceholder: Search Menu (Support Pinyin Search)
+  purePlaceholder: Search menu (supports Pinyin)
 panel:
-  pureSystemSet: System Config
-  pureCloseSystemSet: Close Config
-  pureClearCacheAndToLogin: Clear Cache and Return to Login Page
+  pureSystemSet: System Settings
+  pureCloseSystemSet: Close Settings
+  pureClearCacheAndToLogin: Clear Cache and Return to Login
   pureClearCache: Clear Cache
-  pureOverallStyle: Overall Style
+  pureOverallStyle: Appearance
   pureOverallStyleLight: Light
-  pureOverallStyleLightTip: Set sail freshly and light up the comfortable work interface
+  pureOverallStyleLightTip: Bright and fresh, creating a comfortable workspace
   pureOverallStyleDark: Dark
-  pureOverallStyleDarkTip: Moonlight Overture, indulge in the tranquility and elegance of the night
+  pureOverallStyleDarkTip: Calm and elegant, ideal for nighttime use
   pureOverallStyleSystem: Auto
-  pureOverallStyleSystemTip: Synchronize time, the interface naturally responds to morning and dusk
+  pureOverallStyleSystemTip: Follow system settings and switch themes automatically
   pureThemeColor: Theme Color
-  pureLayoutModel: Layout Model
-  pureVerticalTip: Left menu, familiar and friendly
-  pureHorizontalTip: Top menu, concise overview
-  pureMixTip: Mixed menu, flexible and versatile
+  pureLayoutModel: Navigation Mode
+  pureVerticalTip: Left sidebar, familiar and easy to use
+  pureHorizontalTip: Top menu, clear at a glance
+  pureMixTip: Mixed layout, balancing hierarchy and efficiency
   pureStretch: Page Width
   pureStretchFixed: Fixed
-  pureStretchFixedTip: Compact pages make it easy to find the information you need
+  pureStretchFixedTip: Compact layout keeps information within reach
   pureStretchCustom: Custom
   pureStretchCustomTip: Minimum 1280, maximum 1600
   pureTagsStyle: Tab Style
   pureTagsStyleSmart: Smart
-  pureTagsStyleSmartTip: Smart tags add fun and brilliance
+  pureTagsStyleSmartTip: Lively tabs with a touch of fun
   pureTagsStyleCard: Card
-  pureTagsStyleCardTip: Card tags for efficient browsing
+  pureTagsStyleCardTip: Card-style tabs for efficient browsing
   pureTagsStyleChrome: Chrome
-  pureTagsStyleChromeTip: Chrome style is classic and elegant
+  pureTagsStyleChromeTip: Classic and elegant browser-style tabs
   pureInterfaceDisplay: Interface Display
-  pureGreyModel: Grey Mode
-  pureWeakModel: Weak Mode
-  pureHiddenTags: Hidden Tabs
-  pureHiddenFooter: Hidden Footer
-  pureMultiTagsCache: Tab Persistence
+  pureGreyModel: Greyscale Mode
+  pureWeakModel: Color Weakness Mode
+  pureHiddenTags: Hide Tabs
+  pureHiddenFooter: Hide Footer
+  pureMultiTagsCache: Persist Tabs
 menus:
   hshome: Home
-  hsabnormal: Abnormal Page
+  hsabnormal: Error Pages
   hsfourZeroFour: "404"
   hsfourZeroOne: "403"
   hsFive: "500"
   permission: Permission Management
-  permissionPage: Page Permission
-  permissionButton: Button Permission
+  permissionPage: Page Permissions
+  permissionButton: Button Permissions
   hsAbout: About
   hssysManagement: System Management
   hsUser: User Management
@@ -102,23 +154,23 @@ menus:
   hsJob: Job Management
   hsDict: Dictionary Management
   hsJobs: Task Management
-  hssysMonitor: System Monitor
+  hssysMonitor: System Monitoring
   hsOnlineUser: Online Users
-  hsOperationLog: Operation Log
-  hsSystemLog: System Log
-  hsGenerator: Code Generator
+  hsOperationLog: Operation Logs
+  hsSystemLog: System Logs
+  hsGenerator: Code Generation
   pureSystemMenu: Menu Management
   pureHome: Home
-  pureLogin: Login
-  pureAbnormal: Abnormal Page
+  pureLogin: Sign In
+  pureAbnormal: Error Pages
   pureFourZeroFour: "404"
   pureFourZeroOne: "403"
   pureFive: "500"
   purePermission: Permission Management
-  purePermissionPage: Page Permission
-  purePermissionButton: Button Permission
-  purePermissionButtonRouter: Route Return Button Permission
-  purePermissionButtonLogin: Login Interface Return Button Permission
+  purePermissionPage: Page Permissions
+  purePermissionButton: Button Permissions
+  purePermissionButtonRouter: Route Button Permissions
+  purePermissionButtonLogin: Login API Button Permissions
   webUtools: Web Tools
   editor: Editor
   editorCode: Code Editor
@@ -128,22 +180,23 @@ menus:
   formUpload: File Upload
 status:
   pureLoad: Loading...
-  pureMessage: Message
-  pureNotify: Notification
-  pureTodo: Todo
+  pureMessage: Messages
+  pureNotify: Notifications
+  pureTodo: Todos
   pureNoMessage: No Messages
   pureNoNotify: No Notifications
   pureNoTodo: No Todos
 login:
   username: Username
+  usernameRuleReg: Username must be 3-20 characters of letters, digits, or underscores
   password: Password
   verifyCode: Verification Code
-  remember: Remember Me for
-  rememberInfo: Check and login, no need to enter username and password within the specified days
+  remember: day(s) to stay signed in
+  rememberInfo: After signing in, you will be logged in automatically within the selected number of days without entering your username and password again
   sure: Confirm Password
   forget: Forgot Password?
-  login: Login
-  thirdLogin: Third-party Login
+  login: Sign In
+  thirdLogin: Sign in with
   phoneLogin: Phone Login
   qRCodeLogin: QR Code Login
   register: Register
@@ -154,32 +207,1076 @@ login:
   phone: Phone Number
   smsVerifyCode: SMS Verification Code
   back: Back
-  test: Test
-  tip: Scan and click "Confirm" to complete login
+  test: Demo Test
+  tip: Scan the QR code and click "Confirm" to sign in
   definite: Confirm
-  loginSuccess: Login Successful
-  registerSuccess: Registration Successful
-  tickPrivacy: Please accept the Privacy Policy
-  readAccept: I have carefully read and accept the
-  privacyPolicy: "Privacy Policy"
+  loginSuccess: Signed in successfully
+  registerSuccess: Registered successfully
+  tickPrivacy: Please accept the Privacy Policy first
+  readAccept: I have read and accept the
+  privacyPolicy: Privacy Policy
   getVerifyCode: Get Verification Code
-  info: Resend in seconds
-  usernameReg: Please enter username
-  passwordReg: Please enter password
-  verifyCodeReg: Please enter verification code
-  verifyCodeCorrectReg: Please enter correct verification code
-  verifyCodeSixReg: Please enter 6-digit verification code
-  phoneReg: Please enter phone number
-  phoneCorrectReg: Please enter correct phone number format
-  passwordRuleReg: Password format should be 5-12 digits, letters, or symbols in any combination of two
-  passwordSureReg: Please enter confirm password
-  passwordDifferentReg: Two passwords do not match!
-  passwordUpdateReg: Password changed successfully
-  pureUsername: Username
-  purePassword: Password
-  pureLogin: Login
-  pureLoginSuccess: Login Successful
-  pureLoginFail: Login Failed
-  pureUsernameReg: Please enter username
-  purePassWordReg: Please enter password
-  purePassWordRuleReg: Password format should be any combination of 8-18 digits, letters, or symbols
+  info: s to resend
+  usernameReg: Please enter your username
+  passwordReg: Please enter your password
+  verifyCodeReg: Please enter the verification code
+  verifyCodeCorrectReg: Please enter the correct verification code
+  verifyCodeSixReg: Please enter the 6-digit verification code
+  phoneReg: Please enter your phone number
+  phoneCorrectReg: Please enter a valid phone number
+  passwordRuleReg: Password must be 6-18 characters with at least two of digits, letters, and symbols
+  passwordSureReg: Please confirm your password
+  passwordDifferentReg: The two passwords do not match!
+  passwordUpdateReg: Password updated successfully
+  validationError: Please check your input and try again
+  networkError: Network connection failed. Please check your network and try again
+  authenticationError: Your session has expired. Please sign in again
+  unknownError: Sign-in failed. Please try again later
+components:
+  tableBar:
+    title: List
+    loose: Comfortable
+    default: Default
+    compact: Compact
+    columnSetting: Column Settings
+    density: Density
+    columns: Columns
+  deptTree:
+    title: Menu Assignment
+    placeholder: Enter department name
+  cropper:
+    tip: "Tip: Right-click the crop area above to open the function menu"
+    imageSize: "Image size: {width} × {height} px"
+    fileSize: "File size: {size} ({bytes} bytes)"
+  error:
+    message: Failed to load. Please try again later
+  iconSelect:
+    placeholder: Search icons
+    empty: No icons found for "{keyword}"
+  animateSelector:
+    placeholder: Select an animation
+    empty: No animations found for "{keyword}"
+  typeIt:
+    invalidElement: Please make sure there is exactly one element with the class "type-it"
+  datePicker:
+    lastWeek: Last 7 Days
+    lastMonth: Last 30 Days
+    last3Months: Last 90 Days
+    startTime: Start Time
+    endTime: End Time
+  sse:
+    title: SSE Message Subscription
+    connectionFailed: SSE connection failed
+    authFailed: Failed to get authentication info
+    connected: SSE connection established
+    connectionError: "Connection or message error: {type}"
+    connectError: "Connection failed: {message}"
+  line:
+    usageRate: Usage (%)
+  upload:
+    attachment: Attachment
+    attachmentRequired: Attachment is required
+    dropTip: Click or drag to upload
+    sqlTip: The SQL script will be executed automatically after upload
+    submit: Submit
+    submitSuccess: Submitted successfully
+    submitFailed: Submission failed
+    submitError: "Submission error: {error}"
+layout:
+  notice:
+    message1Title: Xiaoming commented on your post
+    message1Desc: Sincerity lies in the heart, trust in actions, and integrity in aligning both.
+    today: Today
+    message2Title: Li Bai replied to you
+    message2Desc: A time will come to ride the wind and cleave the waves.
+    yesterday: Yesterday
+    message3Title: Title
+    message3Desc: Hover over this message to see how overly long content is handled. The description is limited to two lines; any overflow is truncated and can be viewed in a tooltip.
+    time: Time
+    todo1Title: Urgent third-party code change
+    todo1Desc: Submitted by Xiaolin on 2024-05-10; the code change must be completed before 2024-05-11
+    dueSoon: Due Soon
+    todo2Title: Version Release
+    todo2Desc: Assign Xiaoming to complete the update and release before 2024-06-18
+    elapsed8Days: 8 days elapsed
+    todo3Title: New Feature Development
+    todo3Desc: Develop multi-tenant management
+    inProgress: In Progress
+    todo4Title: Task Name
+    todo4Desc: The task must start before 2030-10-30 10:00
+    notStarted: Not Started
+pages:
+  about:
+    description: vue-dream-admin is an open-source, free, and ready-to-use admin dashboard template. It is written entirely with ECMAScript modules (ESM) and built with modern technologies such as Vue 3, Vite, Element Plus, TypeScript, Pinia, and Tailwind CSS.
+    platformInfo: Platform Information
+    productionDeps: Production Dependencies
+    devDeps: Development Dependencies
+    currentVersion: Current Version
+    buildTime: Last Build Time
+    nodeVersion: Recommended Node Version
+    pnpmVersion: Recommended pnpm Version
+    fullRepo: Full Version Repository
+    fullRepoLink: Full Version Repository
+    thinRepo: Thin Version Repository
+    thinRepoLink: Thin Version Repository
+    docs: Documentation
+    docsLink: Documentation
+    preview: Preview
+    previewLink: Preview
+  welcome:
+    demandCount: Requests
+    questionCount: Questions
+    resolvedCount: Resolved
+    satisfaction: User Satisfaction
+    running: Uptime
+    remaining: Available
+    os: OS
+    cpu: CPU
+    memory: Memory
+    disk: Disk
+    gpu: GPU
+    swap: Swap
+    gauge:
+      memory: Memory
+      swap: Swap Space
+      systemMonitor: System Monitor
+  editor:
+    richText: Rich Text Editor
+    preview: Editor Content Preview
+    defaultContent: For reference only; image upload is disabled. Adjust it for your business needs.
+    placeholder: Please enter content...
+    codeIntro: Editor component powered by
+    basicUsage: Basic Usage
+  error:
+    forbidden:
+      title: "403"
+      message: Sorry, you are not authorized to access this page
+    notFound:
+      title: "404"
+      message: Sorry, the page you visited does not exist
+    serverError:
+      title: "500"
+      message: Sorry, something went wrong on the server
+  system:
+    user:
+      actions:
+        addUser: Add User
+        deleteUser: Delete User
+        editUser: Edit User
+        getCode: Get Code
+        modify: Modify
+        resetPassword: Reset Password
+        uploadAvatar: Upload Avatar
+      dialogs:
+        batchResetPasswordConfirmPrefix: "Are you sure you want to reset the passwords for the "
+        batchResetPasswordConfirmSuffix: " selected user(s)?"
+        batchResetPasswordTitle: Batch Reset Passwords
+        changeEmailTitle: Change email for {name}
+        resetPasswordConfirmPrefix: "Are you sure you want to reset the password for "
+        resetPasswordConfirmSuffix: "?"
+        resetPasswordTip: The password will be reset to the default value
+        resetPasswordTitle: Reset password for {name}
+        statusConfirm: Are you sure you want to change the status of <strong style='color:var(--el-color-primary)'>{name}</strong> to <strong>{action}</strong>?
+        uploadAvatarTitle: Crop and Upload Avatar
+      fields:
+        action: Action
+        avatar: Avatar
+        belongDept: Department
+        browser: Browser
+        codeLabel: "Verification Code:"
+        confirmPasswordLabel: "Confirm New Password:"
+        currentPasswordLabel: "Current Password:"
+        dept: Department
+        email: Email
+        gender: Gender
+        ipSource: IP Source
+        job: Position
+        newEmailLabel: "New Email:"
+        newPasswordLabel: "New Password:"
+        nickName: Nickname
+        nickNameLabel: Nickname
+        oldPasswordLabel: "Old Password:"
+        password: Password
+        phone: Phone Number
+        phoneLabel: Phone Number
+        role: Role
+        roleList: Role List
+        selection: Selection
+        time: Elapsed Time
+        userGender: Gender
+        userId: User ID
+        userStatus: User Status
+        username: Username
+      info:
+        changeEmail: Change Email
+        changePassword: Change Password
+        dept: Department
+        editAvatar: Edit Avatar
+        email: Email
+        loginAccount: Login Account
+        logsTab: Operation Logs
+        nickNameTip: ⚠️ Nickname is not used for login
+        personalInfo: Personal Info
+        phoneTip: ⚠️ Phone number must be unique
+        profileTab: User Profile
+        saveConfig: Save Configuration
+        securitySettings: Security Settings
+      messages:
+        addSuccess: You added the user named {name}
+        addUserFailed: Failed to add user. Please try again later
+        avatarUpdateFailed: Failed to update avatar
+        avatarUpdateInfoFailed: Failed to update avatar information. Please try again later
+        avatarUpdateSuccess: Avatar updated successfully
+        avatarUploadFailed: Failed to upload avatar. Please try again later
+        avatarUploadSuccess: Avatar uploaded successfully
+        batchDeleteFailed: Failed to delete users in batch. Please try again later
+        batchDeleteSuccess: Deleted users with IDs {ids}
+        batchResetPasswordFailed: Failed to reset passwords in batch. Please try again later
+        batchResetPasswordSuccess: Passwords for {count} user(s) have been reset
+        codeError: "Verification code error: {error}"
+        deleteConfirm: Are you sure you want to delete the user with ID {id}?
+        deleteFailed: Failed to delete user. Please try again later
+        deleteSuccess: You deleted the user with ID {id}!
+        deptTreeFetchFailed: Failed to fetch department tree data
+        editSuccess: You edited the user named {name}
+        editUserFailed: Failed to edit user. Please try again later
+        emailInvalid: Invalid email format
+        emailRequired: Email is required
+        emailUpdateSuccess: Email for {name} updated successfully
+        fetchUsersFailed: Failed to fetch user list. Please try again later
+        initFailedDetail: "Failed to initialize data: {error}"
+        jobFetchFailed: Failed to fetch position data
+        jobFetchFailedDetail: "Failed to fetch position data: {error}"
+        passwordMismatch: The two passwords do not match
+        passwordUpdateSuccess: Password for {name} updated successfully
+        resetPasswordFailed: Failed to reset password. Please try again later
+        resetPasswordSuccess: Password for {name} has been reset
+        roleFetchFailed: Failed to fetch role data
+        roleFetchFailedDetail: "Failed to fetch role data: {error}"
+        selectUsersToDelete: Please select the users to delete first
+        selectUsersToReset: Please select the users whose passwords you want to reset first
+        statusUpdateSuccess: User status updated successfully
+        submitError: "Submission error: {error}"
+        verificationCodeSent: Verification code sent successfully
+      passwordStrength:
+        medium: Medium
+        strong: Strong
+        veryStrong: Very Strong
+        veryWeak: Very Weak
+        weak: Weak
+      placeholders:
+        code: Please enter verification code
+        confirmPassword: Please confirm new password
+        currentPassword: Please enter current password
+        dept: Please select department
+        email: Please enter email
+        newPassword: Please enter new password
+        nickName: Please enter nickname
+        oldPassword: Please enter old password
+        password: Please enter password
+        phone: Please enter phone number
+        remark: Please enter remark
+        username: Please enter username
+      rules:
+        codeLength: Verification code must be 6 digits
+        codeRequired: Verification code is required
+        confirmPasswordRequired: Please confirm the new password
+        deptRequired: Department is required
+        emailInvalid: Please enter a valid email address
+        emailRequired: Email is required
+        jobRequired: Position is required
+        newPasswordRequired: New password is required
+        nickNameInvalid: Nickname must be 2-20 characters and can contain Chinese/English letters, numbers and underscores
+        nickNameLength: Length should be 4 to 12
+        nickNameRequired: Nickname is required
+        nickNameShortRequired: Nickname is required
+        oldPasswordRequired: Old password is required
+        passwordInvalid: Password must be 6-18 characters and can contain letters, numbers and special characters
+        passwordLength: Password must be 6-18 characters
+        passwordNotMatch: The two passwords do not match
+        passwordRequired: Password is required
+        phoneInvalid: Please enter a valid phone number
+        phoneRequired: Phone number is required
+        roleRequired: Role is required
+        usernameInvalid: Username must be 3-20 characters and can contain letters, numbers and underscores
+        usernameRequired: Username is required
+      search:
+        status: "Status:"
+        userName: "Username:"
+        userNamePlaceholder: Please enter username or email
+      title: User Management
+    dept:
+      actions:
+        addDept: Add Department
+        deleteDept: Delete Department
+        editDept: Edit Department
+      fields:
+        higherDept: Parent Department
+        name: Department Name
+        status: Department Status
+      messages:
+        addSuccess: You added the department named {name}
+        deleteConfirm: Are you sure you want to delete the department named {name}?
+        deleteFailed: "Failed to delete department: {error}"
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> department(s)?
+        deleteSelectedSuccess: Selected departments deleted
+        deleteSuccess: You deleted the department named {name}
+        editSuccess: You edited the department named {name}
+        fetchFailed: "Failed to fetch department data: {error}"
+        loadFailed: "Failed to load department data: {error}"
+        statusUpdateFailed: "Failed to update department status: {error}"
+        statusUpdateSuccess: Department status updated successfully
+        toggleStatusConfirm: Are you sure you want to <strong>{action}</strong> the department <strong style='color:var(--el-color-primary)'>{name}</strong>?
+      placeholders:
+        higherDept: Please select parent department
+        name: Please enter department name
+        status: Please select status
+      rules:
+        emailFormat: Please enter a valid email address
+        nameLength: Department name must be 2-20 characters, supporting Chinese, English, numbers, and underscores
+        nameRequired: Department name is required
+        phoneFormat: Please enter a valid phone number
+      search:
+        nameLabel: "Department Name:"
+        statusLabel: "Status:"
+      title: Department List
+    role:
+      actions:
+        addRole: Add Role
+        editRole: Edit Role
+        modify: Edit
+      fields:
+        dataPermission: Data Permission
+        dataScope: Data Scope
+        level: Role Level
+        name: Role Name
+      messages:
+        addFailed: Failed to add role. Please try again later
+        addSuccess: You added the role named {name}
+        deleteConfirm: Are you sure you want to delete the role named {name}?
+        deleteFailed: Failed to delete role. Please try again later
+        deleteSuccess: You deleted the role named {name}
+        deptListFetchFailed: Failed to fetch department list
+        editFailed: Failed to edit role. Please try again later
+        editSuccess: You edited the role named {name}
+        fetchFailed: "Failed to fetch role data: {error}"
+        initFailed: Failed to initialize data. Please try again later
+        invalidParams: Invalid request parameters
+        invalidResponse: Invalid response data format
+        menuConfigFailed: Failed to configure role menu. Please try again later
+        menuConfigSuccess: Role menu configured successfully
+        noData: No role data found
+      options:
+        all: All
+        currentLevel: Current Level
+        custom: Custom
+      placeholders:
+        dataScope: Please select data scope
+        dept: Please select department
+        level: Please enter role level
+        name: Please enter role name
+        remark: Please enter remarks
+      rules:
+        nameLength: Role name must be 2-20 characters, supporting Chinese, English, numbers, and underscores
+        nameRequired: Role name is required
+      search:
+        nameLabel: "Role Name:"
+      title: Role List
+    menu:
+      actions:
+        addMenu: Add Menu
+        modify: Modify
+      dialogs:
+        editMenu: Edit Menu
+      fields:
+        activeMenu: Active Menu
+        auths: Permission
+        componentPath: Component Path
+        enterTransition: Enter Transition
+        extraIcon: Right Icon
+        fixedTag: Fixed Tab
+        frameLoading: Loading Animation
+        frameSrc: Link Address
+        hidden: Hidden
+        hiddenTag: Tab
+        keepAlive: Keep Alive
+        leaveTransition: Leave Transition
+        menuIcon: Menu Icon
+        menuName: Menu Name
+        menuSort: Menu Order
+        menuType: Menu Type
+        parentMenu: Parent Menu
+        redirect: Route Redirect
+        routeName: Route Name
+        routePath: Route Path
+        showMenu: Menu
+        showParent: Show Parent Menu
+      messages:
+        addSuccess: You added the menu named {name}
+        deleteConfirm: Are you sure you want to delete the menu named {name}?
+        deleteConfirmWithChildren: Are you sure you want to delete the menu named {name}? Child menus will also be deleted, please proceed with caution.
+        deleteFailed: "Failed to delete menu: {error}"
+        deleteSuccess: You deleted the menu named {name}
+        editSuccess: You updated the menu named {name}
+        exportFailed: "Failed to export menu data: {error}"
+        exportSuccess: You exported the menu data
+        fetchFailed: "Failed to fetch menu data: {error}"
+      options:
+        fixedTag:
+          fixed: Fixed
+          fixedTip: The current menu is pinned to the tab bar and cannot be closed
+          unfixed: Not Fixed
+          unfixedTip: The current menu is not pinned to the tab bar and can be closed
+        frameLoading:
+          off: Off
+          offTip: No first-load animation
+          on: On
+          onTip: Has a first-load animation
+        hiddenTag:
+          allow: Allow
+          allowTip: The current menu or custom info is allowed to be added to the tab bar
+          forbid: Forbid
+          forbidTip: The current menu or custom info is forbidden from being added to the tab bar
+        keepAlive:
+          cache: Cache
+          cacheTip: The overall state of the page is preserved and cleared on refresh
+          noCache: No Cache
+          noCacheTip: The overall state of the page is not preserved
+        menuType:
+          button: Button
+          external: External Link
+          iframe: iframe
+          menu: Menu
+        showLink:
+          hide: Hide
+          hideTip: Will not be displayed in the menu
+          show: Show
+          showTip: Will be displayed in the menu
+        showParent:
+          hide: Hide
+          hideTip: The parent menu will not be displayed
+          show: Show
+          showTip: The parent menu will be displayed
+      placeholders:
+        activeMenu: Please enter the menu to activate
+        auths: Please enter permission identifier
+        componentPath: Please enter component path
+        enterTransition: Please select page enter animation
+        extraIcon: Extra icon to the right of the menu name
+        frameSrc: Please enter iframe link address
+        leaveTransition: Please select page leave animation
+        menuName: Please enter menu name
+        parentMenu: Please select parent menu
+        redirect: Please enter default redirect URL
+        routeName: Please enter route name
+        routePath: Please enter route path
+      rules:
+        nameRequired: Route name is required
+        pathRequired: Route path is required
+        titleRequired: Menu name is required
+      search:
+        titleLabel: "Menu Name:"
+      title: Menu Management
+    dict:
+      actions:
+        export: Export
+      detailTitle: Dictionary Details
+      dialogs:
+        addDetailTitle: Add Dictionary Detail
+        addTitle: Add Dictionary
+        deleteSelectedConfirm: Are you sure you want to delete the selected <strong style='color:var(--el-color-primary)'>{count}</strong> dictionaries?
+        editDetailTitle: Edit Dictionary Detail
+        editTitle: Edit Dictionary
+      fields:
+        dict: Dictionary
+        label: Dictionary Label
+        name: Dictionary Name
+        value: Dictionary Value
+      messages:
+        addDetailSuccess: Added dictionary detail "{name}"
+        addSuccess: Added dictionary "{name}"
+        deleteConfirm: Are you sure you want to delete the dictionary named {name}?
+        deleteDetailConfirm: Are you sure you want to delete the dictionary detail named {name}?
+        deleteDetailFailed: "Failed to delete dictionary detail: {error}"
+        deleteDetailSuccess: Deleted dictionary detail "{name}"
+        deleteFailed: "Failed to delete dictionary: {error}"
+        deleteSelectedSuccess: Selected dictionaries deleted
+        deleteSuccess: Deleted dictionary "{name}"
+        editDetailSuccess: Edited dictionary detail "{name}"
+        editSuccess: Edited dictionary "{name}"
+        exportFailed: "Failed to export dictionary data: {error}"
+        fetchDetailFailed: "Failed to fetch dictionary detail data: {error}"
+        fetchFailed: "Failed to fetch dictionary data: {error}"
+      placeholders:
+        description: Please enter description
+        detailDescription: Please enter dictionary description
+        label: Please enter dictionary label
+        name: Please enter dictionary name
+        value: Please enter dictionary value
+      rules:
+        dictSortRequired: Dictionary sort is required
+        labelRequired: Dictionary label is required
+        nameRequired: Dictionary name is required
+        valueRequired: Dictionary value is required
+      search:
+        name: "Dictionary Name:"
+      title: Dictionary List
+    job:
+      actions:
+        export: Export
+      dialogs:
+        addTitle: Add Job
+        deleteSelectedConfirm: Are you sure you want to delete the selected <strong style='color:var(--el-color-primary)'>{count}</strong> jobs?
+        editTitle: Edit Job
+        statusConfirm: Are you sure you want to <strong>{action}</strong> the job <strong style='color:var(--el-color-primary)'>{name}</strong>?
+      fields:
+        name: Job Name
+        status: Job Status
+      messages:
+        addSuccess: Added job "{name}"
+        deleteConfirm: Are you sure you want to delete the job named {name}?
+        deleteFailed: "Failed to delete job: {error}"
+        deleteSelectedSuccess: Selected jobs deleted
+        deleteSuccess: Deleted job "{name}"
+        dictFetchFailed: "Failed to fetch dictionary data: {error}"
+        editSuccess: Edited job "{name}"
+        exportFailed: "Failed to export job data: {error}"
+        fetchFailed: "Failed to fetch job data: {error}"
+        invalidParams: Invalid request parameters
+        invalidResponse: Invalid response data format
+        noData: No job data found
+        statusUpdateFailed: "Failed to update job status: {error}"
+        statusUpdateSuccess: Job status updated successfully
+      placeholders:
+        name: Please enter job name
+      rules:
+        jobSortRequired: Job sort is required
+        nameRequired: Job name is required
+      search:
+        name: "Job Name:"
+        status: "Status:"
+        statusPlaceholder: Please select status
+      title: Job List
+    jobs:
+      actions:
+        export: Export
+        logs: Logs
+        recover: Recover
+        run: Run
+      dialogs:
+        addTitle: Add Scheduled Task
+        deleteSelectedConfirm: Are you sure you want to delete the selected <strong style='color:var(--el-color-primary)'>{count}</strong> scheduled tasks?
+        editTitle: Edit Scheduled Task
+        logsTitle: Scheduled Task Logs
+        statusConfirm: Are you sure you want to <strong>{action}</strong> the task <strong style='color:var(--el-color-primary)'>{name}</strong>?
+      fields:
+        beanName: Bean Name
+        description: Task Description
+        email: Alert Email
+        exceptionDetail: Exception Details
+        id: Task ID
+        jobName: Task Name
+        methodName: Execution Method
+        params: Parameters
+        pauseAfterFailure: Pause After Failure
+        personInCharge: Person in Charge
+        subTask: Subtask ID
+        time: Duration
+      logs:
+        viewException: View Exception Details
+      messages:
+        addSuccess: Added scheduled task "{name}"
+        deleteConfirm: Are you sure you want to delete the scheduled task named {name}?
+        deleteFailed: "Failed to delete scheduled task: {error}"
+        deleteSelectedSuccess: Selected scheduled tasks deleted
+        deleteSuccess: Deleted scheduled task "{name}"
+        editSuccess: Edited scheduled task "{name}"
+        exportFailed: "Failed to export scheduled task data: {error}"
+        fetchFailed: "Failed to fetch scheduled task data: {error}"
+        recoverFailed: "Failed to recover scheduled task: {error}"
+        recoverSuccess: Recovered successfully
+        runFailed: "Failed to execute scheduled task: {error}"
+        runSuccess: Executed successfully
+        statusUpdateFailed: "Failed to update scheduled task status: {error}"
+      placeholders:
+        beanName: Please enter Bean name
+        cronExpression: Please enter cron expression
+        description: Please enter task description
+        email: Please enter alert email
+        jobName: Please enter task name
+        methodName: Please enter execution method
+        params: Please enter parameters
+        personInCharge: Please enter person in charge
+        subTask: Please enter subtask ID
+      rules:
+        beanNameRequired: Execution method is required
+        cronExpressionRequired: Cron expression is required
+        descriptionRequired: Task description is required
+        jobNameRequired: Task name is required
+        methodNameRequired: Execution method is required
+        personInChargeRequired: Person in charge is required
+      search:
+        createDate: "Created Date:"
+        jobName: "Task Name:"
+        logType: Log Type
+      title: Scheduled Task List
+  monitor:
+    generator:
+      actions:
+        config: Configure
+        download: Download
+        generate: Generate
+        preview: Preview
+        saveAndGenerate: Save & Generate
+        sync: Sync
+      fields:
+        apiAlias: API Name
+        apiCover: Backend Code
+        apiPath: API Directory
+        author: Author Name
+        charset: Character Set
+        columnName: Column Name
+        columnRemark: Column Description
+        columnType: Column Type
+        cover: Overwrite
+        dictName: Linked Dictionary
+        engine: Database Engine
+        formShow: Form
+        formType: Form Type
+        listShow: List
+        moduleName: Module Name
+        notNull: Required
+        pack: Package
+        path: Frontend Path
+        prefix: Remove Table Prefix
+        queryType: Query Type
+        tableName: Table Name
+        webCover: Frontend Code
+      messages:
+        generateSuccess: Generated successfully
+        offlineSuccess: "{name} has been forced offline"
+        saveAndGenerateSuccess: Saved and generated successfully
+        syncSuccess: Synced successfully
+      options:
+        date: Date Picker
+        input: Text Input
+        number: Number Input
+        password: Password Input
+        radio: Radio
+        select: Select
+        textarea: Textarea
+      preview:
+        apiAliasPlaceholder: Please enter API name
+        apiAliasTip: API name used in controllers and API docs
+        apiPathPlaceholder: Please enter API directory
+        apiPathTip: API storage path [src/api]; generated automatically if left empty
+        authorPlaceholder: Please enter author name
+        authorTip: The author name above the class
+        coverTip: Please choose carefully to avoid accidental overwrite
+        fieldConfigTitle: "Field Configuration: {id}"
+        generateConfig: Generation Config
+        moduleNamePlaceholder: Please enter module name
+        moduleNameTip: Module name. Please select an existing module in the project
+        packPlaceholder: Please enter package name
+        packTip: Package name where the generated code will be placed
+        pathPlaceholder: Please enter frontend path
+        pathTip: Directory under the views folder; created automatically if it does not exist
+        prefixPlaceholder: Please enter table prefix to remove
+        prefixTip: Table prefix is not removed by default; can be customized
+      rules:
+        apiAliasRequired: API name cannot be empty
+        authorRequired: Department name is required
+        coverRequired: This field is required
+        packRequired: Package path cannot be empty
+        pathRequired: Frontend path cannot be empty
+      search:
+        tableNamePlaceholder: Please enter table name
+      title: Code Generation
+    log:
+      actions:
+        clearLog: Clear Logs
+        viewException: View Exception Details
+      expand:
+        requestMethod: "Request Method: {method}"
+        requestParams: "Request Params: {params}"
+      fields:
+        browser: Browser Type
+        exceptionDetail: Exception Details
+        logType: Log Type
+        loginAddress: Login Location
+        loginIp: Login IP
+        operationTime: Operation Time
+        requestTime: Request Duration
+        requestType: Request Type
+        username: Username
+      messages:
+        clearConfirm: Are you sure you want to delete all log data?
+        clearSuccess: All log data deleted
+      search:
+        endTimePlaceholder: End date time
+        startTimePlaceholder: Start date time
+        to: to
+        usernamePlaceholder: Please enter username
+      title: Operation Logs
+    online:
+      actions:
+        export: Export
+        forceOffline: Force Offline
+      fields:
+        browser: Browser Type
+        dept: Department
+        loginAddress: Login Location
+        loginIp: Login IP
+        loginTime: Login Time
+        nickName: Nickname
+        username: Username
+      messages:
+        offlineAllFailed: Failed to force offline
+        offlineAllSuccess: Selected users have been forced offline
+        offlineConfirm: Force {name} offline?
+        offlineFailed: Failed to force {name} offline
+        offlineSuccess: "{name} has been forced offline"
+      search:
+        usernamePlaceholder: Please enter username
+      title: Online Users
+    server:
+      available: "Available: {value}"
+      dataStatistics: Data Statistics
+      fields:
+        disk: Disk
+        gpu: GPU
+        memory: Memory
+        running: Uptime
+        swap: Swap
+      systemConfig: System Configuration
+      systemMonitor: System Monitor
+    showSql:
+      fields:
+        database: Database
+        host: Host
+        insertId: Insert ID
+        lastInsertId: Last Insert ID
+        lockTime: Lock Time
+        queryTime: Query Time
+        rowsExamined: Rows Examined
+        rowsSent: Rows Sent
+        serverId: Server ID
+        startTime: Start Time
+        threadId: Thread ID
+      title: Slow SQL List
+  maint:
+    app:
+      actions:
+        export: Export
+      dialogs:
+        addConfirm: Are you sure you want to add the current record?
+        addTitle: Add App
+        copyConfirm: Are you sure you want to copy the current record?
+        copyTitle: Copy App
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> app(s)?
+        editConfirm: Are you sure you want to edit the current record?
+        editTitle: Edit App
+      fields:
+        backupPath: Backup Path
+        backupPathPlaceholder: Please enter backup path
+        deployPath: Deploy Path
+        deployPathPlaceholder: Please enter deploy path
+        deployScript: Deploy Script
+        deployScriptPlaceholder: Please enter deploy script
+        name: App Name
+        namePlaceholder: Please enter app name
+        port: App Port
+        portPlaceholder: Please enter app port
+        startScript: Start Script
+        startScriptPlaceholder: Please enter start script
+        uploadPath: Upload Directory
+        uploadPathPlaceholder: Please enter upload directory
+      messages:
+        addSuccess: Added app with name {name}
+        deleteConfirm: Are you sure you want to delete the app named {name}?
+        deleted: Deleted app with name {name}
+        deletedSelected: Selected apps deleted
+        editSuccess: Updated app with name {name}
+      rules:
+        backupPathRequired: Backup path is required
+        deployPathRequired: Deploy path is required
+        deployScriptRequired: Deploy script is required
+        nameRequired: App name is required
+        portRequired: App port is required
+        startScriptRequired: Start script is required
+        uploadPathRequired: Upload directory is required
+      search:
+        createDate: "Created Date:"
+        name: "App Name:"
+      title: App Management List
+    database:
+      actions:
+        export: Export
+        runScript: Run Script
+        testConnect: Test Connection
+      dialogs:
+        addConfirm: Are you sure you want to add the current record?
+        addTitle: Add Database
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> database(s)?
+        editConfirm: Are you sure you want to edit the current record?
+        editTitle: Edit Database
+      fields:
+        jdbcUrl: JDBC URL
+        jdbcUrlPlaceholder: Please enter JDBC URL
+        namePlaceholder: Please enter name
+        pwd: Password
+        pwdPlaceholder: Please enter password
+        userName: Username
+        userNamePlaceholder: Please enter username
+      messages:
+        addSuccess: Added database with name {name}
+        deleteConfirm: Are you sure you want to delete the database named {name}?
+        deleted: Deleted database with name {name}
+        deletedSelected: Selected databases deleted
+        editSuccess: Updated database with name {name}
+      rules:
+        jdbcUrlRequired: JDBC URL is required
+        nameRequired: Name is required
+        pwdRequired: Password is required
+        userNameRequired: Username is required
+      search:
+        createTime: "Created At:"
+        name: "Name:"
+      title: Database Management List
+    deploy:
+      actions:
+        export: Export
+        oneClickDeploy: One-Click Deploy
+        runScript: Run Script
+        start: Start
+        statusQuery: Status Query
+        stop: Stop
+        systemRestore: System Restore
+      dialogs:
+        addConfirm: Are you sure you want to add the current record?
+        addTitle: Add Deployment
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> deployment(s)?
+        editConfirm: Are you sure you want to edit the current record?
+        editTitle: Edit Deployment
+        restoreConfirm: Are you sure you want to restore the current data?
+      fields:
+        app: App
+        appName: App Name
+        deployDate: Deploy Date
+        server: Server
+        serverList: Server List
+      messages:
+        addSuccess: Added deployment with name {name}
+        deleteConfirm: Are you sure you want to delete the deployment named {name}?
+        deleted: Deleted deployment with name {name}
+        deletedSelected: Selected deployments deleted
+        editSuccess: Updated deployment with name {name}
+        fetchAppListFailed: Failed to fetch app list
+        fetchServerListFailed: Failed to fetch server list
+        restoreFailed: Restore failed. Please try again later
+        restoreSuccess: Restored deployment with name {name}
+        selectDataRequired: Please select data
+        startFailed: Failed to start {name}! {error}
+        startSuccess: "{name} started successfully"
+        statusFailed: Failed to query the status of {name}!
+        statusResult: "{name} status: {status}"
+        stopFailed: Failed to stop {name}! {error}
+        stopSuccess: "{name} stopped successfully"
+      rules:
+        appRequired: App is required
+        serverRequired: Server is required
+      search:
+        deployTime: Deploy Time
+        name: App Name
+        namePlaceholder: Please enter app name
+      title: Deployment Management List
+    history:
+      actions:
+        export: Export
+      dialogs:
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> deployment backup(s)?
+      fields:
+        appName: App Name
+        deployDate: Deploy Date
+        deployUser: Deploy User
+        serverIp: Server IP
+      messages:
+        deleteConfirm: Are you sure you want to delete the deployment backup named {name}?
+        deleted: Deleted deployment backup with name {name}
+        deletedSelected: Selected deployment backups deleted
+      search:
+        deployDate: "Deploy Date:"
+      title: Deployment Backup Management List
+    server:
+      actions:
+        export: Export
+        testConnect: Test Connection
+      dialogs:
+        addConfirm: Are you sure you want to add the current record?
+        addTitle: Add Server
+        deleteSelectedConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> server(s)?
+        editConfirm: Are you sure you want to edit the current record?
+        editTitle: Edit Server
+      fields:
+        account: Username
+        accountPlaceholder: Please enter username
+        ip: IP Address
+        ipPlaceholder: Please enter IP address
+        namePlaceholder: Please enter name
+        password: Password
+        passwordPlaceholder: Please enter password
+        port: Port
+        portPlaceholder: Please enter port
+      messages:
+        addSuccess: Added server with name {name}
+        deleteConfirm: Are you sure you want to delete the server named {name}?
+        deleted: Deleted server with name {name}
+        deletedSelected: Selected servers deleted
+        editSuccess: Updated server with name {name}
+      rules:
+        accountRequired: Username is required
+        ipRequired: IP address is required
+        nameRequired: Name is required
+        passwordRequired: Password is required
+        portRequired: Port is required
+      search:
+        createTime: "Created At:"
+        name: "Name:"
+      title: Server Management List
+  sysTools:
+    cos:
+      actions:
+        export: Export
+      dialogs:
+        addTitle: Add CosBucket
+        confirmAdd: Are you sure you want to add the current data?
+        confirmEdit: Are you sure you want to edit the current data?
+        editTitle: Edit CosBucket
+      fields:
+        bucketName: Bucket Name
+        bucketType: Bucket Type
+        createBy: Created By
+        creationDate: Bucket Creation Time
+        deleted: Delete Status
+        location: Bucket Location
+        ownerId: Owner ID
+        ownerName: Owner Name
+        type: Internal Type
+        updateBy: Updated By
+        version: Optimistic Lock
+      messages:
+        addFailed: Failed to add data. Please try again
+        addSuccess: Added the CosBucket named {name}
+        batchDeleteConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> CosBucket(s)?
+        batchDeleteFailed: Failed to delete data in batch. Please try again
+        batchDeleteSuccess: Deleted the selected CosBucket(s)
+        deleteConfirm: Are you sure you want to delete the CosBucket named {name}?
+        deleteFailed: Failed to delete data. Please try again
+        deleteSuccess: Deleted the CosBucket named {name}
+        editFailed: Failed to edit data. Please try again
+        editSuccess: Edited the CosBucket named {name}
+        exportFailed: Failed to export data. Please try again
+        unknown: Unknown
+      placeholders:
+        bucketName: Please enter bucket name
+        bucketType: Please enter bucket type
+        createTime: Please select creation time
+        creationDate: Please select bucket creation time
+        deleted: Please enter delete status
+        location: Please enter bucket location
+        ownerId: Please enter owner ID
+        ownerName: Please enter owner name
+        type: Please enter internal type
+        updateBy: Please enter updated by
+        updateTime: Please select update time
+        version: Please enter optimistic lock
+      rules:
+        bucketNameRequired: Bucket name is required
+      search:
+        bucketName: "Bucket Name:"
+        ownerName: "Owner Name:"
+      title: CosBucket List
+    email:
+      fields:
+        fromUser: Sender Email
+        host: SMTP Address
+        pass: Email Password
+        port: SMTP Port
+        subject: Email Subject
+        tos: Recipient Address
+        user: Sender Username
+      messages:
+        loadFailed: Failed to load email configuration. Please try again
+        submitError: "Submission error: {error}"
+        submitFailed: Submission failed
+        submitSuccess: Submitted successfully
+      placeholders:
+        fromUser: Please enter sender email
+        host: SMTP address
+        pass: Email password
+        port: SMTP port
+        subject: Please enter email subject
+        tos: Recipient address
+        user: Sender username
+      rules:
+        contentRequired: Email content is required
+        fromUserRequired: Sender email is required
+        hostRequired: SMTP address is required
+        passRequired: Email password is required
+        portRequired: SMTP port is required
+        subjectRequired: Email subject is required
+        tosRequired: Recipient address is required
+        userRequired: Sender username is required
+      tabs:
+        config: Mail Configuration
+        send: Send Mail
+        usage: Usage Instructions
+      usage:
+        helpDoc: "For more help, please check the documentation: "
+        hutool: hutool toolkit
+        moreHelp: More Help
+        password: "# Password (note: some mailboxes require a separate password for the SMTP service, such as QQ and 163)"
+        sender: "# Sender (must be correct, otherwise sending fails)"
+        smtpHost: "# SMTP address of the mail server, optional, defaults to smtp"
+        smtpPort: "# SMTP port of the mail server, optional, defaults to 465 or 25"
+        ssl: "# Whether to enable SSL, enabled by default"
+        username: "# Username, defaults to the prefix of the sender's email address"
+    storage:
+      actions:
+        export: Export
+        upload: Upload
+      dialogs:
+        addTitle: Add Local Storage
+        confirmAdd: Are you sure you want to add the current data?
+        confirmEdit: Are you sure you want to edit the current data?
+        editTitle: Edit Local Storage
+        uploadTitle: Upload File
+      fields:
+        createBy: Operator
+        image: Image
+        name: File Name
+        size: Size
+        suffix: File Type
+        type: Category
+      messages:
+        addFailed: Failed to add data. Please try again
+        addSuccess: Added the local storage named {name}
+        batchDeleteConfirm: Are you sure you want to <strong>delete the selected</strong> <strong style='color:var(--el-color-primary)'>{count}</strong> local storage item(s)?
+        batchDeleteFailed: Failed to delete data in batch. Please try again
+        batchDeleteSuccess: Deleted the selected local storage items
+        deleteFailed: Failed to delete data. Please try again
+        deleteSuccess: Deleted the local storage named {name}
+        editFailed: Failed to edit data. Please try again
+        editSuccess: Edited the local storage named {name}
+        exportFailed: Failed to export data. Please try again
+        unknown: Unknown
+      placeholders:
+        name: Please enter file name
+      rules:
+        fileNameRequired: File name cannot be empty
+        nameRequired: Name is required
+      search:
+        createDate: "Created Date:"
+      title: Local Storage List
+      upload:
+        sizeTip: File size must be less than 50KB

@@ -1,4 +1,5 @@
 import { ref, watch, reactive, computed } from "vue";
+import { useI18n } from "vue-i18n";
 //import { baseUrlAvatar } from "@/api/utils";
 import { ZxcvbnFactory } from "@zxcvbn-ts/core";
 const zxcvbn = new ZxcvbnFactory();
@@ -22,6 +23,7 @@ import type { PaginationProps } from "@pureadmin/table";
 import type { LogProps } from "./types";
 
 export function useUser() {
+  const { t } = useI18n();
   const ruleFormRef = ref();
   const emailButton = ref(false);
   const emailButtonLoading = ref(false);
@@ -31,13 +33,22 @@ export function useUser() {
     oldPwd: "",
     newPwdCop: ""
   });
-  const pwdProgress = [
-    { color: "#e74242", text: "非常弱" },
-    { color: "#EFBD47", text: "弱" },
-    { color: "#ffa500", text: "一般" },
-    { color: "#1bbf1b", text: "强" },
-    { color: "#008000", text: "非常强" }
-  ];
+  const pwdProgress = computed(() => [
+    {
+      color: "#e74242",
+      text: t("pages.system.user.passwordStrength.veryWeak")
+    },
+    { color: "#EFBD47", text: t("pages.system.user.passwordStrength.weak") },
+    {
+      color: "#ffa500",
+      text: t("pages.system.user.passwordStrength.medium")
+    },
+    { color: "#1bbf1b", text: t("pages.system.user.passwordStrength.strong") },
+    {
+      color: "#008000",
+      text: t("pages.system.user.passwordStrength.veryStrong")
+    }
+  ]);
   const ruleEmailFormRef = ref();
 
   // 重置的新邮箱
@@ -67,17 +78,17 @@ export function useUser() {
       emailButtonLoading.value = false; // 60秒后恢复
     }, 60000);
     if (isNull(email)) {
-      message("email必填", {
+      message(t("pages.system.user.messages.emailRequired"), {
         type: "error"
       });
     } else if (!isEmail(email)) {
-      message("email格式错误", {
+      message(t("pages.system.user.messages.emailInvalid"), {
         type: "error"
       });
     } else {
       User.resetEmail(email)
         .then(() => {
-          message("验证码发送成功", {
+          message(t("pages.system.user.messages.verificationCodeSent"), {
             type: "success"
           });
         })
@@ -96,7 +107,9 @@ export function useUser() {
   /** 重置密码 */
   function handleReset() {
     addDialog({
-      title: `重置 ${userInfo.value.nickName} 用户的密码`,
+      title: t("pages.system.user.dialogs.resetPasswordTitle", {
+        name: userInfo.value.nickName
+      }),
       width: "30%",
       draggable: true,
       closeOnClickModal: false,
@@ -107,26 +120,32 @@ export function useUser() {
             model={pwdForm}
             {...{ rules: formRulesPwd }}
           >
-            <ElFormItem prop="oldPwd" label="请输入旧密码：">
+            <ElFormItem
+              prop="oldPwd"
+              label={t("pages.system.user.fields.oldPasswordLabel")}
+            >
               <ElInput
                 clearable
                 show-password
                 type="password"
                 v-model={pwdForm.oldPwd}
-                placeholder="请输入旧密码"
+                placeholder={t("pages.system.user.placeholders.oldPassword")}
               />
             </ElFormItem>
-            <ElFormItem prop="newPwd" label="请输入新密码：">
+            <ElFormItem
+              prop="newPwd"
+              label={t("pages.system.user.fields.newPasswordLabel")}
+            >
               <ElInput
                 clearable
                 show-password
                 type="password"
                 v-model={pwdForm.newPwd}
-                placeholder="请输入新密码"
+                placeholder={t("pages.system.user.placeholders.newPassword")}
               />
             </ElFormItem>
             <div class="mt-4 flex">
-              {pwdProgress.map(({ color, text }, idx) => (
+              {pwdProgress.value.map(({ color, text }, idx) => (
                 <div
                   class="w-[19vw]"
                   style={{ marginLeft: idx !== 0 ? "4px" : 0 }}
@@ -149,13 +168,18 @@ export function useUser() {
                 </div>
               ))}
             </div>
-            <ElFormItem prop="newPwdCop" label="请确认新密码：">
+            <ElFormItem
+              prop="newPwdCop"
+              label={t("pages.system.user.fields.confirmPasswordLabel")}
+            >
               <ElInput
                 clearable
                 show-password
                 type="password"
                 v-model={pwdForm.newPwdCop}
-                placeholder="请确认新密码"
+                placeholder={t(
+                  "pages.system.user.placeholders.confirmPassword"
+                )}
               />
             </ElFormItem>
           </ElForm>
@@ -171,14 +195,19 @@ export function useUser() {
         ruleFormRef.value.validate(valid => {
           if (valid) {
             if (pwdForm.newPwd !== pwdForm.newPwdCop) {
-              message(`两次密码不想等`, {
+              message(t("pages.system.user.messages.passwordMismatch"), {
                 type: "error"
               });
             } else {
               // 表单规则校验通过
-              message(`已成功修改 ${userInfo.value.nickName} 用户的密码`, {
-                type: "success"
-              });
+              message(
+                t("pages.system.user.messages.passwordUpdateSuccess", {
+                  name: userInfo.value.nickName
+                }),
+                {
+                  type: "success"
+                }
+              );
               // 根据实际业务使用pwdForm.newPwd和row里的某些字段去调用重置用户密码接口即可
               done(); // 关闭弹框
             }
@@ -190,7 +219,9 @@ export function useUser() {
   /** 更换邮箱 */
   function handleResetEmail() {
     addDialog({
-      title: `更换 ${userInfo.value.nickName} 用户的邮箱`,
+      title: t("pages.system.user.dialogs.changeEmailTitle", {
+        name: userInfo.value.nickName
+      }),
       width: "20%",
       draggable: true,
       closeOnClickModal: false,
@@ -201,15 +232,21 @@ export function useUser() {
             model={emailForm}
             {...{ rules: formRulesEmail(emailButton) }}
           >
-            <ElFormItem prop="email" label="新邮箱：">
+            <ElFormItem
+              prop="email"
+              label={t("pages.system.user.fields.newEmailLabel")}
+            >
               <ElInput
                 clearable
                 type="email"
                 v-model={emailForm.email}
-                placeholder="请输入邮箱"
+                placeholder={t("pages.system.user.placeholders.email")}
               />
             </ElFormItem>
-            <ElFormItem prop="code" label="验证码：">
+            <ElFormItem
+              prop="code"
+              label={t("pages.system.user.fields.codeLabel")}
+            >
               <ElInput
                 clearable
                 type="number"
@@ -217,7 +254,7 @@ export function useUser() {
                 max={999999}
                 controls={false}
                 v-model={emailForm.code}
-                placeholder="请输入验证码"
+                placeholder={t("pages.system.user.placeholders.code")}
                 v-slots={{
                   append: () => (
                     <ElButton
@@ -225,19 +262,24 @@ export function useUser() {
                       loading={emailButtonLoading.value}
                       disabled={emailButton.value}
                     >
-                      获取验证码
+                      {t("pages.system.user.actions.getCode")}
                     </ElButton>
                   )
                 }}
               ></ElInput>
             </ElFormItem>
-            <ElFormItem prop="pwd" label="当前密码：">
+            <ElFormItem
+              prop="pwd"
+              label={t("pages.system.user.fields.currentPasswordLabel")}
+            >
               <ElInput
                 clearable
                 show-password
                 type="password"
                 v-model={emailForm.pwd}
-                placeholder="请输入当前密码"
+                placeholder={t(
+                  "pages.system.user.placeholders.currentPassword"
+                )}
               />
             </ElFormItem>
           </ElForm>
@@ -263,14 +305,19 @@ export function useUser() {
                 info.user.email = emailForm.email;
                 storageLocal().setItem("user-info", info);
                 // 表单规则校验通过
-                message(`已成功更换 ${userInfo.value?.nickName} 用户的邮箱`, {
-                  type: "success"
-                });
+                message(
+                  t("pages.system.user.messages.emailUpdateSuccess", {
+                    name: userInfo.value?.nickName
+                  }),
+                  {
+                    type: "success"
+                  }
+                );
                 // 根据实际业务使用pwdForm.newPwd和row里的某些字段去调用重置用户密码接口即可
                 done(); // 关闭弹框
               })
               .catch(error => {
-                message(`验证码错误：${error}`, {
+                message(t("pages.system.user.messages.codeError", { error }), {
                   type: "error"
                 });
               });
@@ -290,9 +337,9 @@ export function useUser() {
     });
   };
 
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
-      label: "行为",
+      label: t("pages.system.user.fields.action"),
       prop: "description"
     },
     {
@@ -300,15 +347,15 @@ export function useUser() {
       prop: "requestIp"
     },
     {
-      label: "IP来源",
+      label: t("pages.system.user.fields.ipSource"),
       prop: "address"
     },
     {
-      label: "浏览器",
+      label: t("pages.system.user.fields.browser"),
       prop: "browser"
     },
     {
-      label: "请求耗时",
+      label: t("pages.system.user.fields.time"),
       prop: "time",
       cellRenderer: scope => (
         <el-text
@@ -325,10 +372,10 @@ export function useUser() {
       )
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime"
     }
-  ];
+  ]);
 
   const loading = ref(true);
 

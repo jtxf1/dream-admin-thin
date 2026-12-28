@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { message } from "@/utils/message";
 import { CRUD } from "@/api/utils";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: 0,
@@ -24,13 +26,20 @@ const submitForm = formEl => {
       })
         .then(success => {
           if (success) {
-            message("提交成功", { type: "success" });
+            message(t("pages.sysTools.email.messages.submitSuccess"), {
+              type: "success"
+            });
           } else {
-            message("提交失败");
+            message(t("pages.sysTools.email.messages.submitFailed"));
           }
         })
         .catch(error => {
-          message(`提交异常 ${error}`, { type: "error" });
+          message(
+            t("pages.sysTools.email.messages.submitError", {
+              error: String(error)
+            }),
+            { type: "error" }
+          );
         });
     } else {
       return false;
@@ -52,55 +61,71 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label-width="auto" label="发件人邮箱" prop="fromUser">
+        <el-form-item
+          label-width="auto"
+          :label="t('pages.sysTools.email.fields.fromUser')"
+          prop="fromUser"
+        >
           <el-input
             v-model="newFormInline.fromUser"
             clearable
-            placeholder="请输入发件人邮箱"
+            :placeholder="t('pages.sysTools.email.placeholders.fromUser')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="发件用户名" prop="user">
+        <el-form-item
+          :label="t('pages.sysTools.email.fields.user')"
+          prop="user"
+        >
           <el-input
             v-model="newFormInline.user"
             clearable
-            placeholder="发件用户名"
+            :placeholder="t('pages.sysTools.email.placeholders.user')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="邮箱密码" prop="pass">
+        <el-form-item
+          :label="t('pages.sysTools.email.fields.pass')"
+          prop="pass"
+        >
           <el-input
             v-model="newFormInline.pass"
             clearable
             show-password
-            placeholder="邮箱密码"
+            :placeholder="t('pages.sysTools.email.placeholders.pass')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="SMTP地址" prop="host">
+        <el-form-item
+          :label="t('pages.sysTools.email.fields.host')"
+          prop="host"
+        >
           <el-input
             v-model="newFormInline.host"
             clearable
-            placeholder="SMTP地址"
+            :placeholder="t('pages.sysTools.email.placeholders.host')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="SMTP端口" prop="port">
+        <el-form-item
+          :label="t('pages.sysTools.email.fields.port')"
+          prop="port"
+        >
           <el-input
             v-model="newFormInline.port"
             clearable
-            placeholder="SMTP端口"
+            :placeholder="t('pages.sysTools.email.placeholders.port')"
           />
         </el-form-item>
       </re-col>
       <el-col :value="22" :xs="24" :sm="24">
         <el-form-item>
           <el-button type="primary" text bg @click="submitForm(ruleFormRef)">
-            提交
+            {{ t("common.submit") }}
           </el-button>
         </el-form-item>
       </el-col>

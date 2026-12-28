@@ -1,11 +1,13 @@
 import { message } from "@/utils/message";
-import { reactive, ref, onMounted } from "vue";
+import { computed, reactive, ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 import { CRUD, pagination } from "@/api/utils";
 
 export function useHistory(formInline) {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -19,39 +21,39 @@ export function useHistory(formInline) {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection",
       hide: formInline?.id !== null && formInline?.id !== ""
     },
     {
-      label: "应用名称",
+      label: t("pages.maint.history.fields.appName"),
       prop: "appName",
       minWidth: 70
     },
     {
-      label: "服务器IP",
+      label: t("pages.maint.history.fields.serverIp"),
       prop: "ip",
       minWidth: 70
     },
     {
-      label: "部署用户",
+      label: t("pages.maint.history.fields.deployUser"),
       prop: "deployUser",
       minWidth: 70
     },
     {
-      label: "部署日期",
+      label: t("pages.maint.history.fields.deployDate"),
       prop: "deployDate",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation",
       hide: formInline?.id !== null && formInline?.id !== ""
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -74,7 +76,7 @@ export function useHistory(formInline) {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message("获取数据失败，请稍后重试", {
+      message(t("common.messages.fetchFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -91,13 +93,13 @@ export function useHistory(formInline) {
       data: [row.id]
     })
       .then(() => {
-        message(`您删除了部署备份管理名称为${row.name}的这条数据`, {
+        message(t("pages.maint.history.messages.deleted", { name: row.name }), {
           type: "success"
         });
         onSearch();
       })
       .catch(() => {
-        message("删除失败，请稍后重试", {
+        message(t("common.messages.deleteFailed"), {
           type: "error"
         });
       });
@@ -105,11 +107,13 @@ export function useHistory(formInline) {
 
   async function deleteAll() {
     ElMessageBox.confirm(
-      `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个部署备份管理吗?`,
-      "系统提示",
+      t("pages.maint.history.dialogs.deleteSelectedConfirm", {
+        count: multipleSelection.value.length
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -119,13 +123,13 @@ export function useHistory(formInline) {
         data: multipleSelection.value.map(dept => dept.id)
       })
         .then(() => {
-          message("已删除所选的部署备份管理", {
+          message(t("pages.maint.history.messages.deletedSelected"), {
             type: "success"
           });
           onSearch();
         })
         .catch(() => {
-          message("删除失败，请稍后重试", {
+          message(t("common.messages.deleteFailed"), {
             type: "error"
           });
         });
@@ -137,11 +141,11 @@ export function useHistory(formInline) {
   const exportClick = async () => {
     try {
       CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message("导出失败，请稍后重试", {
+      message(t("common.messages.exportFailed"), {
         type: "error"
       });
       console.log(error.message);

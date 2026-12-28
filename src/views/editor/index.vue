@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { Code } from "./components";
 
 /**
@@ -13,6 +14,7 @@ defineOptions({
 /**
  * 当前激活的折叠面板名称
  */
+const { t } = useI18n();
 const activeNames = ref("1");
 </script>
 
@@ -21,7 +23,7 @@ const activeNames = ref("1");
     <template #header>
       <div class="card-header">
         <span class="font-medium">
-          编辑器组件，采用开源的
+          {{ t("pages.editor.codeIntro") }}
           <el-link
             href="https://www.wangeditor.com"
             target="_blank"
@@ -33,7 +35,7 @@ const activeNames = ref("1");
       </div>
     </template>
     <el-collapse v-model="activeNames" accordion>
-      <el-collapse-item title="基础用法" name="1">
+      <el-collapse-item :title="t('pages.editor.basicUsage')" name="1">
         <Code />
       </el-collapse-item>
     </el-collapse>

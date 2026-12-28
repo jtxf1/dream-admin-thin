@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { SearchFormProps, SearchFormEmits } from "./types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import Search from "~icons/ep/search";
@@ -12,6 +13,7 @@ const props = withDefaults(defineProps<SearchFormProps>(), {
 });
 
 const emit = defineEmits<SearchFormEmits>();
+const { t } = useI18n();
 
 const formRef = ref();
 
@@ -73,10 +75,10 @@ const handleReset = () => {
         :loading="loading"
         @click="handleSearch"
       >
-        搜索
+        {{ t("common.search") }}
       </el-button>
       <el-button :icon="useRenderIcon(Refresh)" @click="handleReset">
-        重置
+        {{ t("common.reset") }}
       </el-button>
     </el-form-item>
   </el-form>

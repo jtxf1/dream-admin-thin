@@ -69,13 +69,15 @@
           />
         </svg>
       </div>
-      <div class="re-error__message">{{ message }}</div>
+      <div class="re-error__message">
+        {{ message || t("components.error.message") }}
+      </div>
       <div class="re-error__actions">
         <el-button v-if="showRetry" type="primary" @click="$emit('retry')">
-          {{ retryText }}
+          {{ retryText || t("common.retry") }}
         </el-button>
         <el-button v-if="showClose" @click="$emit('close')">
-          {{ closeText }}
+          {{ closeText || t("common.close") }}
         </el-button>
       </div>
     </div>
@@ -83,6 +85,10 @@
 </template>
 
 <script setup lang="ts">
+import { useI18n } from "vue-i18n";
+
+const { t } = useI18n();
+
 defineProps({
   /**
    * 是否显示
@@ -104,7 +110,7 @@ defineProps({
    */
   message: {
     type: String,
-    default: "加载失败，请稍后重试"
+    default: ""
   },
   /**
    * 是否显示重试按钮
@@ -118,7 +124,7 @@ defineProps({
    */
   retryText: {
     type: String,
-    default: "重试"
+    default: ""
   },
   /**
    * 是否显示关闭按钮
@@ -132,7 +138,7 @@ defineProps({
    */
   closeText: {
     type: String,
-    default: "关闭"
+    default: ""
   }
 });
 

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import dayjs from "dayjs";
 import { ref, computed, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDark, useECharts } from "@pureadmin/utils";
 
 /**
@@ -10,6 +11,8 @@ import { useDark, useECharts } from "@pureadmin/utils";
 defineOptions({
   name: "LineChart"
 });
+
+const { t, locale } = useI18n();
 
 // --- 兼容dark主题 ---
 const { isDark } = useDark();
@@ -49,7 +52,7 @@ const props = withDefaults(defineProps<Props>(), {
 const initChartOptions = () => {
   setOptions({
     title: {
-      text: "系统监控"
+      text: t("pages.welcome.gauge.systemMonitor")
     },
     tooltip: {
       trigger: "axis",
@@ -75,7 +78,7 @@ const initChartOptions = () => {
     },
     yAxis: {
       type: "value",
-      name: "使用率 (%)"
+      name: t("components.line.usageRate")
     },
     series: [
       {
@@ -112,6 +115,11 @@ const initChartOptions = () => {
 
 // 初始化图表
 initChartOptions();
+
+watch(
+  () => locale.value,
+  () => initChartOptions()
+);
 
 // --- 监听数据变化 ---
 watch(

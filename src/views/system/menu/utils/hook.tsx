@@ -11,12 +11,14 @@ import {
 } from "@/api/system/menu";
 import { transformI18n } from "@/plugins/i18n";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
 
 export function useMenu() {
+  const { t } = useI18n();
   const form = reactive<MenuQueryCriteria>({
     title: ""
   });
@@ -28,19 +30,23 @@ export function useMenu() {
   const getMenuType = (type, text = false) => {
     switch (type) {
       case 0:
-        return text ? "菜单" : "primary";
+        return text ? t("pages.system.menu.options.menuType.menu") : "primary";
       case 1:
-        return text ? "iframe" : "warning";
+        return text
+          ? t("pages.system.menu.options.menuType.iframe")
+          : "warning";
       case 2:
-        return text ? "外链" : "danger";
+        return text
+          ? t("pages.system.menu.options.menuType.external")
+          : "danger";
       case 3:
-        return text ? "按钮" : "info";
+        return text ? t("pages.system.menu.options.menuType.button") : "info";
     }
   };
 
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
-      label: "菜单名称",
+      label: t("pages.system.menu.fields.menuName"),
       prop: "title",
       align: "left",
       cellRenderer: ({ row }) => (
@@ -55,7 +61,7 @@ export function useMenu() {
       )
     },
     {
-      label: "菜单类型",
+      label: t("pages.system.menu.fields.menuType"),
       prop: "menuType",
       width: 100,
       cellRenderer: ({ row, props }) => (
@@ -69,41 +75,42 @@ export function useMenu() {
       )
     },
     {
-      label: "路由路径",
+      label: t("pages.system.menu.fields.routePath"),
       prop: "path"
     },
     {
-      label: "组件路径",
+      label: t("pages.system.menu.fields.componentPath"),
       prop: "component",
       formatter: ({ path, component }) =>
         isAllEmpty(component) ? path : component
     },
     {
-      label: "权限标识",
+      label: t("pages.system.menu.fields.auths"),
       prop: "auths"
     },
     {
-      label: "排序",
+      label: t("common.sort"),
       prop: "rank",
       width: 100
     },
     {
-      label: "隐藏",
+      label: t("pages.system.menu.fields.hidden"),
       prop: "showLink",
-      formatter: ({ showLink }) => (showLink ? "否" : "是"),
+      formatter: ({ showLink }) =>
+        showLink ? t("common.no") : t("common.yes"),
       width: 100
     },
     {
-      label: "创建时间.",
+      label: t("common.createTime"),
       prop: "createTime"
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 210,
       slot: "operation"
     }
-  ];
+  ]);
 
   function handleSelectionChange() {}
 
@@ -126,9 +133,14 @@ export function useMenu() {
       }
       dataList.value = handleTree(newData); // 处理成树结构
     } catch (error) {
-      message(`获取菜单数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.menu.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }
@@ -148,9 +160,12 @@ export function useMenu() {
     return newTreeList;
   }
 
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     addDialog({
-      title: `${title}菜单`,
+      title:
+        mode === "add"
+          ? t("pages.system.menu.actions.addMenu")
+          : t("pages.system.menu.dialogs.editMenu"),
       props: {
         formInline: {
           id: row?.id,
@@ -195,13 +210,18 @@ export function useMenu() {
           if (valid) {
             // 表单规则校验通过
             const processedData = replaceEmptyStrings(curData);
-            if (title === "新增") {
+            if (mode === "add") {
               await add(processedData);
             } else {
               await edit(processedData);
             }
             message(
-              `您${title}了菜单名称为${transformI18n(curData.title)}的这条数据`,
+              t(
+                mode === "add"
+                  ? "pages.system.menu.messages.addSuccess"
+                  : "pages.system.menu.messages.editSuccess",
+                { name: transformI18n(curData.title) }
+              ),
               {
                 type: "success"
               }
@@ -210,9 +230,14 @@ export function useMenu() {
             onSearch(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -221,14 +246,24 @@ export function useMenu() {
   async function handleDelete(row) {
     try {
       await del([row.id]);
-      message(`您删除了菜单名称为${transformI18n(row.title)}的这条数据`, {
-        type: "success"
-      });
+      message(
+        t("pages.system.menu.messages.deleteSuccess", {
+          name: transformI18n(row.title)
+        }),
+        {
+          type: "success"
+        }
+      );
       onSearch();
     } catch (error) {
-      message(`删除菜单失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.menu.messages.deleteFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
   /**
@@ -281,13 +316,18 @@ export function useMenu() {
       a.parentNode.removeChild(a);
       window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
 
-      message(`您导出了菜单的数据`, {
+      message(t("pages.system.menu.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message(`导出菜单数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.menu.messages.exportFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
 

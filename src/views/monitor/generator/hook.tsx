@@ -9,7 +9,8 @@ import {
   generate
 } from "@/api/generator/generator";
 import { getAllDepts } from "@/api/system/dict";
-import { reactive, ref, onMounted, toRaw } from "vue";
+import { computed, reactive, ref, onMounted, toRaw } from "vue";
+import { useI18n } from "vue-i18n";
 import type { PaginationProps } from "@pureadmin/table";
 import { isString, isEmpty } from "@pureadmin/utils";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
@@ -22,6 +23,7 @@ import {
 } from "vue-router";
 
 export function useGenerator() {
+  const { t } = useI18n();
   const form = reactive({
     username: "",
     name: "",
@@ -39,44 +41,44 @@ export function useGenerator() {
     currentPage: 1,
     background: true
   });
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection",
       align: "left"
     },
     {
-      label: "表名",
+      label: t("pages.monitor.generator.fields.tableName"),
       prop: "tableName",
       minWidth: 100
     },
     {
-      label: "数据库引擎",
+      label: t("pages.monitor.generator.fields.engine"),
       prop: "engine",
       minWidth: 140
     },
     {
-      label: "字符编码集",
+      label: t("pages.monitor.generator.fields.charset"),
       prop: "coding",
       minWidth: 140
     },
     {
-      label: "备注",
+      label: t("common.remark"),
       prop: "remark",
       minWidth: 100
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 180,
       formatter: ({ createTime }) =>
         dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       slot: "operation"
     }
-  ];
+  ]);
 
   function handleSizeChange(val: number) {
     pagination.pageSize = val;
@@ -93,7 +95,12 @@ export function useGenerator() {
   }
 
   function handleOffline(row) {
-    message(`${row.username}已被强制下线`, { type: "success" });
+    message(
+      t("pages.monitor.generator.messages.offlineSuccess", {
+        name: row.username
+      }),
+      { type: "success" }
+    );
     onSearch();
   }
 
@@ -136,7 +143,7 @@ export function useGenerator() {
       a.parentNode.removeChild(a);
       // 释放对象 URL，避免内存泄漏
       window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     });
@@ -144,7 +151,7 @@ export function useGenerator() {
 
   const syncCode = (syncList?: string[]) => {
     sync(syncList?.length > 0 ? syncList : changeList.value).then(() => {
-      message("同步成功", {
+      message(t("pages.monitor.generator.messages.syncSuccess"), {
         type: "success"
       });
       onSearch();
@@ -153,7 +160,7 @@ export function useGenerator() {
 
   const saveCode = () => {
     put(dataList1.value).then(() => {
-      message("保存成功", {
+      message(t("common.messages.saveSuccess"), {
         type: "success"
       });
     });
@@ -165,7 +172,7 @@ export function useGenerator() {
 
   const dataList1 = ref([]);
 
-  const columns1: TableColumnList = [
+  const columns1 = computed<TableColumnList>(() => [
     {
       type: "index",
       label: "index",
@@ -173,35 +180,35 @@ export function useGenerator() {
       prop: "index"
     },
     {
-      label: "字段名称",
+      label: t("pages.monitor.generator.fields.columnName"),
       prop: "columnName"
     },
     {
-      label: "字段类型",
+      label: t("pages.monitor.generator.fields.columnType"),
       prop: "columnType"
     },
     {
-      label: "字段描述",
+      label: t("pages.monitor.generator.fields.columnRemark"),
       prop: "remark",
       cellRenderer: ({ row }) => <el-input v-model={row.remark} />
     },
     {
-      label: "必填",
+      label: t("pages.monitor.generator.fields.notNull"),
       prop: "notNull",
       cellRenderer: ({ row }) => <el-checkbox v-model={row.notNull} />
     },
     {
-      label: "列表",
+      label: t("pages.monitor.generator.fields.listShow"),
       prop: "listShow",
       cellRenderer: ({ row }) => <el-checkbox v-model={row.listShow} />
     },
     {
-      label: "表单",
+      label: t("pages.monitor.generator.fields.formShow"),
       prop: "formShow",
       cellRenderer: ({ row }) => <el-checkbox v-model={row.formShow} />
     },
     {
-      label: "表单类型",
+      label: t("pages.monitor.generator.fields.formType"),
       prop: "formType",
       cellRenderer: ({ row }) => (
         <el-select
@@ -209,20 +216,41 @@ export function useGenerator() {
           filterable
           clearable
           size="small"
-          placeholder="请选择"
+          placeholder={t("common.selectPlaceholder")}
         >
-          <el-option label="文本框" value="Input" />
-          <el-option label="数字框" value="Number" />
-          <el-option label="文本域" value="Textarea" />
-          <el-option label="单选框" value="Radio" />
-          <el-option label="下拉框" value="Select" />
-          <el-option label="日期框" value="Date" />
-          <el-option label="密码框" value="Password " />
+          <el-option
+            label={t("pages.monitor.generator.options.input")}
+            value="Input"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.number")}
+            value="Number"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.textarea")}
+            value="Textarea"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.radio")}
+            value="Radio"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.select")}
+            value="Select"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.date")}
+            value="Date"
+          />
+          <el-option
+            label={t("pages.monitor.generator.options.password")}
+            value="Password "
+          />
         </el-select>
       )
     },
     {
-      label: "查询方式",
+      label: t("pages.monitor.generator.fields.queryType"),
       prop: "queryType",
       cellRenderer: ({ row }) => (
         <el-select
@@ -230,7 +258,7 @@ export function useGenerator() {
           filterable
           clearable
           size="small"
-          placeholder="请选择"
+          placeholder={t("common.selectPlaceholder")}
         >
           <el-option label="=" value="=" />
           <el-option label="!=" value="!=" />
@@ -243,7 +271,7 @@ export function useGenerator() {
       )
     },
     {
-      label: "关联字典",
+      label: t("pages.monitor.generator.fields.dictName"),
       prop: "dictName",
       cellRenderer: ({ row }) => (
         <el-select
@@ -252,7 +280,7 @@ export function useGenerator() {
           clearable
           size="small"
           type="date"
-          placeholder="请选择"
+          placeholder={t("common.selectPlaceholder")}
         >
           {dictsAll.value.map(item => (
             <el-option
@@ -265,7 +293,7 @@ export function useGenerator() {
       ),
       minWidth: 110
     }
-  ];
+  ]);
 
   function onAdd(tableName: string | any) {
     getColumns(tableName).then(data => {
@@ -280,7 +308,7 @@ export function useGenerator() {
 
   async function generateCode(name) {
     generate(name).then(() => {
-      message("生成成功", {
+      message(t("pages.monitor.generator.messages.generateSuccess"), {
         type: "success"
       });
     });

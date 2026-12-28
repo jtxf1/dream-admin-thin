@@ -1,4 +1,5 @@
 import { defineComponent, ref, onMounted, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
 import { getToken, formatToken } from "@/utils/auth";
 import { message } from "@/utils/message";
 
@@ -9,6 +10,7 @@ import { message } from "@/utils/message";
 export default defineComponent({
   name: "SseViewer",
   setup() {
+    const { t } = useI18n();
     /**
      * 消息列表
      */
@@ -40,8 +42,12 @@ export default defineComponent({
      */
     const handleErrorEvent = (e: Event) => {
       console.error("SSE 连接错误：", e);
-      messages.value.push(`[error] 连接或消息错误: ${(e as any).type}`);
-      message("SSE 连接失败", { type: "error" });
+      messages.value.push(
+        `[error] ${t("components.sse.connectionError", {
+          type: (e as any).type
+        })}`
+      );
+      message(t("components.sse.connectionFailed"), { type: "error" });
 
       // 关闭 EventSource 连接
       if (eventSource) {
@@ -67,8 +73,8 @@ export default defineComponent({
 
         if (!tokenData?.accessToken) {
           console.error("获取 token 失败");
-          message("获取认证信息失败", { type: "error" });
-          messages.value.push("[error] 获取认证信息失败");
+          message(t("components.sse.authFailed"), { type: "error" });
+          messages.value.push(`[error] ${t("components.sse.authFailed")}`);
           return;
         }
 
@@ -88,11 +94,15 @@ export default defineComponent({
         eventSource.addEventListener("heartbeat", handleHeartbeatEvent);
 
         console.log("SSE 连接已建立");
-        messages.value.push("[info] SSE 连接已建立");
+        messages.value.push(`[info] ${t("components.sse.connected")}`);
       } catch (error) {
         console.error("SSE 连接失败：", error);
-        message("SSE 连接失败", { type: "error" });
-        messages.value.push(`[error] 连接失败: ${(error as Error).message}`);
+        message(t("components.sse.connectionFailed"), { type: "error" });
+        messages.value.push(
+          `[error] ${t("components.sse.connectError", {
+            message: (error as Error).message
+          })}`
+        );
       }
     };
 
@@ -116,7 +126,7 @@ export default defineComponent({
 
     return () => (
       <div class="sse-container p-4">
-        <h2 class="text-lg font-bold mb-2">SSE 消息订阅</h2>
+        <h2 class="text-lg font-bold mb-2">{t("components.sse.title")}</h2>
         <div class="messages-list">
           <ul class="space-y-1">
             {messages.value.map((msg, idx) => (

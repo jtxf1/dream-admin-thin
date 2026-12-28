@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useOnline } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -11,6 +12,7 @@ defineOptions({
   name: "OnlineUser"
 });
 
+const { t } = useI18n();
 const formRef = ref();
 const {
   form,
@@ -37,10 +39,13 @@ const {
       :model="form"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="用户名" prop="username">
+      <el-form-item
+        :label="t('pages.monitor.online.fields.username')"
+        prop="username"
+      >
         <el-input
           v-model="form.username"
-          placeholder="请输入用户名"
+          :placeholder="t('pages.monitor.online.search.usernamePlaceholder')"
           clearable
           class="!w-[180px]"
         />
@@ -52,29 +57,33 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="在线用户" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.monitor.online.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
         <el-button
           type="success"
           :icon="useRenderIcon(Plane)"
           @click="handleOfflineAll"
         >
-          强退
+          {{ t("pages.monitor.online.actions.forceOffline") }}
         </el-button>
         <el-button
           type="warning"
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出
+          {{ t("pages.monitor.online.actions.export") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -102,7 +111,11 @@ const {
         >
           <template #operation="{ row }">
             <el-popconfirm
-              :title="`是否强制下线${row.nickName}`"
+              :title="
+                t('pages.monitor.online.messages.offlineConfirm', {
+                  name: row.nickName
+                })
+              "
               @confirm="handleOffline(row)"
             >
               <template #reference>
@@ -113,7 +126,7 @@ const {
                   :size="size"
                   :icon="useRenderIcon(Plane)"
                 >
-                  强退
+                  {{ t("pages.monitor.online.actions.forceOffline") }}
                 </el-button>
               </template>
             </el-popconfirm>

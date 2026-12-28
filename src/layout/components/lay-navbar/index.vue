@@ -69,7 +69,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
                 class="check-zh"
                 :icon="Check"
               />
-              简体中文
+              {{ t("language.zh") }}
             </el-dropdown-item>
             <el-dropdown-item
               :style="getDropdownItemStyle(locale, 'en')"
@@ -79,7 +79,7 @@ const { t, locale, translationCh, translationEn } = useTranslationLang();
               <span v-show="locale === 'en'" class="check-en">
                 <IconifyIconOffline :icon="Check" />
               </span>
-              English
+              {{ t("language.en") }}
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>

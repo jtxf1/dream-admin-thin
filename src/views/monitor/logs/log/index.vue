@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useLog } from "./hook";
 import { getPickerShortcuts } from "../../utils";
 import { message } from "@/utils/message";
@@ -14,6 +15,8 @@ defineOptions({
   name: "LoginLog"
 });
 
+const { t } = useI18n();
+
 const exportClick = async () => {
   const response: Blob = await download(null);
   const a = document.createElement("a");
@@ -25,7 +28,7 @@ const exportClick = async () => {
   a.click();
   a.parentNode.removeChild(a);
   window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-  message("导出成功", {
+  message(t("common.messages.exportSuccess"), {
     type: "success"
   });
 };
@@ -57,33 +60,44 @@ const {
       :model="form"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="用户名" prop="blurry">
+      <el-form-item
+        :label="t('pages.monitor.log.fields.username')"
+        prop="blurry"
+      >
         <el-input
           v-model="form.blurry"
-          placeholder="请输入用户名"
+          :placeholder="t('pages.monitor.log.search.usernamePlaceholder')"
           clearable
           class="!w-[150px]"
         />
       </el-form-item>
-      <el-form-item label="日志类型" prop="logType">
+      <el-form-item
+        :label="t('pages.monitor.log.fields.logType')"
+        prop="logType"
+      >
         <el-select
           v-model="form.logType"
-          placeholder="请选择"
+          :placeholder="t('common.selectPlaceholder')"
           clearable
           class="!w-[150px]"
         >
-          <el-option label="成功" value="INFO" />
-          <el-option label="失败" value="ERROR" />
+          <el-option :label="t('common.success')" value="INFO" />
+          <el-option :label="t('common.failed')" value="ERROR" />
         </el-select>
       </el-form-item>
-      <el-form-item label="操作时间" prop="createTime">
+      <el-form-item
+        :label="t('pages.monitor.log.fields.operationTime')"
+        prop="createTime"
+      >
         <el-date-picker
           v-model="form.createTime"
           :shortcuts="getPickerShortcuts()"
           type="datetimerange"
-          range-separator="至"
-          start-placeholder="开始日期时间"
-          end-placeholder="结束日期时间"
+          :range-separator="t('pages.monitor.log.search.to')"
+          :start-placeholder="
+            t('pages.monitor.log.search.startTimePlaceholder')
+          "
+          :end-placeholder="t('pages.monitor.log.search.endTimePlaceholder')"
         />
       </el-form-item>
       <el-form-item>
@@ -93,20 +107,27 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="操作日志" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.monitor.log.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
-        <el-popconfirm title="确定要删除所有日志数据吗？" @confirm="clearAll">
+        <el-popconfirm
+          :title="t('pages.monitor.log.messages.clearConfirm')"
+          @confirm="clearAll"
+        >
           <template #reference>
             <el-button type="danger" :icon="useRenderIcon(Delete)">
-              清空日志
+              {{ t("pages.monitor.log.actions.clearLog") }}
             </el-button>
           </template>
         </el-popconfirm>
@@ -115,7 +136,7 @@ const {
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出数据
+          {{ t("common.export") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -143,8 +164,20 @@ const {
         >
           <template #expand="{ row }">
             <div class="m-4">
-              <p class="mb-2">请求方法: {{ row.method }}</p>
-              <p class="mb-4">请求参数: {{ row.params }}</p>
+              <p class="mb-2">
+                {{
+                  t("pages.monitor.log.expand.requestMethod", {
+                    method: row.method
+                  })
+                }}
+              </p>
+              <p class="mb-4">
+                {{
+                  t("pages.monitor.log.expand.requestParams", {
+                    params: row.params
+                  })
+                }}
+              </p>
             </div>
           </template>
         </pure-table>

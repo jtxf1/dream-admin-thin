@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { reactive, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { formUpload } from "@/api/maint/database";
 import { message } from "@/utils/message";
 import { createFormData } from "@pureadmin/utils";
@@ -9,6 +10,7 @@ import { FormProps } from "./utils/types";
 
 import UploadIcon from "~icons/ri/upload-2-line?width=26&height=26";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: ""
@@ -37,13 +39,16 @@ const submitForm = formEl => {
       formUpload(formData, "database/upload")
         .then(success => {
           if (success) {
-            message("提交成功", { type: "success" });
+            message(t("components.upload.submitSuccess"), { type: "success" });
           } else {
-            message("提交失败");
+            message(t("components.upload.submitFailed"));
           }
         })
         .catch(error => {
-          message(`提交异常 ${error}`, { type: "error" });
+          message(
+            t("components.upload.submitError", { error: String(error) }),
+            { type: "error" }
+          );
         });
     } else {
       return false;
@@ -68,9 +73,11 @@ defineExpose({ getRef });
 <template>
   <el-form ref="ruleFormRef" :model="validateForm" label-width="82px">
     <el-form-item
-      label="附件"
+      :label="t('components.upload.attachment')"
       prop="fileList"
-      :rules="[{ required: true, message: '附件不能为空' }]"
+      :rules="[
+        { required: true, message: t('components.upload.attachmentRequired') }
+      ]"
     >
       <el-upload
         ref="uploadRef"
@@ -85,11 +92,11 @@ defineExpose({ getRef });
       >
         <div class="el-upload__text">
           <UploadIcon class="m-auto mb-2" />
-          可点击或拖拽上传
+          {{ t("components.upload.dropTip") }}
         </div>
       </el-upload>
       <el-alert
-        title="上传后，系统会自动执行SQL脚本"
+        :title="t('components.upload.sqlTip')"
         type="info"
         effect="dark"
         :closable="false"
@@ -97,9 +104,11 @@ defineExpose({ getRef });
     </el-form-item>
     <el-form-item>
       <el-button type="primary" text bg @click="submitForm(ruleFormRef)">
-        提交
+        {{ t("components.upload.submit") }}
       </el-button>
-      <el-button text bg @click="resetForm(ruleFormRef)">重置</el-button>
+      <el-button text bg @click="resetForm(ruleFormRef)">
+        {{ t("common.reset") }}
+      </el-button>
     </el-form-item>
   </el-form>
 </template>

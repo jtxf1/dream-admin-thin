@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useHistory } from "./utils/hook";
 import type { FormProps } from "./utils/types";
 import { PureTableBar } from "@/components/RePureTableBar";
@@ -20,6 +21,7 @@ defineOptions({
   // 定义组件的名称
   name: "MntDeployHistory"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const rowRef = ref();
@@ -58,7 +60,10 @@ defineExpose({ getRef });
       :model="formQuery"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="部署日期：" prop="deployDate">
+      <el-form-item
+        :label="t('pages.maint.history.search.deployDate')"
+        prop="deployDate"
+      >
         <datePicker v-model="formQuery.createTime" />
       </el-form-item>
       <el-form-item>
@@ -68,16 +73,16 @@ defineExpose({ getRef });
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
     <PureTableBar
-      title="部署备份管理列表"
+      :title="t('pages.maint.history.title')"
       :columns="columns"
       @refresh="onSearch"
     >
@@ -89,14 +94,14 @@ defineExpose({ getRef });
             :icon="useRenderIcon(Delete)"
             @click="deleteAll()"
           >
-            删除
+            {{ t("common.delete") }}
           </el-button>
           <el-button
             type="warning"
             :icon="useRenderIcon('solar:upload-bold')"
             @click="exportClick()"
           >
-            导出
+            {{ t("pages.maint.history.actions.export") }}
           </el-button>
         </div>
       </template>
@@ -129,7 +134,11 @@ defineExpose({ getRef });
         >
           <template #operation="{ row }">
             <el-popconfirm
-              :title="`是否确认删除部署备份管理名称为${row.name}的这条数据`"
+              :title="
+                t('pages.maint.history.messages.deleteConfirm', {
+                  name: row.name
+                })
+              "
               @confirm="handleDelete(row)"
             >
               <template #reference>
@@ -140,7 +149,7 @@ defineExpose({ getRef });
                   :size="size"
                   :icon="useRenderIcon(Delete)"
                 >
-                  删除
+                  {{ t("common.delete") }}
                 </el-button>
               </template>
             </el-popconfirm>

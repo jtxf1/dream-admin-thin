@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { message } from "@/utils/message";
 import { CRUD } from "@/api/utils";
@@ -7,6 +8,7 @@ import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { EditorUpload } from "@/views/components/editor/components";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     content: ""
@@ -28,13 +30,20 @@ const submitForm = formEl => {
       })
         .then(success => {
           if (success) {
-            message("提交成功", { type: "success" });
+            message(t("pages.sysTools.email.messages.submitSuccess"), {
+              type: "success"
+            });
           } else {
-            message("提交失败");
+            message(t("pages.sysTools.email.messages.submitFailed"));
           }
         })
         .catch(error => {
-          message(`提交异常 ${error}`, { type: "error" });
+          message(
+            t("pages.sysTools.email.messages.submitError", {
+              error: String(error)
+            }),
+            { type: "error" }
+          );
         });
     } else {
       return false;
@@ -61,20 +70,24 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label-width="auto" label="邮件标题" prop="subject">
+        <el-form-item
+          label-width="auto"
+          :label="t('pages.sysTools.email.fields.subject')"
+          prop="subject"
+        >
           <el-input
             v-model="newFormInline.subject"
             clearable
-            placeholder="请输入邮件标题"
+            :placeholder="t('pages.sysTools.email.placeholders.subject')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="收件地址" prop="tos">
+        <el-form-item :label="t('pages.sysTools.email.fields.tos')" prop="tos">
           <el-input
             v-model="newFormInline.tos"
             clearable
-            placeholder="收件地址"
+            :placeholder="t('pages.sysTools.email.placeholders.tos')"
           />
         </el-form-item>
       </re-col>
@@ -88,7 +101,7 @@ defineExpose({ getRef });
       <el-col :value="22" :xs="24" :sm="24">
         <el-form-item>
           <el-button type="primary" text bg @click="submitForm(ruleFormRef)">
-            提交
+            {{ t("common.submit") }}
           </el-button>
         </el-form-item>
       </el-col>

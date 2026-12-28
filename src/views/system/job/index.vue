@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -15,6 +16,7 @@ defineOptions({
   // 定义组件的名称
   name: "Dept"
 });
+const { t } = useI18n();
 const formRef = ref();
 const tableRef = ref();
 const {
@@ -45,10 +47,10 @@ const {
       :model="formQuery"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="岗位名称：" prop="name">
+      <el-form-item :label="t('pages.system.job.search.name')" prop="name">
         <el-input
           v-model="formQuery.name"
-          placeholder="请输入岗位名称"
+          :placeholder="t('pages.system.job.placeholders.name')"
           clearable
           class="!w-[200px]"
         />
@@ -56,10 +58,10 @@ const {
       <el-form-item label="" prop="createTime">
         <datePicker v-model="formQuery.createTime" />
       </el-form-item>
-      <el-form-item label="状态：" prop="enabled">
+      <el-form-item :label="t('pages.system.job.search.status')" prop="enabled">
         <el-select
           v-model="formQuery.enabled"
-          placeholder="请选择状态"
+          :placeholder="t('pages.system.job.search.statusPlaceholder')"
           clearable
           class="!w-[180px]"
         >
@@ -78,30 +80,34 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="岗位列表" :columns="columns" @refresh="onSearch">
+    <PureTableBar
+      :title="t('pages.system.job.title')"
+      :columns="columns"
+      @refresh="onSearch"
+    >
       <template #buttons>
         <el-button
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="openDialog()"
         >
-          新增
+          {{ t("common.add") }}
         </el-button>
         <el-button
           type="success"
           :disabled="multipleSelection.length !== 1"
           :icon="useRenderIcon(EditPen)"
-          @click="openDialog('编辑', multipleSelection[0])"
+          @click="openDialog('edit', multipleSelection[0])"
         >
-          编辑
+          {{ t("common.edit") }}
         </el-button>
         <el-button
           type="danger"
@@ -109,14 +115,14 @@ const {
           :icon="useRenderIcon(Delete)"
           @click="deleteAll()"
         >
-          删除
+          {{ t("common.delete") }}
         </el-button>
         <el-button
           type="warning"
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出
+          {{ t("pages.system.job.actions.export") }}
         </el-button>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -151,12 +157,14 @@ const {
               type="primary"
               :size="size"
               :icon="useRenderIcon(EditPen)"
-              @click="openDialog('编辑', row)"
+              @click="openDialog('edit', row)"
             >
-              编辑
+              {{ t("common.edit") }}
             </el-button>
             <el-popconfirm
-              :title="`是否确认删除岗位名称为${row.name}的这条数据`"
+              :title="
+                t('pages.system.job.messages.deleteConfirm', { name: row.name })
+              "
               @confirm="handleDelete(row)"
             >
               <template #reference>
@@ -167,7 +175,7 @@ const {
                   :size="size"
                   :icon="useRenderIcon(Delete)"
                 >
-                  删除
+                  {{ t("common.delete") }}
                 </el-button>
               </template>
             </el-popconfirm>

@@ -1,12 +1,29 @@
 import { reactive } from "vue";
 import type { FormRules } from "element-plus";
+import { $t, transformI18n } from "@/plugins/i18n";
+
+const createRequiredRule = (messageKey: string) => ({
+  required: true,
+  validator: (_rule: any, value: any, callback: any) => {
+    if (value === "" || value === null || value === undefined) {
+      callback(new Error(transformI18n($t(messageKey))));
+    } else {
+      callback();
+    }
+  },
+  trigger: "blur"
+});
 
 /** 自定义表单规则校验 */
-export const formRules = reactive(<FormRules>{
-  author: [{ required: true, message: "部门名称为必填项", trigger: "blur" }],
-  pack: [{ required: true, message: "包路径不能为空", trigger: "blur" }],
-  moduleName: [{ required: true, message: "包路径不能为空", trigger: "blur" }],
-  path: [{ required: true, message: "前端路径不能为空", trigger: "blur" }],
-  apiAlias: [{ required: true, message: "接口名称不能为空", trigger: "blur" }],
-  cover: [{ required: true, message: "不能为空", trigger: "blur" }]
+export const formRules = reactive<FormRules>({
+  author: [createRequiredRule("pages.monitor.generator.rules.authorRequired")],
+  pack: [createRequiredRule("pages.monitor.generator.rules.packRequired")],
+  moduleName: [
+    createRequiredRule("pages.monitor.generator.rules.packRequired")
+  ],
+  path: [createRequiredRule("pages.monitor.generator.rules.pathRequired")],
+  apiAlias: [
+    createRequiredRule("pages.monitor.generator.rules.apiAliasRequired")
+  ],
+  cover: [createRequiredRule("pages.monitor.generator.rules.coverRequired")]
 });

@@ -3,13 +3,15 @@ import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import * as Dept from "@/api/system/dept";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
 import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox, type CascaderProps } from "element-plus";
 
 export function useDept() {
+  const { t } = useI18n();
   const form = reactive({
     name: "",
     enabled: null,
@@ -29,7 +31,7 @@ export function useDept() {
     return index + 1;
   };
 
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -38,18 +40,18 @@ export function useDept() {
       index: indexMethod
     },
     {
-      label: "部门名称",
+      label: t("pages.system.dept.fields.name"),
       prop: "name",
       width: 180,
       align: "left"
     },
     {
-      label: "排序",
+      label: t("common.sort"),
       prop: "deptSort",
       minWidth: 70
     },
     {
-      label: "状态",
+      label: t("common.status"),
       prop: "enabled",
       minWidth: 100,
       cellRenderer: scope => (
@@ -61,26 +63,26 @@ export function useDept() {
           inline-prompt
           active-value={true}
           inactive-value={false}
-          active-text="启用"
-          inactive-text="停用"
+          active-text={t("common.enable")}
+          inactive-text={t("common.disable")}
           onChange={() => onChange(scope as any)}
         />
       )
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       minWidth: 200,
       prop: "createTime",
       formatter: ({ createTime }) =>
         dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
 
   function resetForm(formEl) {
     if (!formEl) return;
@@ -107,9 +109,14 @@ export function useDept() {
       dataList.value = depts;
       deptCascader.value = extractFields(depts);
     } catch (error) {
-      message(`获取部门数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dept.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }
@@ -169,16 +176,24 @@ export function useDept() {
           resolve(nodes);
         })
         .catch(error => {
-          message(`加载部门数据失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("pages.system.dept.messages.loadFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
           resolve([]);
         });
     }
   };
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     addDialog({
-      title: `${title}部门`,
+      title:
+        mode === "add"
+          ? t("pages.system.dept.actions.addDept")
+          : t("pages.system.dept.actions.editDept"),
       props: {
         formInline: {
           higherDeptOptions2: higherDeptOptions2,
@@ -212,7 +227,7 @@ export function useDept() {
           });
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (mode === "add") {
               await Dept.add({
                 name: curData.name,
                 pid:
@@ -222,7 +237,7 @@ export function useDept() {
                 deptSort: curData.deptSort,
                 enabled: curData.enabled
               });
-            } else if (title === "编辑") {
+            } else if (mode === "edit") {
               await Dept.edit({
                 id: curData.id,
                 name: curData.name,
@@ -234,16 +249,29 @@ export function useDept() {
                 enabled: curData.enabled
               });
             }
-            message(`您${title}了部门名称为${curData.name}的这条数据`, {
-              type: "success"
-            });
+            message(
+              t(
+                mode === "add"
+                  ? "pages.system.dept.messages.addSuccess"
+                  : "pages.system.dept.messages.editSuccess",
+                { name: curData.name }
+              ),
+              {
+                type: "success"
+              }
+            );
             done(); // 关闭弹框
             onSearch(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -252,27 +280,34 @@ export function useDept() {
   async function handleDelete(row) {
     try {
       await Dept.del([row.id]);
-      message(`您删除了部门名称为${row.name}的这条数据`, { type: "success" });
+      message(
+        t("pages.system.dept.messages.deleteSuccess", { name: row.name }),
+        { type: "success" }
+      );
       onSearch();
     } catch (error) {
-      message(`删除部门失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dept.messages.deleteFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
 
   async function onChange({ row, index }) {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>${
-          !row.enabled ? "停用" : "启用"
-        }</strong><strong style='color:var(--el-color-primary)'>${
-          row.name
-        }</strong>部门吗?`,
-        "系统提示",
+        t("pages.system.dept.messages.toggleStatusConfirm", {
+          action: !row.enabled ? t("common.disable") : t("common.enable"),
+          name: row.name
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -295,13 +330,18 @@ export function useDept() {
           deptSort: row.deptSort,
           enabled: row.enabled
         });
-        message("已成功修改部门状态", {
+        message(t("pages.system.dept.messages.statusUpdateSuccess"), {
           type: "success"
         });
       } catch (error) {
-        message(`修改部门状态失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.dept.messages.statusUpdateFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
         // 恢复原状态
         row.enabled = !row.enabled;
       } finally {
@@ -316,7 +356,12 @@ export function useDept() {
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`操作失败：${error.message || "未知错误"}`, { type: "error" });
+        message(
+          t("common.messages.operationFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          { type: "error" }
+        );
       }
       // 恢复原状态
       row.enabled = !row.enabled;

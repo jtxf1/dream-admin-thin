@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, ref, shallowRef, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import "@wangeditor/editor/dist/css/style.css";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import type { IDomEditor } from "@wangeditor/editor";
@@ -23,10 +24,10 @@ const mode = "default";
 // --- 编辑器实例，必须用 shallowRef ---
 const editorRef = shallowRef<IDomEditor | null>(null);
 
+const { t, locale } = useI18n();
+
 // --- 内容 HTML ---
-const valueHtml = ref<string>(
-  "<p>仅提供代码参考，暂不可上传图片，可根据实际业务改写</p>"
-);
+const valueHtml = ref<string>(`<p>${t("pages.editor.defaultContent")}</p>`);
 
 /**
  * 工具栏配置
@@ -38,8 +39,8 @@ const toolbarConfig = {
 /**
  * 编辑器配置
  */
-const editorConfig = {
-  placeholder: "请输入内容...",
+const editorConfig = computed(() => ({
+  placeholder: t("pages.editor.placeholder"),
   MENU_CONF: {
     // 更多详细配置看 https://www.wangeditor.com/v5/menu-config.html#%E4%B8%8A%E4%BC%A0%E5%9B%BE%E7%89%87
     uploadImage: {
@@ -68,7 +69,7 @@ const editorConfig = {
       }
     }
   }
-};
+}));
 
 /**
  * 处理编辑器创建完成事件
@@ -78,6 +79,15 @@ const handleCreated = (editor: IDomEditor) => {
   // 记录 editor 实例，重要！
   editorRef.value = editor;
 };
+
+watch(locale, () => {
+  const defaultHtml = `<p>${t("pages.editor.defaultContent")}</p>`;
+  if (valueHtml.value.startsWith("<p>仅提供代码参考")) {
+    valueHtml.value = defaultHtml;
+  } else if (valueHtml.value.startsWith("<p>For reference only")) {
+    valueHtml.value = defaultHtml;
+  }
+});
 
 // --- 监听编辑器内容变化，实时传递给父组件 ---
 watch(

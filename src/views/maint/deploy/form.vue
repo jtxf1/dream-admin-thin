@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
-import { formRules } from "./utils/rule";
+import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
+const { t } = useI18n();
+const formRules = useFormRules();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: 0,
@@ -32,10 +35,10 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="应用" prop="appId">
+        <el-form-item :label="t('pages.maint.deploy.fields.app')" prop="appId">
           <el-select
             v-model="newFormInline.appId"
-            placeholder="请选择"
+            :placeholder="t('common.selectPlaceholder')"
             class="w-full"
             clearable
           >
@@ -51,10 +54,13 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="服务器" prop="deployIds">
+        <el-form-item
+          :label="t('pages.maint.deploy.fields.server')"
+          prop="deployIds"
+        >
           <el-select
             v-model="newFormInline.deployIds"
-            placeholder="请选择"
+            :placeholder="t('common.selectPlaceholder')"
             class="w-full"
             clearable
             multiple

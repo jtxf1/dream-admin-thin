@@ -20,6 +20,7 @@ import { CRUD, baseUrlHello } from "@/api/utils";
 import * as Role from "@/api/system/role";
 import { ElMessageBox } from "element-plus";
 import { h, ref, watch, computed, reactive, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCropperPreview from "@/components/ReCropperPreview";
 import * as Img from "@/api/tools/img";
 import { ExportUtil } from "@/utils/exportUtil";
@@ -82,6 +83,7 @@ interface UploadResult {
 }
 
 export function useUser(tableRef: TableRef) {
+  const { t } = useI18n();
   const form = reactive<FormData>({
     // 左侧部门树的id
     deptId: "",
@@ -116,20 +118,20 @@ export function useUser(tableRef: TableRef) {
     align: "left",
     background: true
   });
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
-      label: "勾选列", // 如果需要表格多选，此处label必须设置
+      label: t("pages.system.user.fields.selection"), // 如果需要表格多选，此处label必须设置
       type: "selection",
       fixed: "left",
       reserveSelection: true // 数据刷新后保留选项
     },
     {
-      label: "用户编号",
+      label: t("pages.system.user.fields.userId"),
       prop: "id",
       width: 90
     },
     {
-      label: "用户头像",
+      label: t("pages.system.user.fields.avatar"),
       prop: "avatarPath",
       cellRenderer: ({ row }) => (
         <el-image
@@ -149,45 +151,51 @@ export function useUser(tableRef: TableRef) {
       width: 90
     },
     {
-      label: "用户名称",
+      label: t("pages.system.user.fields.username"),
       prop: "username",
       minWidth: 130
     },
     {
-      label: "用户昵称",
+      label: t("pages.system.user.fields.nickName"),
       prop: "nickName",
       minWidth: 130
     },
     {
-      label: "性别",
+      label: t("pages.system.user.fields.gender"),
       prop: "gender",
       minWidth: 90,
       cellRenderer: ({ row }) => {
+        const genderText =
+          row.gender === "男"
+            ? t("common.male")
+            : row.gender === "女"
+              ? t("common.female")
+              : row.gender;
         return (
           <el-tag type={row.gender === "女" ? "danger" : "success"}>
-            {row.gender}
+            {genderText}
           </el-tag>
         );
       }
     },
     {
-      label: "部门",
+      label: t("pages.system.user.fields.dept"),
       prop: "dept.name",
       minWidth: 90
     },
     {
-      label: "手机号码",
+      label: t("pages.system.user.fields.phone"),
       prop: "phone",
       minWidth: 90,
       formatter: ({ phone }) => hideTextAtIndex(phone, { start: 3, end: 6 })
     },
     {
-      label: "邮箱",
+      label: t("pages.system.user.fields.email"),
       prop: "email",
       minWidth: 90
     },
     {
-      label: "状态",
+      label: t("common.status"),
       prop: "enabled",
       minWidth: 90,
       cellRenderer: scope => (
@@ -197,8 +205,8 @@ export function useUser(tableRef: TableRef) {
           v-model={scope.row.enabled}
           active-value={true}
           inactive-value={false}
-          active-text="激活"
-          inactive-text="锁定"
+          active-text={t("common.active")}
+          inactive-text={t("common.locked")}
           inline-prompt
           style={switchStyle.value}
           onChange={() => onChange(scope as any)}
@@ -206,19 +214,19 @@ export function useUser(tableRef: TableRef) {
       )
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       minWidth: 90,
       prop: "createTime",
       formatter: ({ createTime }) =>
         dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 10,
       slot: "operation"
     }
-  ];
+  ]);
 
   onMounted(async () => {
     treeLoading.value = true;
@@ -229,7 +237,9 @@ export function useUser(tableRef: TableRef) {
         higherDeptOptions.value = handleTree(deptData, "id", "pid");
         treeData.value = handleTree(deptData, "id", "pid");
       } else {
-        message("获取部门树数据失败", { type: "error" });
+        message(t("pages.system.user.messages.deptTreeFetchFailed"), {
+          type: "error"
+        });
         higherDeptOptions.value = [];
         treeData.value = [];
       }
@@ -240,13 +250,20 @@ export function useUser(tableRef: TableRef) {
         if (roleRes && roleRes.data && Array.isArray(roleRes.data.content)) {
           roleOptions.value = roleRes.data.content;
         } else {
-          message("获取角色数据失败", { type: "error" });
+          message(t("pages.system.user.messages.roleFetchFailed"), {
+            type: "error"
+          });
           roleOptions.value = [];
         }
       } catch (error) {
-        message(`获取角色数据失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.user.messages.roleFetchFailedDetail", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
         console.error("获取角色数据失败:", error);
         roleOptions.value = [];
       }
@@ -257,20 +274,32 @@ export function useUser(tableRef: TableRef) {
         if (jobRes && jobRes.data && Array.isArray(jobRes.data.content)) {
           jobOptions.value = jobRes.data.content;
         } else {
-          message("获取岗位数据失败", { type: "error" });
+          message(t("pages.system.user.messages.jobFetchFailed"), {
+            type: "error"
+          });
           jobOptions.value = [];
         }
       } catch (error) {
-        message(`获取岗位数据失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.user.messages.jobFetchFailedDetail", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
         console.error("获取岗位数据失败:", error);
         jobOptions.value = [];
       }
     } catch (error) {
-      message(`初始化数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.user.messages.initFailedDetail", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
       console.error("初始化数据失败:", error);
       higherDeptOptions.value = [];
       treeData.value = [];
@@ -306,15 +335,14 @@ export function useUser(tableRef: TableRef) {
     const newEnabled = !originalEnabled;
 
     ElMessageBox.confirm(
-      `确认要<strong>${
-        newEnabled ? "激活" : "锁定"
-      }</strong><strong style='color:var(--el-color-primary)'>${
-        row.username
-      }</strong>用户吗?`,
-      "系统提示",
+      t("pages.system.user.dialogs.statusConfirm", {
+        action: newEnabled ? t("common.active") : t("common.locked"),
+        name: row.username
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -339,7 +367,7 @@ export function useUser(tableRef: TableRef) {
               loading: false
             }
           );
-          message("已成功修改用户状态", {
+          message(t("pages.system.user.messages.statusUpdateSuccess"), {
             type: "success"
           });
           onSearch();
@@ -353,11 +381,13 @@ export function useUser(tableRef: TableRef) {
   function handleDelete(row: UserRow) {
     User.del([row.id])
       .then(() => {
-        message(`您删除了用户编号为${row.id}的这条数据!`, { type: "success" });
+        message(t("pages.system.user.messages.deleteSuccess", { id: row.id }), {
+          type: "success"
+        });
         onSearch();
       })
       .catch(error => {
-        message("删除用户失败，请稍后重试", {
+        message(t("pages.system.user.messages.deleteFailed"), {
           type: "error"
         });
         console.error("删除用户失败:", error);
@@ -400,7 +430,7 @@ export function useUser(tableRef: TableRef) {
       .getTableRef()
       .getSelectionRows() as UserRow[];
     if (curSelected.length === 0) {
-      message("请先选择要删除的用户", {
+      message(t("pages.system.user.messages.selectUsersToDelete"), {
         type: "warning"
       });
       return;
@@ -408,14 +438,19 @@ export function useUser(tableRef: TableRef) {
 
     User.del(getKeyList(curSelected, "id"))
       .then(() => {
-        message(`已删除用户编号为 ${getKeyList(curSelected, "id")} 的数据`, {
-          type: "success"
-        });
+        message(
+          t("pages.system.user.messages.batchDeleteSuccess", {
+            ids: getKeyList(curSelected, "id")
+          }),
+          {
+            type: "success"
+          }
+        );
         tableRef.value.getTableRef().clearSelection();
         onSearch();
       })
       .catch(error => {
-        message("批量删除用户失败，请稍后重试", {
+        message(t("pages.system.user.messages.batchDeleteFailed"), {
           type: "error"
         });
         console.error("批量删除用户失败:", error);
@@ -448,7 +483,7 @@ export function useUser(tableRef: TableRef) {
       dataList.value = data.data.content;
       pagination.total = data.data.totalElements;
     } catch (error) {
-      message("获取用户列表失败，请稍后重试", {
+      message(t("pages.system.user.messages.fetchUsersFailed"), {
         type: "error"
       });
       console.error("获取用户列表失败:", error);
@@ -489,12 +524,15 @@ export function useUser(tableRef: TableRef) {
     return newTreeList;
   }
 
-  function openDialog(title: string = "新增", row?: Partial<UserRow>) {
+  function openDialog(mode: "add" | "edit" = "add", row?: Partial<UserRow>) {
+    const isEdit = mode === "edit";
     addDialog({
-      title: `${title}用户`,
+      title: isEdit
+        ? t("pages.system.user.actions.editUser")
+        : t("pages.system.user.actions.addUser"),
       props: {
         formInline: {
-          title,
+          title: mode,
           higherDeptOptions: formatHigherDeptOptions(higherDeptOptions.value),
           id: row?.id,
           parentId: row?.dept?.id ?? 0,
@@ -522,9 +560,18 @@ export function useUser(tableRef: TableRef) {
         const FormRef = formRef.value.getRef();
         const curData = options.props.formInline as any;
         function chores() {
-          message(`您${title}了用户名称为${curData.nickName}的这条数据`, {
-            type: "success"
-          });
+          message(
+            isEdit
+              ? t("pages.system.user.messages.editSuccess", {
+                  name: curData.nickName
+                })
+              : t("pages.system.user.messages.addSuccess", {
+                  name: curData.nickName
+                }),
+            {
+              type: "success"
+            }
+          );
           done(); // 关闭弹框
           onSearch(); // 刷新表格数据
         }
@@ -546,13 +593,13 @@ export function useUser(tableRef: TableRef) {
             delete userClone.roleOptionsId;
             delete userClone.jobOptionsId;
             // 表单规则校验通过
-            if (title === "新增") {
+            if (!isEdit) {
               User.add(userClone)
                 .then(() => {
                   chores();
                 })
                 .catch(error => {
-                  message("新增用户失败，请稍后重试", {
+                  message(t("pages.system.user.messages.addUserFailed"), {
                     type: "error"
                   });
                   console.error("新增用户失败:", error);
@@ -568,7 +615,7 @@ export function useUser(tableRef: TableRef) {
                   chores();
                 })
                 .catch(error => {
-                  message("编辑用户失败，请稍后重试", {
+                  message(t("pages.system.user.messages.editUserFailed"), {
                     type: "error"
                   });
                   console.error("编辑用户失败:", error);
@@ -583,7 +630,7 @@ export function useUser(tableRef: TableRef) {
   /** 上传头像 */
   function handleUpload(row: UserRow) {
     addDialog({
-      title: "裁剪、上传头像",
+      title: t("pages.system.user.dialogs.uploadAvatarTitle"),
       width: "40%",
       draggable: true,
       closeOnClickModal: false,
@@ -604,24 +651,27 @@ export function useUser(tableRef: TableRef) {
                 key: data?.data?.key
               })
                 .then(() => {
-                  message("上传头像成功", {
+                  message(t("pages.system.user.messages.avatarUploadSuccess"), {
                     type: "success"
                   });
                 })
                 .catch(error => {
-                  message("更新头像信息失败，请稍后重试", {
-                    type: "error"
-                  });
+                  message(
+                    t("pages.system.user.messages.avatarUpdateInfoFailed"),
+                    {
+                      type: "error"
+                    }
+                  );
                   console.error("更新头像信息失败:", error);
                 });
             } else {
-              message("上传头像失败，请稍后重试", {
+              message(t("pages.system.user.messages.avatarUploadFailed"), {
                 type: "error"
               });
             }
           })
           .catch(error => {
-            message("上传头像失败，请稍后重试", {
+            message(t("pages.system.user.messages.avatarUploadFailed"), {
               type: "error"
             });
             console.error("上传头像失败:", error);
@@ -643,30 +693,38 @@ export function useUser(tableRef: TableRef) {
   /** 重置密码 */
   function handleReset(row: UserRow) {
     addDialog({
-      title: `重置 ${row.username} 用户的密码`,
+      title: t("pages.system.user.dialogs.resetPasswordTitle", {
+        name: row.username
+      }),
       width: "300px",
       draggable: true,
       closeOnClickModal: false,
       contentRenderer: () => (
         <div class="p-4">
           <p class="text-center mb-4">
-            确定要重置 <strong class="text-primary">{row.username}</strong>{" "}
-            用户的密码吗？
+            {t("pages.system.user.dialogs.resetPasswordConfirmPrefix")}
+            <strong class="text-primary">{row.username}</strong>
+            {t("pages.system.user.dialogs.resetPasswordConfirmSuffix")}
           </p>
           <p class="text-sm text-gray-500 text-center">
-            重置后密码将恢复为默认值
+            {t("pages.system.user.dialogs.resetPasswordTip")}
           </p>
         </div>
       ),
       beforeSure: (done: () => void) => {
         User.resetPwd([row.id])
           .then(() => {
-            message(`已成功重置 ${row.username} 用户的密码`, {
-              type: "success"
-            });
+            message(
+              t("pages.system.user.messages.resetPasswordSuccess", {
+                name: row.username
+              }),
+              {
+                type: "success"
+              }
+            );
           })
           .catch(error => {
-            message("重置密码失败，请稍后重试", {
+            message(t("pages.system.user.messages.resetPasswordFailed"), {
               type: "error"
             });
             console.error("重置密码失败:", error);
@@ -684,38 +742,43 @@ export function useUser(tableRef: TableRef) {
       .getTableRef()
       .getSelectionRows() as UserRow[];
     if (curSelected.length === 0) {
-      message("请先选择要重置密码的用户", {
+      message(t("pages.system.user.messages.selectUsersToReset"), {
         type: "warning"
       });
       return;
     }
 
     addDialog({
-      title: `批量重置密码`,
+      title: t("pages.system.user.dialogs.batchResetPasswordTitle"),
       width: "300px",
       draggable: true,
       closeOnClickModal: false,
       contentRenderer: () => (
         <div class="p-4">
           <p class="text-center mb-4">
-            确定要重置选中的{" "}
-            <strong class="text-primary">{curSelected.length}</strong>{" "}
-            个用户的密码吗？
+            {t("pages.system.user.dialogs.batchResetPasswordConfirmPrefix")}
+            <strong class="text-primary">{curSelected.length}</strong>
+            {t("pages.system.user.dialogs.batchResetPasswordConfirmSuffix")}
           </p>
           <p class="text-sm text-gray-500 text-center">
-            重置后密码将恢复为默认值
+            {t("pages.system.user.dialogs.resetPasswordTip")}
           </p>
         </div>
       ),
       beforeSure: (done: () => void) => {
         User.resetPwd(getKeyList(curSelected, "id"))
           .then(() => {
-            message(`已成功重置 ${curSelected.length} 个用户的密码`, {
-              type: "success"
-            });
+            message(
+              t("pages.system.user.messages.batchResetPasswordSuccess", {
+                count: curSelected.length
+              }),
+              {
+                type: "success"
+              }
+            );
           })
           .catch(error => {
-            message("批量重置密码失败，请稍后重试", {
+            message(t("pages.system.user.messages.batchResetPasswordFailed"), {
               type: "error"
             });
             console.error("批量重置密码失败:", error);

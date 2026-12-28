@@ -83,7 +83,7 @@ const onLogin = async (formEl: FormInstance | undefined) => {
       disabled.value = true;
       try {
         await router.push(getTopMenu(true).path);
-        handleSuccess("login.pureLoginSuccess");
+        handleSuccess("login.loginSuccess");
       } finally {
         disabled.value = false;
       }
@@ -155,7 +155,7 @@ watch(loginDay, value => {
                 class="check-zh"
                 :icon="Check"
               />
-              简体中文
+              {{ t("language.zh") }}
             </el-dropdown-item>
             <el-dropdown-item
               :style="getDropdownItemStyle(locale, 'en')"
@@ -165,7 +165,7 @@ watch(loginDay, value => {
               <span v-show="locale === 'en'" class="check-en">
                 <IconifyIconOffline :icon="Check" />
               </span>
-              English
+              {{ t("language.en") }}
             </el-dropdown-item>
           </el-dropdown-menu>
         </template>

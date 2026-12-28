@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, reactive } from "vue";
+import { useI18n } from "vue-i18n";
 import type { TabsPaneContext } from "element-plus";
 import { useUser } from "./utils/info";
 import type { FormInstance } from "element-plus";
@@ -20,6 +21,7 @@ import Phone from "~icons/ep/iphone";
 import Mail from "~icons/ri/mail-fill";
 import Secure from "~icons/ri/secure-payment-fill";
 
+const { t } = useI18n();
 const activeName = ref("first");
 const cropRef = ref();
 const isDisabled = ref(false);
@@ -77,7 +79,9 @@ const handleSubmitImage = () => {
       })
         .then(data1 => {
           if (data1) {
-            message("更新头像成功", { type: "success" });
+            message(t("pages.system.user.messages.avatarUpdateSuccess"), {
+              type: "success"
+            });
             const info = storageLocal().getItem<DataInfo<Date>>("user-info");
             // 假设 data 的类型是 { data: { avatarName: string } }
             const result = data1 as {
@@ -90,12 +94,14 @@ const handleSubmitImage = () => {
 
             handleClose();
           } else {
-            message("更新头像失败");
+            message(t("pages.system.user.messages.avatarUpdateFailed"));
           }
           isDisabled.value = false;
         })
         .catch(error => {
-          message(`提交异常 ${error}`, { type: "error" });
+          message(t("pages.system.user.messages.submitError", { error }), {
+            type: "error"
+          });
           isDisabled.value = false;
         });
     }
@@ -111,7 +117,7 @@ const handleSubmitImage = () => {
           <el-card class="box-card">
             <template #header>
               <div class="card-header">
-                <span>个人信息</span>
+                <span>{{ t("pages.system.user.info.personalInfo") }}</span>
               </div>
             </template>
             <div class="el-upload" @click="onChange">
@@ -124,37 +130,41 @@ const handleSubmitImage = () => {
               <li>
                 <div style="height: 100%">
                   <IconifyIconOffline class="check-zh" :icon="SignIn" />
-                  登录账号
+                  {{ t("pages.system.user.info.loginAccount") }}
                   <div class="user-right">{{ userInfo.username }}</div>
                 </div>
               </li>
               <li>
                 <IconifyIconOffline class="check-zh" :icon="Check" />
-                用户昵称
+                {{ t("pages.system.user.fields.nickName") }}
                 <div class="user-right">{{ userInfo.nickName }}</div>
               </li>
               <li>
                 <IconifyIconOffline class="check-zh" :icon="NodeTree" />
-                所属部门
+                {{ t("pages.system.user.info.dept") }}
                 <div class="user-right">{{ userInfo.dept.name }}</div>
               </li>
               <li>
                 <IconifyIconOffline class="check-zh" :icon="Phone" />
-                手机号码
+                {{ t("pages.system.user.fields.phone") }}
                 <div class="user-right">{{ userInfo.phone }}</div>
               </li>
               <li>
                 <IconifyIconOffline class="check-zh" :icon="Mail" />
-                用户邮箱
+                {{ t("pages.system.user.info.email") }}
                 <div class="user-right">{{ userInfo.email }}</div>
               </li>
               <li>
                 <IconifyIconOffline class="check-zh" :icon="Secure" />
-                安全设置
+                {{ t("pages.system.user.info.securitySettings") }}
                 <div class="user-right">
-                  <a @click="handleReset">修改密码 </a>
+                  <a @click="handleReset">{{
+                    t("pages.system.user.info.changePassword")
+                  }}</a>
 
-                  <a @click="handleResetEmail"> 修改邮箱</a>
+                  <a @click="handleResetEmail">{{
+                    t("pages.system.user.info.changeEmail")
+                  }}</a>
                 </div>
               </li>
             </ul>
@@ -168,7 +178,10 @@ const handleSubmitImage = () => {
             class="demo-tabs grid-content"
             @tab-click="handleClick"
           >
-            <el-tab-pane label="用户资料" name="first">
+            <el-tab-pane
+              :label="t('pages.system.user.info.profileTab')"
+              name="first"
+            >
               <el-form
                 ref="ruleFormRef"
                 :model="user"
@@ -177,18 +190,20 @@ const handleSubmitImage = () => {
                 label-width="65px"
               >
                 <el-form-item
-                  label="昵称"
+                  :label="t('pages.system.user.fields.nickNameLabel')"
                   prop="nickName"
                   :rules="[
                     {
                       required: true,
-                      message: '昵称为必填项',
+                      message: t(
+                        'pages.system.user.rules.nickNameShortRequired'
+                      ),
                       trigger: 'blur'
                     },
                     {
                       min: 3,
                       max: 12,
-                      message: 'Length should be 4 to 12',
+                      message: t('pages.system.user.rules.nickNameLength'),
                       trigger: 'blur'
                     }
                   ]"
@@ -198,26 +213,32 @@ const handleSubmitImage = () => {
                     clearable
                     style="width: 35%"
                   />
-                  <span style="margin-left: 10px; color: #e6a23c"
-                    >⚠️用户昵称不作为登录使用</span
-                  >
+                  <span style="margin-left: 10px; color: #e6a23c">{{
+                    t("pages.system.user.info.nickNameTip")
+                  }}</span>
                 </el-form-item>
                 <el-form-item
-                  label="手机号"
+                  :label="t('pages.system.user.fields.phoneLabel')"
                   prop="phone"
                   :rules="[
                     {
                       required: true,
-                      message: '手机号为必填项',
+                      message: t('pages.system.user.rules.phoneRequired'),
                       trigger: 'blur'
                     },
                     {
                       required: true,
                       validator: (rule, value, callback) => {
                         if (value === '') {
-                          callback(new Error('手机号为必填项'));
+                          callback(
+                            new Error(
+                              t('pages.system.user.rules.phoneRequired')
+                            )
+                          );
                         } else if (!isPhone(value)) {
-                          callback(new Error('请输入正确的手机号码格式'));
+                          callback(
+                            new Error(t('pages.system.user.rules.phoneInvalid'))
+                          );
                         } else {
                           callback();
                         }
@@ -227,26 +248,36 @@ const handleSubmitImage = () => {
                   ]"
                 >
                   <el-input v-model="user.phone" clearable style="width: 35%" />
-                  <span style="margin-left: 10px; color: #e6a23c"
-                    >⚠️手机号码不能重复</span
-                  >
+                  <span style="margin-left: 10px; color: #e6a23c">{{
+                    t("pages.system.user.info.phoneTip")
+                  }}</span>
                 </el-form-item>
-                <el-form-item label="性别" prop="gender">
+                <el-form-item
+                  :label="t('pages.system.user.fields.gender')"
+                  prop="gender"
+                >
                   <el-radio-group v-model="user.gender" style="width: 178px">
-                    <el-radio label="男" value="男">男</el-radio>
-                    <el-radio label="女" value="女">女</el-radio>
+                    <el-radio label="男" value="男">{{
+                      t("common.male")
+                    }}</el-radio>
+                    <el-radio label="女" value="女">{{
+                      t("common.female")
+                    }}</el-radio>
                   </el-radio-group>
                 </el-form-item>
                 <el-form-item>
                   <el-button
                     type="primary"
                     @click="submitEditUser(ruleFormRef, user)"
-                    >保存配置</el-button
+                    >{{ t("pages.system.user.info.saveConfig") }}</el-button
                   >
                 </el-form-item>
               </el-form>
             </el-tab-pane>
-            <el-tab-pane label="操作日志" name="second">
+            <el-tab-pane
+              :label="t('pages.system.user.info.logsTab')"
+              name="second"
+            >
               <pure-table
                 ref="tableRef"
                 adaptive
@@ -267,7 +298,7 @@ const handleSubmitImage = () => {
     <el-dialog
       v-model="isShow"
       width="40%"
-      title="编辑头像"
+      :title="t('pages.system.user.info.editAvatar')"
       destroy-on-close
       :closeOnClickModal="false"
       :before-close="handleClose"
@@ -280,9 +311,9 @@ const handleSubmitImage = () => {
       />
       <template #footer>
         <div class="dialog-footer">
-          <el-button bg text :disabled="isDisabled" @click="handleClose"
-            >取消</el-button
-          >
+          <el-button bg text :disabled="isDisabled" @click="handleClose">{{
+            t("common.cancel")
+          }}</el-button>
           <el-button
             bg
             text
@@ -290,7 +321,7 @@ const handleSubmitImage = () => {
             :disabled="isDisabled"
             @click="handleSubmitImage"
           >
-            确定
+            {{ t("common.ok") }}
           </el-button>
         </div>
       </template>

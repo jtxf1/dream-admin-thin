@@ -6,13 +6,15 @@ import * as Dept from "@/api/system/dept";
 import { addDialog } from "@/components/ReDialog";
 import type { FormItemProps } from "../utils/types";
 import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, h, toRaw } from "vue";
+import { computed, reactive, ref, onMounted, h, toRaw } from "vue";
+import { useI18n } from "vue-i18n";
 import { handleTree } from "@/utils/tree";
 import * as Menu from "@/api/system/menu";
 import { cloneDeep } from "@pureadmin/utils";
 import type { ApiAbstract } from "@/utils/http/ApiAbstract";
 
 export function useRole() {
+  const { t } = useI18n();
   const deptList = ref([]);
   const form = reactive({
     blurry: "",
@@ -35,50 +37,53 @@ export function useRole() {
     pageSizes: [10, 20, 50, 100],
     background: true
   });
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
-      label: "角色名称",
+      label: t("pages.system.role.fields.name"),
       prop: "name",
       minWidth: 120
     },
     {
-      label: "数据权限",
+      label: t("pages.system.role.fields.dataPermission"),
       prop: "dataScope",
       minWidth: 150
     },
     {
-      label: "角色级别",
+      label: t("pages.system.role.fields.level"),
       prop: "level",
       minWidth: 150
     },
     {
-      label: "描述",
+      label: t("common.description"),
       prop: "description",
       minWidth: 150
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       minWidth: 180,
       prop: "createTime",
       formatter: ({ createTime }) =>
         dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 240,
       slot: "operation"
     }
-  ];
+  ]);
 
   function handleDelete(row) {
     Role.del([row.id])
       .then(() => {
-        message(`您删除了角色名称为${row.name}的这条数据`, { type: "success" });
+        message(
+          t("pages.system.role.messages.deleteSuccess", { name: row.name }),
+          { type: "success" }
+        );
         onSearch();
       })
       .catch(error => {
-        message("删除角色失败，请稍后重试", {
+        message(t("pages.system.role.messages.deleteFailed"), {
           type: "error"
         });
         console.error("删除角色失败:", error);
@@ -110,7 +115,9 @@ export function useRole() {
 
       // 数据格式验证
       if (!params) {
-        message("请求参数格式错误", { type: "error" });
+        message(t("pages.system.role.messages.invalidParams"), {
+          type: "error"
+        });
         return;
       }
 
@@ -118,22 +125,29 @@ export function useRole() {
 
       // 数据格式验证
       if (!data || !Array.isArray(data.content)) {
-        message("返回数据格式错误", { type: "error" });
+        message(t("pages.system.role.messages.invalidResponse"), {
+          type: "error"
+        });
         console.error("返回数据格式错误:", data);
         return;
       }
 
       // 空数据处理
       if (data.content.length === 0) {
-        message("未找到角色数据", { type: "info" });
+        message(t("pages.system.role.messages.noData"), { type: "info" });
       }
 
       dataList.value = data.content;
       pagination.total = data.totalElements;
     } catch (error) {
-      message(`获取角色数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.role.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
       console.error("获取角色数据失败:", error);
       // 错误恢复：使用缓存数据或默认数据
       if (dataList.value.length === 0) {
@@ -154,9 +168,12 @@ export function useRole() {
   function isFiniteNumber(value: any): value is number {
     return typeof value === "number" && isFinite(value);
   }
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     addDialog({
-      title: `${title}角色`,
+      title:
+        mode === "add"
+          ? t("pages.system.role.actions.addRole")
+          : t("pages.system.role.actions.editRole"),
       props: {
         formInline: {
           id: row?.id ?? 0,
@@ -181,16 +198,24 @@ export function useRole() {
         const formComponent = formRef.value;
         const curData = formComponent.newFormInline;
         function chores() {
-          message(`您${title}了角色名称为${curData.name}的这条数据`, {
-            type: "success"
-          });
+          message(
+            t(
+              mode === "add"
+                ? "pages.system.role.messages.addSuccess"
+                : "pages.system.role.messages.editSuccess",
+              { name: curData.name }
+            ),
+            {
+              type: "success"
+            }
+          );
           done(); // 关闭弹框
           onSearch(); // 刷新表格数据
         }
         FormRef.validate(valid => {
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (mode === "add") {
               const obj = {
                 ...curData,
                 depts: curData.deptIds.map(person => ({
@@ -203,12 +228,12 @@ export function useRole() {
                   chores();
                 })
                 .catch(error => {
-                  message("新增角色失败，请稍后重试", {
+                  message(t("pages.system.role.messages.addFailed"), {
                     type: "error"
                   });
                   console.error("新增角色失败:", error);
                 });
-            } else if (title === "编辑") {
+            } else if (mode === "edit") {
               const roleOne = {
                 ...curData,
                 depts: curData.deptIds.map(person => {
@@ -227,7 +252,7 @@ export function useRole() {
                   chores();
                 })
                 .catch(error => {
-                  message("编辑角色失败，请稍后重试", {
+                  message(t("pages.system.role.messages.editFailed"), {
                     type: "error"
                   });
                   console.error("编辑角色失败:", error);
@@ -247,13 +272,13 @@ export function useRole() {
         }))
       })
         .then(() => {
-          message("角色菜单配置成功", {
+          message(t("pages.system.role.messages.menuConfigSuccess"), {
             type: "success"
           });
           onSearch();
         })
         .catch(error => {
-          message("角色菜单配置失败，请稍后重试", {
+          message(t("pages.system.role.messages.menuConfigFailed"), {
             type: "error"
           });
           console.error("角色菜单配置失败:", error);
@@ -276,14 +301,14 @@ export function useRole() {
           : deptRes.data.content || [];
         deptList.value = cloneDeep(handleTree(deptData, "id", "parentId"));
       } else {
-        message("获取部门列表失败", {
+        message(t("pages.system.role.messages.deptListFetchFailed"), {
           type: "error"
         });
         console.error("获取部门列表失败:", deptRes);
         deptList.value = [];
       }
     } catch (error) {
-      message("初始化数据失败，请稍后重试", {
+      message(t("pages.system.role.messages.initFailed"), {
         type: "error"
       });
       console.error("初始化数据失败:", error);

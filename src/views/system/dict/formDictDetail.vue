@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules1 } from "./utils/rule";
 import { FormDictDetail } from "./utils/types";
+
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormDictDetail>(), {
   formInline: () => ({
     id: 0,
@@ -28,34 +31,34 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="字典标签" prop="label">
+        <el-form-item :label="t('pages.system.dict.fields.label')" prop="label">
           <el-input
             v-model="newFormInline.label"
             clearable
-            placeholder="请输入字典标签"
+            :placeholder="t('pages.system.dict.placeholders.label')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="字典值" prop="value">
+        <el-form-item :label="t('pages.system.dict.fields.value')" prop="value">
           <el-input
             v-model="newFormInline.value"
             clearable
-            placeholder="请输入字典值"
+            :placeholder="t('pages.system.dict.placeholders.value')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="描述" prop="description">
+        <el-form-item :label="t('common.description')" prop="description">
           <el-input
             v-model="newFormInline.description"
             clearable
-            placeholder="请输入字典描述"
+            :placeholder="t('pages.system.dict.placeholders.detailDescription')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="排序" prop="dictSort">
+        <el-form-item :label="t('common.sort')" prop="dictSort">
           <el-input-number
             v-model="newFormInline.dictSort"
             :min="0"

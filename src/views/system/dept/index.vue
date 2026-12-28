@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
@@ -18,6 +19,8 @@ defineOptions({
   name: "Dept"
 });
 
+const { t } = useI18n();
+
 const handleSelectionChange = val => {
   multipleSelection.value = val;
   if (val != null && val.length > 0) {
@@ -29,11 +32,13 @@ const handleSelectionChange = val => {
 
 async function deleteAll() {
   ElMessageBox.confirm(
-    `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个部门吗?`,
-    "系统提示",
+    t("pages.system.dept.messages.deleteSelectedConfirm", {
+      count: multipleSelection.value.length
+    }),
+    t("common.systemTip"),
     {
-      confirmButtonText: "确定",
-      cancelButtonText: "取消",
+      confirmButtonText: t("common.ok"),
+      cancelButtonText: t("common.cancel"),
       type: "warning",
       dangerouslyUseHTMLString: true,
       draggable: true
@@ -41,7 +46,7 @@ async function deleteAll() {
   )
     .then(() => {
       Dept.del(multipleSelection.value.map(dept => dept.id));
-      message("已删除所选的部门", {
+      message(t("pages.system.dept.messages.deleteSelectedSuccess"), {
         type: "success"
       });
       onSearch();
@@ -61,7 +66,7 @@ const exportClick = async () => {
   a.click();
   a.parentNode.removeChild(a);
   window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-  message("导出成功", {
+  message(t("common.messages.exportSuccess"), {
     type: "success"
   });
 };
@@ -89,23 +94,29 @@ const {
       :model="form"
       class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
     >
-      <el-form-item label="部门名称：" prop="name">
+      <el-form-item
+        :label="t('pages.system.dept.search.nameLabel')"
+        prop="name"
+      >
         <el-input
           v-model="form.name"
-          placeholder="请输入部门名称"
+          :placeholder="t('pages.system.dept.placeholders.name')"
           clearable
           class="!w-[200px]"
         />
       </el-form-item>
-      <el-form-item label="状态：" prop="status">
+      <el-form-item
+        :label="t('pages.system.dept.search.statusLabel')"
+        prop="status"
+      >
         <el-select
           v-model="form.enabled"
-          placeholder="请选择状态"
+          :placeholder="t('pages.system.dept.placeholders.status')"
           clearable
           class="!w-[180px]"
         >
-          <el-option label="启用" :value="true" />
-          <el-option label="停用" :value="false" />
+          <el-option :label="t('common.enable')" :value="true" />
+          <el-option :label="t('common.disable')" :value="false" />
         </el-select>
       </el-form-item>
       <el-form-item label="" prop="createTime">
@@ -118,22 +129,22 @@ const {
           :loading="loading"
           @click="onSearch"
         >
-          搜索
+          {{ t("common.search") }}
         </el-button>
         <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          重置
+          {{ t("common.reset") }}
         </el-button>
       </el-form-item>
     </el-form>
 
-    <PureTableBar title="部门列表" @refresh="onSearch">
+    <PureTableBar :title="t('pages.system.dept.title')" @refresh="onSearch">
       <template #buttons>
         <el-button
           type="primary"
           :icon="useRenderIcon(AddFill)"
           @click="openDialog()"
         >
-          新增部门
+          {{ t("pages.system.dept.actions.addDept") }}
         </el-button>
         <el-button
           type="danger"
@@ -141,14 +152,14 @@ const {
           :icon="useRenderIcon(Delete)"
           @click="deleteAll()"
         >
-          删除部门
+          {{ t("pages.system.dept.actions.deleteDept") }}
         </el-button>
         <el-button
           type="success"
           :icon="useRenderIcon('solar:upload-bold')"
           @click="exportClick()"
         >
-          导出数据
+          {{ t("common.export") }}
         </el-button>
       </template>
       <template v-slot="{ size }">
@@ -178,12 +189,16 @@ const {
               type="primary"
               :size="size"
               :icon="useRenderIcon(EditPen)"
-              @click="openDialog('编辑', row)"
+              @click="openDialog('edit', row)"
             >
-              编辑
+              {{ t("common.edit") }}
             </el-button>
             <el-popconfirm
-              :title="`是否确认删除部门名称为${row.name}的这条数据`"
+              :title="
+                t('pages.system.dept.messages.deleteConfirm', {
+                  name: row.name
+                })
+              "
               @confirm="handleDelete(row)"
             >
               <template #reference>
@@ -194,7 +209,7 @@ const {
                   :size="size"
                   :icon="useRenderIcon(Delete)"
                 >
-                  删除
+                  {{ t("common.delete") }}
                 </el-button>
               </template>
             </el-popconfirm>

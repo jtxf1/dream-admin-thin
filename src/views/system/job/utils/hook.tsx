@@ -1,7 +1,8 @@
 import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { reactive, ref, onMounted, h, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox } from "element-plus";
@@ -10,6 +11,7 @@ import { getDictDetail } from "@/api/system/dict";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 
 export function useDept() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -33,7 +35,7 @@ export function useDept() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -42,18 +44,18 @@ export function useDept() {
       index: indexMethod
     },
     {
-      label: "岗位名称",
+      label: t("pages.system.job.fields.name"),
       prop: "name",
       width: 180,
       align: "left"
     },
     {
-      label: "排序",
+      label: t("common.sort"),
       prop: "jobSort",
       minWidth: 70
     },
     {
-      label: "状态",
+      label: t("common.status"),
       prop: "enabled",
       minWidth: 100,
       cellRenderer: scope => (
@@ -71,17 +73,17 @@ export function useDept() {
       )
     },
     {
-      label: "创建时间",
+      label: t("common.createTime"),
       minWidth: 200,
       prop: "createTime"
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -103,7 +105,9 @@ export function useDept() {
 
       // 数据格式验证
       if (!formQuery) {
-        message("请求参数格式错误", { type: "error" });
+        message(t("pages.system.job.messages.invalidParams"), {
+          type: "error"
+        });
         return;
       }
 
@@ -117,22 +121,29 @@ export function useDept() {
 
       // 数据格式验证
       if (!res || !res.data || !Array.isArray(res.data.content)) {
-        message("返回数据格式错误", { type: "error" });
+        message(t("pages.system.job.messages.invalidResponse"), {
+          type: "error"
+        });
         console.error("返回数据格式错误:", res);
         return;
       }
 
       // 空数据处理
       if (res.data.content.length === 0) {
-        message("未找到岗位数据", { type: "info" });
+        message(t("pages.system.job.messages.noData"), { type: "info" });
       }
 
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message(`获取岗位数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.job.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
       console.error("获取岗位数据失败:", error);
       // 错误恢复：使用缓存数据或默认数据
       if (dataList.length === 0) {
@@ -145,10 +156,11 @@ export function useDept() {
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
+    const isEdit = mode === "edit";
     const formInline = {
       id: row?.id,
       name: row?.name ?? "",
@@ -157,7 +169,9 @@ export function useDept() {
       dictsDetails: dictsDetails.value ?? []
     };
     addDialog({
-      title: `${title}岗位`,
+      title: isEdit
+        ? t("pages.system.job.dialogs.editTitle")
+        : t("pages.system.job.dialogs.addTitle"),
       props: {
         formInline: formInline
       },
@@ -176,7 +190,7 @@ export function useDept() {
           });
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (!isEdit) {
               await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: {
                   name: curData.name,
@@ -184,21 +198,35 @@ export function useDept() {
                   jobSort: curData.jobSort
                 }
               });
-            } else if (title === "编辑") {
+            } else {
               await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               });
             }
-            message(`您${title}了岗位名称为${curData.name}的这条数据`, {
-              type: "success"
-            });
+            message(
+              isEdit
+                ? t("pages.system.job.messages.editSuccess", {
+                    name: curData.name
+                  })
+                : t("pages.system.job.messages.addSuccess", {
+                    name: curData.name
+                  }),
+              {
+                type: "success"
+              }
+            );
             done(); // 关闭弹框
             onSearch(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -212,12 +240,22 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: [row.id]
       });
-      message(`您删除了岗位名称为${row.name}的这条数据`, { type: "success" });
+      message(
+        t("pages.system.job.messages.deleteSuccess", { name: row.name }),
+        {
+          type: "success"
+        }
+      );
       onSearch();
     } catch (error) {
-      message(`删除岗位失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.job.messages.deleteFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
   /**
@@ -229,15 +267,14 @@ export function useDept() {
   async function onChange({ row }) {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>${
-          !row.enabled ? "停用" : "启用"
-        }</strong><strong style='color:var(--el-color-primary)'>${
-          row.name
-        }</strong>岗位吗?`,
-        "系统提示",
+        t("pages.system.job.dialogs.statusConfirm", {
+          action: !row.enabled ? t("common.disable") : t("common.enable"),
+          name: row.name
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -247,15 +284,20 @@ export function useDept() {
       await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
         data: row
       });
-      message("已成功修改岗位状态", {
+      message(t("pages.system.job.messages.statusUpdateSuccess"), {
         type: "success"
       });
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`修改岗位状态失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.job.messages.statusUpdateFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
       }
       // 恢复原状态
       row.enabled = !row.enabled;
@@ -265,11 +307,13 @@ export function useDept() {
   async function deleteAll() {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个岗位吗?`,
-        "系统提示",
+        t("pages.system.job.dialogs.deleteSelectedConfirm", {
+          count: multipleSelection.value.length
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -279,16 +323,21 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: multipleSelection.value.map(dept => dept.id)
       });
-      message("已删除所选的岗位", {
+      message(t("pages.system.job.messages.deleteSelectedSuccess"), {
         type: "success"
       });
       onSearch();
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`删除岗位失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.job.messages.deleteFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
       }
     }
   }
@@ -298,13 +347,18 @@ export function useDept() {
   const exportClick = async () => {
     try {
       await CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message(`导出岗位数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.job.messages.exportFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
   /**
@@ -344,9 +398,14 @@ export function useDept() {
       const data = await getDictDetail(name);
       dictsDetails.value = data.data.content;
     } catch (error) {
-      message(`获取字典数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.job.messages.dictFetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
       dictsDetails.value = [];
     }
   }

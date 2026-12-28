@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import dayjs from "dayjs";
 import { ref, reactive, onMounted, watch } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { useDark } from "./utils";
 import { ReNormalCountTo } from "@/components/ReCountTo";
@@ -17,6 +18,7 @@ defineOptions({
   name: "Welcome"
 });
 
+const { t } = useI18n();
 const { isDark } = useDark();
 const monitorCPU = reactive<Monitor>({});
 
@@ -135,7 +137,7 @@ onMounted(() => {
         <el-card class="line-card" shadow="never">
           <div class="flex justify-between">
             <span class="text-md font-medium">
-              {{ item.name }}
+              {{ t(item.name) }}
             </span>
             <div
               class="w-8 h-8 flex justify-center items-center rounded-md"
@@ -223,48 +225,62 @@ onMounted(() => {
               <tr>
                 <!-- 第一个单元格：宽度50% -->
                 <td style="width: 10%; padding: 8px; border: 1px solid #eee">
-                  os
+                  {{ t("pages.welcome.os") }}
                 </td>
                 <!-- 第二个单元格：宽度50% -->
                 <td
                   class="color-dark-light"
                   style="width: 50%; padding: 8px; border: 1px solid #eee"
                 >
-                  <pre>{{ monitorCPU?.sys?.os }}<br/>运行:{{ monitorCPU?.sys?.day }}<br/>ip:{{ monitorCPU?.sys?.ip }}</pre>
+                  <pre>{{ monitorCPU?.sys?.os }}<br/>{{ t("pages.welcome.running") }}:{{ monitorCPU?.sys?.day }}<br/>ip:{{ monitorCPU?.sys?.ip }}</pre>
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">cpu</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.welcome.cpu") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   <pre>{{ monitorCPU?.cpu?.name }}<br/>{{ monitorCPU?.cpu?.core }}<br/>{{ monitorCPU?.cpu?.logic }}<br/>{{ monitorCPU?.cpu?.used }}/{{ monitorCPU?.cpu?.idle }}
                   </pre>
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">内存</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.welcome.memory") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   {{ monitorCPU?.memory?.used }}/{{ monitorCPU?.memory?.total
-                  }}<br />剩余：{{ monitorCPU?.memory?.available }}
+                  }}<br />{{ t("pages.welcome.remaining") }}：{{
+                    monitorCPU?.memory?.available
+                  }}
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">硬盘</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.welcome.disk") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   {{ monitorCPU?.disk?.used }}/{{ monitorCPU?.disk?.total
-                  }}<br />剩余：{{ monitorCPU?.disk?.available }}
+                  }}<br />{{ t("pages.welcome.remaining") }}：{{
+                    monitorCPU?.disk?.available
+                  }}
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">显卡</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.welcome.gpu") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   <pre>{{ monitorCPU?.gpu?.name }} <br/>{{ convertVramBitToGB(monitorCPU?.gpu?.vRam) }}GB
                   </pre>
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">交换区</td>
                 <td style="padding: 8px; border: 1px solid #eee">
-                  <pre>{{ monitorCPU?.swap?.used }}/{{ monitorCPU?.swap?.total }}<br/>剩余{{ monitorCPU?.swap?.available }}</pre>
+                  {{ t("pages.welcome.swap") }}
+                </td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  <pre>{{ monitorCPU?.swap?.used }}/{{ monitorCPU?.swap?.total }}<br/>{{ t("pages.welcome.remaining") }}{{ monitorCPU?.swap?.available }}</pre>
                 </td>
               </tr>
             </tbody>

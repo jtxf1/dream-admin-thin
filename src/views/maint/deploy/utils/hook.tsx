@@ -3,13 +3,15 @@ import upload from "../upload.vue";
 import history from "../../history/index.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted, h } from "vue";
+import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { PageQuery } from "@/utils/http/ApiAbstract";
 import { CRUD, pagination } from "@/api/utils";
 
 export function useDeploy() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
@@ -29,32 +31,32 @@ export function useDeploy() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
     {
-      label: "应用名称",
+      label: t("pages.maint.deploy.fields.appName"),
       prop: "app.name",
       minWidth: 70
     },
     {
-      label: "服务器列表",
+      label: t("pages.maint.deploy.fields.serverList"),
       prop: "servers",
       minWidth: 70
     },
     {
-      label: "部署日期",
+      label: t("pages.maint.deploy.fields.deployDate"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -77,7 +79,7 @@ export function useDeploy() {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message("获取数据失败，请稍后重试", {
+      message(t("common.messages.fetchFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -87,10 +89,10 @@ export function useDeploy() {
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
     const formInline = {
       id: row?.id,
       version: row?.version,
@@ -102,8 +104,16 @@ export function useDeploy() {
       appId: row?.app?.id,
       deployIds: row?.deploys?.map(server => server.id)
     };
+    const title =
+      mode === "add"
+        ? t("pages.maint.deploy.dialogs.addTitle")
+        : t("pages.maint.deploy.dialogs.editTitle");
+    const confirmTitle =
+      mode === "add"
+        ? t("pages.maint.deploy.dialogs.addConfirm")
+        : t("pages.maint.deploy.dialogs.editConfirm");
     addDialog({
-      title: `${title}部署管理`,
+      title,
       props: {
         formInline: formInline
       },
@@ -111,23 +121,31 @@ export function useDeploy() {
       draggable: true,
       fullscreenIcon: true,
       closeOnClickModal: false,
-      popconfirm: { title: `是否确认${title}当前数据` },
+      popconfirm: { title: confirmTitle },
       contentRenderer: () =>
         h(editForm, { ref: formRef, formInline: formInline }),
       beforeSure: (done, { options }) => {
         const FormRef = formRef.value.getRef();
         const curData = options.props.formInline as FormItemProps;
         function chores() {
-          message(`您${title}了部署管理名称为${curData?.app?.name}的这条数据`, {
-            type: "success"
-          });
+          message(
+            t(
+              mode === "add"
+                ? "pages.maint.deploy.messages.addSuccess"
+                : "pages.maint.deploy.messages.editSuccess",
+              { name: curData?.app?.name }
+            ),
+            {
+              type: "success"
+            }
+          );
           done(); // 关闭弹框
           onSearch(); // 刷新表格数据
         }
         FormRef.validate(valid => {
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (mode === "add") {
               // 实际开发先调用新增接口，再进行下面操作
               CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: {
@@ -137,11 +155,11 @@ export function useDeploy() {
               })
                 .then(() => chores())
                 .catch(() => {
-                  message("新增失败，请稍后重试", {
+                  message(t("common.messages.addFailed"), {
                     type: "error"
                   });
                 });
-            } else if (title === "编辑") {
+            } else if (mode === "edit") {
               CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: {
                   id: curData.id,
@@ -151,7 +169,7 @@ export function useDeploy() {
               })
                 .then(() => chores())
                 .catch(() => {
-                  message("编辑失败，请稍后重试", {
+                  message(t("common.messages.editFailed"), {
                     type: "error"
                   });
                 });
@@ -166,7 +184,10 @@ export function useDeploy() {
    * @param title 标题
    * @param row 数据
    */
-  function serverReduction(title = "系统还原", row?: FormItemProps) {
+  function serverReduction(
+    title = t("pages.maint.deploy.actions.systemRestore"),
+    row?: FormItemProps
+  ) {
     const formInline = {
       id: row?.id + ""
     };
@@ -179,7 +200,9 @@ export function useDeploy() {
       draggable: true,
       fullscreenIcon: true,
       closeOnClickModal: false,
-      popconfirm: { title: `是否确认${title}当前数据` },
+      popconfirm: {
+        title: t("pages.maint.deploy.dialogs.restoreConfirm")
+      },
       contentRenderer: () =>
         h(history, { ref: formRef, formInline: formInline }),
       beforeSure: (done, { options }) => {
@@ -191,13 +214,15 @@ export function useDeploy() {
           FormRef?.id === null ||
           FormRef?.id === undefined
         ) {
-          message(`请选择数据`, {
+          message(t("pages.maint.deploy.messages.selectDataRequired"), {
             type: "error"
           });
         } else {
           function chores() {
             message(
-              `您${title}了部署管理名称为${curData?.app?.name}的这条数据`,
+              t("pages.maint.deploy.messages.restoreSuccess", {
+                name: curData?.app?.name
+              }),
               {
                 type: "success"
               }
@@ -213,7 +238,7 @@ export function useDeploy() {
           )
             .then(() => chores())
             .catch(() => {
-              message("系统还原失败，请稍后重试", {
+              message(t("pages.maint.deploy.messages.restoreFailed"), {
                 type: "error"
               });
             });
@@ -230,13 +255,13 @@ export function useDeploy() {
       data: [row.id]
     })
       .then(() => {
-        message(`您删除了部署管理名称为${row.name}的这条数据`, {
+        message(t("pages.maint.deploy.messages.deleted", { name: row.name }), {
           type: "success"
         });
         onSearch();
       })
       .catch(() => {
-        message("删除失败，请稍后重试", {
+        message(t("common.messages.deleteFailed"), {
           type: "error"
         });
       });
@@ -244,11 +269,13 @@ export function useDeploy() {
 
   async function deleteAll() {
     ElMessageBox.confirm(
-      `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个部署管理吗?`,
-      "系统提示",
+      t("pages.maint.deploy.dialogs.deleteSelectedConfirm", {
+        count: multipleSelection.value.length
+      }),
+      t("common.systemTip"),
       {
-        confirmButtonText: "确定",
-        cancelButtonText: "取消",
+        confirmButtonText: t("common.ok"),
+        cancelButtonText: t("common.cancel"),
         type: "warning",
         dangerouslyUseHTMLString: true,
         draggable: true
@@ -258,13 +285,13 @@ export function useDeploy() {
         data: multipleSelection.value.map(dept => dept.id)
       })
         .then(() => {
-          message("已删除所选的部署管理", {
+          message(t("pages.maint.deploy.messages.deletedSelected"), {
             type: "success"
           });
           onSearch();
         })
         .catch(() => {
-          message("删除失败，请稍后重试", {
+          message(t("common.messages.deleteFailed"), {
             type: "error"
           });
         });
@@ -276,11 +303,11 @@ export function useDeploy() {
   const exportClick = async () => {
     try {
       CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message("导出失败，请稍后重试", {
+      message(t("common.messages.exportFailed"), {
         type: "error"
       });
       console.log(error.message);
@@ -321,14 +348,25 @@ export function useDeploy() {
       data: row
     })
       .then(req => {
-        message(`${row?.app?.name}的状态:${req?.data}`, {
-          type: "success"
-        });
+        message(
+          t("pages.maint.deploy.messages.statusResult", {
+            name: row?.app?.name,
+            status: req?.data
+          }),
+          {
+            type: "success"
+          }
+        );
       })
       .catch(() => {
-        message(`查询${row?.app?.name}的状态失败!`, {
-          type: "error"
-        });
+        message(
+          t("pages.maint.deploy.messages.statusFailed", {
+            name: row?.app?.name
+          }),
+          {
+            type: "error"
+          }
+        );
       });
   }
   /**
@@ -340,14 +378,25 @@ export function useDeploy() {
       data: row
     })
       .then(() => {
-        message(`启动${row?.app?.name}成功`, {
-          type: "success"
-        });
+        message(
+          t("pages.maint.deploy.messages.startSuccess", {
+            name: row?.app?.name
+          }),
+          {
+            type: "success"
+          }
+        );
       })
       .catch(req => {
-        message(`启动${row?.app?.name}失败!${req?.data}`, {
-          type: "error"
-        });
+        message(
+          t("pages.maint.deploy.messages.startFailed", {
+            name: row?.app?.name,
+            error: req?.data
+          }),
+          {
+            type: "error"
+          }
+        );
       });
   }
   /**
@@ -359,18 +408,32 @@ export function useDeploy() {
       data: row
     })
       .then(() => {
-        message(`停止${row?.app?.name}成功`, {
-          type: "success"
-        });
+        message(
+          t("pages.maint.deploy.messages.stopSuccess", {
+            name: row?.app?.name
+          }),
+          {
+            type: "success"
+          }
+        );
       })
       .catch(req => {
-        message(`停止${row?.app?.name}失败!${req?.data}`, {
-          type: "error"
-        });
+        message(
+          t("pages.maint.deploy.messages.stopFailed", {
+            name: row?.app?.name,
+            error: req?.data
+          }),
+          {
+            type: "error"
+          }
+        );
       });
   }
 
-  function formUpload(title = "执行脚本", row?: FormItemProps) {
+  function formUpload(
+    title = t("pages.maint.deploy.actions.runScript"),
+    row?: FormItemProps
+  ) {
     const formInline = {
       id: row?.id
     };
@@ -395,7 +458,7 @@ export function useDeploy() {
         appList.push(...res.data.content);
       })
       .catch(() => {
-        message("获取应用列表失败", {
+        message(t("pages.maint.deploy.messages.fetchAppListFailed"), {
           type: "error"
         });
       });
@@ -405,7 +468,7 @@ export function useDeploy() {
         serverList.push(...res.data.content);
       })
       .catch(() => {
-        message("获取服务器列表失败", {
+        message(t("pages.maint.deploy.messages.fetchServerListFailed"), {
           type: "error"
         });
       });

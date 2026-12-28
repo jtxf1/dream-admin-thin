@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ListItem } from "../data";
 import { ref, PropType, nextTick } from "vue";
+import { useI18n } from "vue-i18n";
 import { useNav } from "@/layout/hooks/useNav";
 import { deviceDetection } from "@pureadmin/utils";
 
@@ -10,6 +11,9 @@ defineProps({
     default: () => {}
   }
 });
+
+const { t } = useI18n();
+const tt = (value?: string) => (value ? t(value) : "");
 
 const titleRef = ref(null);
 const titleTooltip = ref(false);
@@ -63,7 +67,7 @@ function hoverDescription(event, description) {
           popper-class="notice-title-popper"
           :effect="tooltipEffect"
           :disabled="!titleTooltip"
-          :content="noticeItem.title"
+          :content="tt(noticeItem.title)"
           placement="top-start"
           :enterable="!isMobile"
         >
@@ -72,7 +76,7 @@ function hoverDescription(event, description) {
             class="notice-title-content"
             @mouseover="hoverTitle"
           >
-            {{ noticeItem.title }}
+            {{ tt(noticeItem.title) }}
           </div>
         </el-tooltip>
         <el-tag
@@ -81,7 +85,7 @@ function hoverDescription(event, description) {
           size="small"
           class="notice-title-extra"
         >
-          {{ noticeItem?.extra }}
+          {{ tt(noticeItem?.extra) }}
         </el-tag>
       </div>
 
@@ -89,19 +93,19 @@ function hoverDescription(event, description) {
         popper-class="notice-title-popper"
         :effect="tooltipEffect"
         :disabled="!descriptionTooltip"
-        :content="noticeItem.description"
+        :content="tt(noticeItem.description)"
         placement="top-start"
       >
         <div
           ref="descriptionRef"
           class="notice-text-description"
-          @mouseover="hoverDescription($event, noticeItem.description)"
+          @mouseover="hoverDescription($event, tt(noticeItem.description))"
         >
-          {{ noticeItem.description }}
+          {{ tt(noticeItem.description) }}
         </div>
       </el-tooltip>
       <div class="notice-text-datetime text-[#00000073] dark:text-white">
-        {{ noticeItem.datetime }}
+        {{ tt(noticeItem.datetime) }}
       </div>
     </div>
   </div>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { EditorUpload } from "./components";
 
 /**
@@ -13,6 +14,7 @@ defineOptions({
 /**
  * 编辑器内容
  */
+const { t } = useI18n();
 const editorContent = ref<string>("");
 
 /**
@@ -32,10 +34,10 @@ const handleContentUpdate = (content: string) => {
 
 <template>
   <div class="editor-container">
-    <h2 class="editor-title">富文本编辑器</h2>
+    <h2 class="editor-title">{{ t("pages.editor.richText") }}</h2>
     <EditorUpload @update:content="handleContentUpdate" />
     <div class="editor-content-preview">
-      <h3>编辑器内容预览：</h3>
+      <h3>{{ t("pages.editor.preview") }}：</h3>
       <div class="content-display">{{ editorContent }}</div>
     </div>
   </div>

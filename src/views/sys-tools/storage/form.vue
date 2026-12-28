@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: 0,
@@ -35,11 +37,14 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="文件名" prop="name">
+        <el-form-item
+          :label="t('pages.sysTools.storage.fields.name')"
+          prop="name"
+        >
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入文件名"
+            :placeholder="t('pages.sysTools.storage.placeholders.name')"
           />
         </el-form-item>
       </re-col>

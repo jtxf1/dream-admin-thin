@@ -1,11 +1,13 @@
 import dayjs from "dayjs";
 import { message } from "@/utils/message";
 import { get, del } from "@/api/monitor/online";
-import { reactive, ref, onMounted, toRaw } from "vue";
+import { computed, reactive, ref, onMounted, toRaw } from "vue";
+import { useI18n } from "vue-i18n";
 import type { PaginationProps } from "@pureadmin/table";
 import { CRUD } from "@/api/utils";
 
 export function useOnline() {
+  const { t } = useI18n();
   const form = reactive({
     username: ""
   });
@@ -18,54 +20,54 @@ export function useOnline() {
     currentPage: 1,
     background: true
   });
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection",
       align: "left"
     },
     {
-      label: "用户名",
+      label: t("pages.monitor.online.fields.username"),
       prop: "userName",
       minWidth: 100
     },
     {
-      label: "用户昵称",
+      label: t("pages.monitor.online.fields.nickName"),
       prop: "nickName",
       minWidth: 100
     },
     {
-      label: "部门",
+      label: t("pages.monitor.online.fields.dept"),
       prop: "dept",
       minWidth: 140
     },
     {
-      label: "登录 IP",
+      label: t("pages.monitor.online.fields.loginIp"),
       prop: "ip",
       minWidth: 140
     },
     {
-      label: "登录地点",
+      label: t("pages.monitor.online.fields.loginAddress"),
       prop: "address",
       minWidth: 140
     },
     {
-      label: "浏览器类型",
+      label: t("pages.monitor.online.fields.browser"),
       prop: "browser",
       minWidth: 100
     },
     {
-      label: "登录时间",
+      label: t("pages.monitor.online.fields.loginTime"),
       prop: "loginTime",
       minWidth: 180,
       formatter: ({ loginTime }) =>
         dayjs(loginTime).format("YYYY-MM-DD HH:mm:ss")
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       slot: "operation"
     }
-  ];
+  ]);
 
   /**
    * 分页大小
@@ -90,21 +92,35 @@ export function useOnline() {
   function handleOffline(row) {
     del([row?.id])
       .then(() => {
-        message(`${row.nickName}已被强制下线`, { type: "success" });
+        message(
+          t("pages.monitor.online.messages.offlineSuccess", {
+            name: row.nickName
+          }),
+          { type: "success" }
+        );
         onSearch();
       })
       .catch(() => {
-        message(`${row.nickName}强制下线失败`, { type: "error" });
+        message(
+          t("pages.monitor.online.messages.offlineFailed", {
+            name: row.nickName
+          }),
+          { type: "error" }
+        );
       });
   }
   function handleOfflineAll() {
     del(changeList.value)
       .then(() => {
-        message(`已被强制下线`, { type: "success" });
+        message(t("pages.monitor.online.messages.offlineAllSuccess"), {
+          type: "success"
+        });
         onSearch();
       })
       .catch(() => {
-        message(`强制下线失败`, { type: "error" });
+        message(t("pages.monitor.online.messages.offlineAllFailed"), {
+          type: "error"
+        });
       });
   }
 
@@ -125,7 +141,7 @@ export function useOnline() {
 
   const exportClick = async () => {
     CRUD.download("auth/online");
-    message("导出成功", {
+    message(t("common.messages.exportSuccess"), {
       type: "success"
     });
   };

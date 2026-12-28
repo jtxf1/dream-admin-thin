@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ref, computed } from "vue";
+import { useI18n } from "vue-i18n";
 
 /**
  * 日期选择器组件
@@ -26,6 +27,7 @@ const props = defineProps({
  * 组件事件
  */
 const emit = defineEmits(["update:createTime"]);
+const { t } = useI18n();
 
 /**
  * 日期时间范围
@@ -42,7 +44,7 @@ const ONE_DAY = 24 * 60 * 60 * 1000;
  */
 const shortcuts = computed(() => [
   {
-    text: "最近1周",
+    text: t("components.datePicker.lastWeek"),
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -51,7 +53,7 @@ const shortcuts = computed(() => [
     }
   },
   {
-    text: "最近1个月",
+    text: t("components.datePicker.lastMonth"),
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -60,7 +62,7 @@ const shortcuts = computed(() => [
     }
   },
   {
-    text: "最近3个月",
+    text: t("components.datePicker.last3Months"),
     value: () => {
       const end = new Date();
       const start = new Date();
@@ -86,8 +88,8 @@ const handleDateChange = (value: string) => {
     type="datetimerange"
     :shortcuts="shortcuts"
     range-separator="-"
-    start-placeholder="开始时间"
-    end-placeholder="结束时间"
+    :start-placeholder="t('components.datePicker.startTime')"
+    :end-placeholder="t('components.datePicker.endTime')"
     value-format="YYYY-MM-DD h:m:s"
     @update:model-value="handleDateChange"
   />

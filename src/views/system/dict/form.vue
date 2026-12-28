@@ -1,8 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
+
+const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: 0,
@@ -29,20 +32,20 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="字典名称" prop="name">
+        <el-form-item :label="t('pages.system.dict.fields.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入字典名称"
+            :placeholder="t('pages.system.dict.placeholders.name')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="描述" prop="description">
+        <el-form-item :label="t('common.description')" prop="description">
           <el-input
             v-model="newFormInline.description"
             clearable
-            placeholder="请输入描述"
+            :placeholder="t('pages.system.dict.placeholders.description')"
           />
         </el-form-item>
       </re-col>

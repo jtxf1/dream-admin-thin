@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import dayjs from "dayjs";
 import { ref, reactive, onMounted, onBeforeUnmount } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import Gauge from "../../components/echarts/gauge.vue";
 import Line from "../../components/echarts/line.vue";
@@ -11,6 +12,7 @@ defineOptions({
   name: "Server"
 });
 
+const { t } = useI18n();
 const monitorCPU = reactive<Monitor>({});
 
 const cpuValue = ref(0);
@@ -116,7 +118,9 @@ onBeforeUnmount(() => {
       >
         <el-card class="bar-card" shadow="never">
           <div class="flex justify-between">
-            <span class="text-md font-medium">系统监控</span>
+            <span class="text-md font-medium">{{
+              t("pages.monitor.server.systemMonitor")
+            }}</span>
           </div>
           <Gauge
             :cpu-value="cpuValue"
@@ -145,7 +149,9 @@ onBeforeUnmount(() => {
       >
         <el-card shadow="never">
           <div class="flex justify-between">
-            <span class="text-md font-medium">系统配置</span>
+            <span class="text-md font-medium">{{
+              t("pages.monitor.server.systemConfig")
+            }}</span>
           </div>
 
           <table
@@ -163,7 +169,7 @@ onBeforeUnmount(() => {
                   class="color-dark-light"
                   style="width: 50%; padding: 8px; border: 1px solid #eee"
                 >
-                  <pre>{{ monitorCPU?.sys?.os }}<br/>运行:{{ monitorCPU?.sys?.day }}<br/>ip:{{ monitorCPU?.sys?.ip }}</pre>
+                  <pre>{{ monitorCPU?.sys?.os }}<br/>{{ t("pages.monitor.server.fields.running") }}:{{ monitorCPU?.sys?.day }}<br/>ip:{{ monitorCPU?.sys?.ip }}</pre>
                 </td>
               </tr>
               <tr>
@@ -174,30 +180,46 @@ onBeforeUnmount(() => {
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">内存</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.monitor.server.fields.memory") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   {{ monitorCPU?.memory?.used }}/{{ monitorCPU?.memory?.total
-                  }}<br />剩余：{{ monitorCPU?.memory?.available }}
+                  }}<br />{{
+                    t("pages.monitor.server.available", {
+                      value: monitorCPU?.memory?.available
+                    })
+                  }}
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">硬盘</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.monitor.server.fields.disk") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   {{ monitorCPU?.disk?.used }}/{{ monitorCPU?.disk?.total
-                  }}<br />剩余：{{ monitorCPU?.disk?.available }}
+                  }}<br />{{
+                    t("pages.monitor.server.available", {
+                      value: monitorCPU?.disk?.available
+                    })
+                  }}
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">显卡</td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  {{ t("pages.monitor.server.fields.gpu") }}
+                </td>
                 <td style="padding: 8px; border: 1px solid #eee">
                   <pre>{{ monitorCPU?.gpu?.name }} <br/>{{ convertVramBitToGB(monitorCPU?.gpu?.vRam) }}GB
                   </pre>
                 </td>
               </tr>
               <tr>
-                <td style="padding: 8px; border: 1px solid #eee">交换区</td>
                 <td style="padding: 8px; border: 1px solid #eee">
-                  <pre>{{ monitorCPU?.swap?.used }}/{{ monitorCPU?.swap?.total }}<br/>剩余{{ monitorCPU?.swap?.available }}</pre>
+                  {{ t("pages.monitor.server.fields.swap") }}
+                </td>
+                <td style="padding: 8px; border: 1px solid #eee">
+                  <pre>{{ monitorCPU?.swap?.used }}/{{ monitorCPU?.swap?.total }}<br/>{{ t("pages.monitor.server.available", { value: monitorCPU?.swap?.available }) }}</pre>
                 </td>
               </tr>
             </tbody>
@@ -224,7 +246,9 @@ onBeforeUnmount(() => {
       >
         <el-card shadow="never" class="h-[480px]">
           <div class="flex justify-between">
-            <span class="text-md font-medium">数据统计</span>
+            <span class="text-md font-medium">{{
+              t("pages.monitor.server.dataStatistics")
+            }}</span>
           </div>
           <div class="flex justify-between items-start mt-3">
             <Line :cpu-data="cpuData" :rom-data="romData" :x-data="xData" />

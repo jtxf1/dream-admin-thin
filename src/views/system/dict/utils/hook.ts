@@ -3,7 +3,8 @@ import editForm1 from "../formDictDetail.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
 import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, h } from "vue";
+import { reactive, ref, onMounted, h, computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type {
   FormItemProps,
   FormQuery,
@@ -14,6 +15,7 @@ import { ElMessageBox } from "element-plus";
 import { CRUD } from "@/api/utils";
 
 export function useDept() {
+  const { t } = useI18n();
   //查询条件
   const formQuery = reactive<FormQuery>({ sort: "id,asc" });
   const formQuery1 = reactive<FormDetailQuery>({ sort: "id,asc" });
@@ -55,7 +57,7 @@ export function useDept() {
   /**
    * 定义表头和数据格式
    */
-  const columns: TableColumnList = [
+  const columns = computed<TableColumnList>(() => [
     {
       type: "selection"
     },
@@ -64,65 +66,65 @@ export function useDept() {
       index: indexMethod
     },
     {
-      label: "字典名称",
+      label: t("pages.system.dict.fields.name"),
       prop: "name",
       minWidth: 70
     },
     {
-      label: "描述",
+      label: t("common.description"),
       prop: "description",
       minWidth: 70
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
-  const columnsDictDetail: TableColumnList = [
+  ]);
+  const columnsDictDetail = computed<TableColumnList>(() => [
     {
-      label: "所属字典",
+      label: t("pages.system.dict.fields.dict"),
       prop: "dict.description",
       minWidth: 70
     },
     {
-      label: "字典标签",
+      label: t("pages.system.dict.fields.label"),
       prop: "label",
       minWidth: 70
     },
     {
-      label: "字典值",
+      label: t("pages.system.dict.fields.value"),
       prop: "value",
       minWidth: 70
     },
     {
-      label: "排序",
+      label: t("common.sort"),
       prop: "dictSort",
       minWidth: 70
     },
     {
-      label: "描述",
+      label: t("common.description"),
       prop: "description",
       minWidth: 70
     },
     {
-      label: "创建日期",
+      label: t("common.createDate"),
       prop: "createTime",
       minWidth: 70
     },
     {
-      label: "操作",
+      label: t("common.operation"),
       fixed: "right",
       width: 160,
       slot: "operation"
     }
-  ];
+  ]);
   /**
    * 重置函数
    * @param formEl form对象
@@ -146,9 +148,14 @@ export function useDept() {
       pagination.total = res.data.totalElements;
       dataList.push(...res.data.content);
     } catch (error) {
-      message(`获取字典数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.fetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }
@@ -166,21 +173,29 @@ export function useDept() {
       paginationDictDetail.total = res.data.totalElements;
       dataListDictDetail.push(...res.data.content);
     } catch (error) {
-      message(`获取字典详情数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.fetchDetailFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }
   }
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
-  function openDialog(title = "新增", row?: FormItemProps) {
+  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
+    const isEdit = mode === "edit";
     addDialog({
-      title: `${title}字典`,
+      title: isEdit
+        ? t("pages.system.dict.dialogs.editTitle")
+        : t("pages.system.dict.dialogs.addTitle"),
       props: {
         formInline: {
           id: row?.id,
@@ -203,25 +218,39 @@ export function useDept() {
           });
           if (valid) {
             // 表单规则校验通过
-            if (title === "新增") {
+            if (!isEdit) {
               await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               });
-            } else if (title === "编辑") {
+            } else {
               await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
                 data: curData
               });
             }
-            message(`您${title}了字典名称为${curData.name}的这条数据`, {
-              type: "success"
-            });
+            message(
+              isEdit
+                ? t("pages.system.dict.messages.editSuccess", {
+                    name: curData.name
+                  })
+                : t("pages.system.dict.messages.addSuccess", {
+                    name: curData.name
+                  }),
+              {
+                type: "success"
+              }
+            );
             done(); // 关闭弹框
             onSearch(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -235,23 +264,34 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: [row.id]
       });
-      message(`您删除了字典名称为${row.name}的这条数据`, { type: "success" });
+      message(
+        t("pages.system.dict.messages.deleteSuccess", { name: row.name }),
+        { type: "success" }
+      );
       onSearch();
     } catch (error) {
-      message(`删除字典失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.deleteFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
 
   /**
    * 新增修改函数
-   * @param title 标题
+   * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
-  function openDialog1(title = "新增", row?: DictDetailProps) {
+  function openDialog1(mode: "add" | "edit" = "add", row?: DictDetailProps) {
+    const isEdit = mode === "edit";
     addDialog({
-      title: `${title}字典详情`,
+      title: isEdit
+        ? t("pages.system.dict.dialogs.editDetailTitle")
+        : t("pages.system.dict.dialogs.addDetailTitle"),
       props: {
         formInline: {
           id: row?.id,
@@ -280,14 +320,14 @@ export function useDept() {
           if (valid) {
             curData.dict = { id: formQuery1.id };
             // 表单规则校验通过
-            if (title === "新增") {
+            if (!isEdit) {
               await CRUD.post<DictDetailProps, FormItemProps>(
                 crudDictDetailURL,
                 {
                   data: curData
                 }
               );
-            } else if (title === "编辑") {
+            } else {
               await CRUD.put<DictDetailProps, FormItemProps>(
                 crudDictDetailURL,
                 {
@@ -296,7 +336,13 @@ export function useDept() {
               );
             }
             message(
-              `您${title}了字典详情名称为${curData.description}的这条数据`,
+              isEdit
+                ? t("pages.system.dict.messages.editDetailSuccess", {
+                    name: curData.description
+                  })
+                : t("pages.system.dict.messages.addDetailSuccess", {
+                    name: curData.description
+                  }),
               {
                 type: "success"
               }
@@ -305,9 +351,14 @@ export function useDept() {
             onSearchDictDetail(); // 刷新表格数据
           }
         } catch (error) {
-          message(`操作失败：${error.message || "未知错误"}`, {
-            type: "error"
-          });
+          message(
+            t("common.messages.operationFailed", {
+              error: error.message || t("common.messages.unknownError")
+            }),
+            {
+              type: "error"
+            }
+          );
         }
       }
     });
@@ -319,25 +370,37 @@ export function useDept() {
   async function handleDelete1(row) {
     try {
       await CRUD.delete(crudDictDetailURL + "/" + row.id);
-      message(`您删除了字典详情名称为${row.label}的这条数据`, {
-        type: "success"
-      });
+      message(
+        t("pages.system.dict.messages.deleteDetailSuccess", {
+          name: row.label
+        }),
+        {
+          type: "success"
+        }
+      );
       onSearchDictDetail();
     } catch (error) {
-      message(`删除字典详情失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.deleteDetailFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   }
 
   async function deleteAll() {
     try {
       await ElMessageBox.confirm(
-        `确认要<strong>删除所选的</strong><strong style='color:var(--el-color-primary)'>${multipleSelection.value.length}</strong>个字典吗?`,
-        "系统提示",
+        t("pages.system.dict.dialogs.deleteSelectedConfirm", {
+          count: multipleSelection.value.length
+        }),
+        t("common.systemTip"),
         {
-          confirmButtonText: "确定",
-          cancelButtonText: "取消",
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
           type: "warning",
           dangerouslyUseHTMLString: true,
           draggable: true
@@ -347,29 +410,39 @@ export function useDept() {
       await CRUD.delete(crudURL, {
         data: multipleSelection.value.map(dept => dept.id)
       });
-      message("已删除所选的字典", {
+      message(t("pages.system.dict.messages.deleteSelectedSuccess"), {
         type: "success"
       });
       onSearch();
     } catch (error) {
       // 用户取消操作
       if (error !== "cancel") {
-        message(`删除字典失败：${error.message || "未知错误"}`, {
-          type: "error"
-        });
+        message(
+          t("pages.system.dict.messages.deleteFailed", {
+            error: error.message || t("common.messages.unknownError")
+          }),
+          {
+            type: "error"
+          }
+        );
       }
     }
   }
   const exportClick = async () => {
     try {
       await CRUD.download(crudURL);
-      message("导出成功", {
+      message(t("common.messages.exportSuccess"), {
         type: "success"
       });
     } catch (error) {
-      message(`导出字典数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.exportFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     }
   };
   /**
@@ -424,9 +497,14 @@ export function useDept() {
       paginationDictDetail.total = res.data.totalElements;
       dataListDictDetail.push(...res.data.content);
     } catch (error) {
-      message(`获取字典详情数据失败：${error.message || "未知错误"}`, {
-        type: "error"
-      });
+      message(
+        t("pages.system.dict.messages.fetchDetailFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
     } finally {
       loading.value = false;
     }

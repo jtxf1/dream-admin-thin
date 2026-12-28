@@ -1,108 +1,131 @@
+import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import type { OptionsType } from "@/components/ReSegmented";
 
-const menuTypeOptions: Array<OptionsType> = [
-  {
-    label: "菜单",
-    value: 0
-  },
-  {
-    label: "iframe",
-    value: 1
-  },
-  {
-    label: "外链",
-    value: 2
-  },
-  {
-    label: "按钮",
-    value: 3
-  }
-];
+const useMenuTypeOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.menuType.menu"),
+      value: 0
+    },
+    {
+      label: t("pages.system.menu.options.menuType.iframe"),
+      value: 1
+    },
+    {
+      label: t("pages.system.menu.options.menuType.external"),
+      value: 2
+    },
+    {
+      label: t("pages.system.menu.options.menuType.button"),
+      value: 3
+    }
+  ]);
+};
 
-const showLinkOptions: Array<OptionsType> = [
-  {
-    label: "显示",
-    tip: "会在菜单中显示",
-    value: true
-  },
-  {
-    label: "隐藏",
-    tip: "不会在菜单中显示",
-    value: false
-  }
-];
+const useShowLinkOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.showLink.show"),
+      tip: t("pages.system.menu.options.showLink.showTip"),
+      value: true
+    },
+    {
+      label: t("pages.system.menu.options.showLink.hide"),
+      tip: t("pages.system.menu.options.showLink.hideTip"),
+      value: false
+    }
+  ]);
+};
 
-const fixedTagOptions: Array<OptionsType> = [
-  {
-    label: "固定",
-    tip: "当前菜单名称固定显示在标签页且不可关闭",
-    value: true
-  },
-  {
-    label: "不固定",
-    tip: "当前菜单名称不固定显示在标签页且可关闭",
-    value: false
-  }
-];
+const useFixedTagOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.fixedTag.fixed"),
+      tip: t("pages.system.menu.options.fixedTag.fixedTip"),
+      value: true
+    },
+    {
+      label: t("pages.system.menu.options.fixedTag.unfixed"),
+      tip: t("pages.system.menu.options.fixedTag.unfixedTip"),
+      value: false
+    }
+  ]);
+};
 
-const keepAliveOptions: Array<OptionsType> = [
-  {
-    label: "缓存",
-    tip: "会保存该页面的整体状态，刷新后会清空状态",
-    value: true
-  },
-  {
-    label: "不缓存",
-    tip: "不会保存该页面的整体状态",
-    value: false
-  }
-];
+const useKeepAliveOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.keepAlive.cache"),
+      tip: t("pages.system.menu.options.keepAlive.cacheTip"),
+      value: true
+    },
+    {
+      label: t("pages.system.menu.options.keepAlive.noCache"),
+      tip: t("pages.system.menu.options.keepAlive.noCacheTip"),
+      value: false
+    }
+  ]);
+};
 
-const hiddenTagOptions: Array<OptionsType> = [
-  {
-    label: "允许",
-    tip: "当前菜单名称或自定义信息允许添加到标签页",
-    value: false
-  },
-  {
-    label: "禁止",
-    tip: "当前菜单名称或自定义信息禁止添加到标签页",
-    value: true
-  }
-];
+const useHiddenTagOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.hiddenTag.allow"),
+      tip: t("pages.system.menu.options.hiddenTag.allowTip"),
+      value: false
+    },
+    {
+      label: t("pages.system.menu.options.hiddenTag.forbid"),
+      tip: t("pages.system.menu.options.hiddenTag.forbidTip"),
+      value: true
+    }
+  ]);
+};
 
-const showParentOptions: Array<OptionsType> = [
-  {
-    label: "显示",
-    tip: "会显示父级菜单",
-    value: true
-  },
-  {
-    label: "隐藏",
-    tip: "不会显示父级菜单",
-    value: false
-  }
-];
+const useShowParentOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.showParent.show"),
+      tip: t("pages.system.menu.options.showParent.showTip"),
+      value: true
+    },
+    {
+      label: t("pages.system.menu.options.showParent.hide"),
+      tip: t("pages.system.menu.options.showParent.hideTip"),
+      value: false
+    }
+  ]);
+};
 
-const frameLoadingOptions: Array<OptionsType> = [
-  {
-    label: "开启",
-    tip: "有首次加载动画",
-    value: true
-  },
-  {
-    label: "关闭",
-    tip: "无首次加载动画",
-    value: false
-  }
-];
+const useFrameLoadingOptions = () => {
+  const { t } = useI18n();
+  return computed<Array<OptionsType>>(() => [
+    {
+      label: t("pages.system.menu.options.frameLoading.on"),
+      tip: t("pages.system.menu.options.frameLoading.onTip"),
+      value: true
+    },
+    {
+      label: t("pages.system.menu.options.frameLoading.off"),
+      tip: t("pages.system.menu.options.frameLoading.offTip"),
+      value: false
+    }
+  ]);
+};
 
 export {
-  menuTypeOptions,
-  showLinkOptions,
-  fixedTagOptions,
-  keepAliveOptions,
-  hiddenTagOptions,
-  showParentOptions,
-  frameLoadingOptions
+  useMenuTypeOptions,
+  useShowLinkOptions,
+  useFixedTagOptions,
+  useKeepAliveOptions,
+  useHiddenTagOptions,
+  useShowParentOptions,
+  useFrameLoadingOptions
 };

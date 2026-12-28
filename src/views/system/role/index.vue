@@ -1,5 +1,6 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
+import { useI18n } from "vue-i18n";
 import { useRole } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
@@ -16,6 +17,8 @@ defineOptions({
   name: "Role"
 });
 
+const { t } = useI18n();
+
 const exportClick = async () => {
   const response: Blob = await Role.download(null);
   const a = document.createElement("a");
@@ -27,7 +30,7 @@ const exportClick = async () => {
   a.click();
   a.parentNode.removeChild(a);
   window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-  message("导出成功", {
+  message(t("common.messages.exportSuccess"), {
     type: "success"
   });
 };
@@ -51,12 +54,12 @@ const {
   handleCurrentChange,
   handleCurrentChange1
 } = useRole();
-const searchFields: SearchFormField[] = [
+const searchFields = computed<SearchFormField[]>(() => [
   {
-    label: "角色名称：",
+    label: t("pages.system.role.search.nameLabel"),
     prop: "blurry",
     type: "input",
-    placeholder: "请输入角色名称",
+    placeholder: t("pages.system.role.placeholders.name"),
     clearable: true,
     width: "200px"
   },
@@ -65,43 +68,44 @@ const searchFields: SearchFormField[] = [
     prop: "createTime",
     type: "daterange"
   }
-];
+]);
 
-const tableActions: TableAction[] = [
+const tableActions = computed<TableAction[]>(() => [
   {
-    label: "新增角色",
+    label: t("pages.system.role.actions.addRole"),
     type: "primary",
     icon: "ri:add-circle-line",
     action: "add",
     disabled: () => false
   },
   {
-    label: "导出数据",
+    label: t("common.export"),
     type: "success",
     icon: "solar:upload-bold",
     action: "export",
     disabled: () => false
   }
-];
+]);
 
-const rowOperations: TableOperation[] = [
+const rowOperations = computed<TableOperation[]>(() => [
   {
-    label: "修改",
+    label: t("pages.system.role.actions.modify"),
     type: "primary",
     icon: "ep:edit-pen",
     action: "edit",
     visible: () => true
   },
   {
-    label: "删除",
+    label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     visible: () => true,
     confirm: true,
-    confirmMessage: row => `是否确认删除角色名称为${row.name}的这条数据`
+    confirmMessage: row =>
+      t("pages.system.role.messages.deleteConfirm", { name: row.name })
   }
-];
+]);
 
 const handleTableAction = (action: string) => {
   switch (action) {
@@ -117,7 +121,7 @@ const handleTableAction = (action: string) => {
 const handleRowOperation = (action: string, row: any) => {
   switch (action) {
     case "edit":
-      openDialog("编辑", row);
+      openDialog("edit", row);
       break;
     case "delete":
       handleDelete(row);
@@ -137,7 +141,11 @@ const handleRowOperation = (action: string, row: any) => {
         @reset="resetForm(formRef)"
       />
 
-      <PureTableBar title="角色列表" :columns="columns" @refresh="onSearch">
+      <PureTableBar
+        :title="t('pages.system.role.title')"
+        :columns="columns"
+        @refresh="onSearch"
+      >
         <template #buttons>
           <ReTableActions
             :actions="tableActions"

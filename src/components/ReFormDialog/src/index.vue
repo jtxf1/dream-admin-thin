@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { FormDialogProps, FormDialogEmits } from "./types";
+import { useI18n } from "vue-i18n";
 
 const props = withDefaults(defineProps<FormDialogProps>(), {
   loading: false,
@@ -9,6 +10,7 @@ const props = withDefaults(defineProps<FormDialogProps>(), {
 });
 
 const emit = defineEmits<FormDialogEmits>();
+const { t } = useI18n();
 
 const handleSave = () => {
   emit("save");
@@ -36,9 +38,11 @@ const handleClose = () => {
   >
     <slot />
     <template #footer>
-      <el-button @click="handleCancel">取消</el-button>
+      <el-button @click="handleCancel">
+        {{ t("common.cancel") }}
+      </el-button>
       <el-button type="primary" :loading="loading" @click="handleSave">
-        保存
+        {{ t("common.save") }}
       </el-button>
     </template>
   </el-dialog>

@@ -1,9 +1,11 @@
 import { ref, onMounted } from "vue";
+import { useI18n } from "vue-i18n";
 import { CRUD } from "@/api/utils";
 import { message } from "@/utils/message";
 import type { FormItemProps } from "./types";
 
 export function useEmail() {
+  const { t } = useI18n();
   /** 请求URL */
   const crudURL = "email";
   /** 新增编辑内容渲染 */
@@ -39,13 +41,13 @@ export function useEmail() {
           }
         })
         .catch(error => {
-          message("加载邮件配置失败，请重试", {
+          message(t("pages.sysTools.email.messages.loadFailed"), {
             type: "error"
           });
           console.error("加载邮件配置失败:", error);
         });
     } catch (error) {
-      message("加载邮件配置失败，请重试", {
+      message(t("pages.sysTools.email.messages.loadFailed"), {
         type: "error"
       });
       console.error("加载邮件配置失败:", error);

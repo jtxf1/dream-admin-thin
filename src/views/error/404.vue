@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { useI18n } from "vue-i18n";
 import noExist from "@/assets/status/404.svg?component";
 
 defineOptions({
@@ -7,6 +8,7 @@ defineOptions({
 });
 
 const router = useRouter();
+const { t } = useI18n();
 </script>
 
 <template>
@@ -28,7 +30,7 @@ const router = useRouter();
           }
         }"
       >
-        404
+        {{ t("pages.error.notFound.title") }}
       </p>
       <p
         v-motion
@@ -45,7 +47,7 @@ const router = useRouter();
           }
         }"
       >
-        抱歉，你访问的页面不存在
+        {{ t("pages.error.notFound.message") }}
       </p>
       <el-button
         v-motion
@@ -63,7 +65,7 @@ const router = useRouter();
         }"
         @click="router.push('/')"
       >
-        返回首页
+        {{ t("common.backHome") }}
       </el-button>
     </div>
   </div>

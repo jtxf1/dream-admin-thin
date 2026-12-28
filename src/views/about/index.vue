@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
+import { useI18n } from "vue-i18n";
 import { useColumns } from "./columns";
 
 export interface schemaItem {
@@ -11,6 +12,7 @@ defineOptions({
   name: "About"
 });
 
+const { t } = useI18n();
 const { pkg } = __APP_INFO__;
 const { dependencies, devDependencies } = pkg;
 
@@ -61,18 +63,13 @@ Object.keys(devDependencies).forEach(key => {
 <template>
   <div>
     <el-card class="mb-4 box-card" shadow="never">
-      <span>
-        vue-dream-admin 是一款开源免费且开箱即用的中后台管理系统模版。完全采用
-        ECMAScript 模块（ESM）规范来编写和组织代码，使用了最新的
-        Vue3、Vite、Element-Plus、TypeScript、Pinia、Tailwindcss
-        等主流技术开发。
-      </span>
+      <span>{{ t("pages.about.description") }}</span>
     </el-card>
 
     <el-card class="m-4 box-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="font-medium">平台信息</span>
+          <span class="font-medium">{{ t("pages.about.platformInfo") }}</span>
         </div>
       </template>
       <PureDescriptions border :columns="columns" :column="4" />
@@ -81,7 +78,9 @@ Object.keys(devDependencies).forEach(key => {
     <el-card class="m-4 box-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="font-medium">生产环境依赖</span>
+          <span class="font-medium">
+            {{ t("pages.about.productionDeps") }}
+          </span>
         </div>
       </template>
       <el-descriptions border size="small" :column="6">
@@ -111,7 +110,7 @@ Object.keys(devDependencies).forEach(key => {
     <el-card class="m-4 box-card" shadow="never">
       <template #header>
         <div class="card-header">
-          <span class="font-medium">开发环境依赖</span>
+          <span class="font-medium">{{ t("pages.about.devDeps") }}</span>
         </div>
       </template>
       <el-descriptions border size="small" :column="5">

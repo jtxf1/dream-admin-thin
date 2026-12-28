@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { ExportProps, ExportEmits } from "./types";
+import { useI18n } from "vue-i18n";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 
 const props = withDefaults(defineProps<ExportProps>(), {
@@ -13,6 +14,7 @@ const props = withDefaults(defineProps<ExportProps>(), {
 });
 
 const emit = defineEmits<ExportEmits>();
+const { t } = useI18n();
 
 const handleExport = (format: string) => {
   emit("export", format);
@@ -26,7 +28,7 @@ const handleExport = (format: string) => {
       :icon="useRenderIcon('solar:upload-bold')"
       :loading="loading"
     >
-      导出数据
+      {{ t("common.export") }}
     </el-button>
     <template #dropdown>
       <el-dropdown-menu>

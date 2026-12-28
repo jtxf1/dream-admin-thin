@@ -111,10 +111,7 @@ const updateRules = reactive<FormRules>({
   phone: [createPhoneValidator()],
   verifyCode: [createVerifyCodeValidator(true)],
   password: [
-    createPasswordValidator(
-      "login.purePassWordReg",
-      "login.purePassWordRuleReg"
-    )
+    createPasswordValidator("login.passwordReg", "login.passwordRuleReg")
   ],
   repeatPassword: [createRepeatPasswordValidator()]
 });

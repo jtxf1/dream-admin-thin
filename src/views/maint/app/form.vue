@@ -1,9 +1,12 @@
 <script setup lang="ts">
 import { ref } from "vue";
+import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
-import { formRules } from "./utils/rule";
+import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
+const { t } = useI18n();
+const formRules = useFormRules();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
     id: 0,
@@ -35,65 +38,80 @@ defineExpose({ getRef });
   >
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="应用名称" prop="name">
+        <el-form-item :label="t('pages.maint.app.fields.name')" prop="name">
           <el-input
             v-model="newFormInline.name"
             clearable
-            placeholder="请输入应用名称"
+            :placeholder="t('pages.maint.app.fields.namePlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="10" :xs="24" :sm="24">
-        <el-form-item label="应用端口" prop="port">
+        <el-form-item :label="t('pages.maint.app.fields.port')" prop="port">
           <el-input-number
             v-model="newFormInline.port"
             clearable
-            placeholder="请输入应用端口"
+            :placeholder="t('pages.maint.app.fields.portPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="上传目录" prop="uploadPath">
+        <el-form-item
+          :label="t('pages.maint.app.fields.uploadPath')"
+          prop="uploadPath"
+        >
           <el-input
             v-model="newFormInline.uploadPath"
             clearable
-            placeholder="请输入上传目录"
+            :placeholder="t('pages.maint.app.fields.uploadPathPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="部署路径" prop="deployPath">
+        <el-form-item
+          :label="t('pages.maint.app.fields.deployPath')"
+          prop="deployPath"
+        >
           <el-input
             v-model="newFormInline.deployPath"
             clearable
-            placeholder="请输入部署路径"
+            :placeholder="t('pages.maint.app.fields.deployPathPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="备份路径" prop="backupPath">
+        <el-form-item
+          :label="t('pages.maint.app.fields.backupPath')"
+          prop="backupPath"
+        >
           <el-input
             v-model="newFormInline.backupPath"
             clearable
-            placeholder="请输入备份路径"
+            :placeholder="t('pages.maint.app.fields.backupPathPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="启动脚本" prop="startScript">
+        <el-form-item
+          :label="t('pages.maint.app.fields.startScript')"
+          prop="startScript"
+        >
           <el-input
             v-model="newFormInline.startScript"
             clearable
-            placeholder="请输入启动脚本"
+            :placeholder="t('pages.maint.app.fields.startScriptPlaceholder')"
           />
         </el-form-item>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item label="部署脚本" prop="deployScript">
+        <el-form-item
+          :label="t('pages.maint.app.fields.deployScript')"
+          prop="deployScript"
+        >
           <el-input
             v-model="newFormInline.deployScript"
             clearable
-            placeholder="请输入部署脚本"
+            :placeholder="t('pages.maint.app.fields.deployScriptPlaceholder')"
           />
         </el-form-item>
       </re-col>

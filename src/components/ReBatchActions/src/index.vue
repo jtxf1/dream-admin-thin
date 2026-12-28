@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { BatchActionsProps, BatchActionsEmits } from "./types";
+import { useI18n } from "vue-i18n";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 
 const props = defineProps<BatchActionsProps>();
 const emit = defineEmits<BatchActionsEmits>();
+const { t } = useI18n();
 
 const handleBatchAction = (action: string) => {
   emit("batchAction", action);
@@ -20,7 +22,7 @@ const getConfirmMessage = (action: any) => {
   if (typeof action.confirmMessage === "function") {
     return action.confirmMessage(props.selectedCount);
   }
-  return `是否确认执行${action.label}操作？`;
+  return t("common.confirmAction", { action: action.label });
 };
 </script>
 
