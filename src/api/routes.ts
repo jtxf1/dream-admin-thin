@@ -1,10 +1,12 @@
 import { http } from "@/utils/http";
 
-type Result = {
+/** 动态路由响应数据 */
+export interface IAsyncRoutesResult {
   success: boolean;
-  data: Array<any>;
-};
+  data: RouteConfigsTable[];
+}
 
-export const getAsyncRoutes = () => {
-  return http.request<Result>("get", "/get-async-routes");
+/** 获取动态路由 */
+export const getAsyncRoutes = (): Promise<IAsyncRoutesResult> => {
+  return http.request<IAsyncRoutesResult>("get", "/get-async-routes");
 };

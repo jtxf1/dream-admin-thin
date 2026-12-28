@@ -2,7 +2,8 @@ import { http } from "@/utils/http";
 import type { ApiAbstract } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
 
-class CpuInfo {
+/** CPU 信息 */
+export interface ICpuInfo {
   name: string;
   package: string;
   core: string;
@@ -12,46 +13,58 @@ class CpuInfo {
   idle: string;
 }
 
-class DiskInfo {
+/** 磁盘信息 */
+export interface IDiskInfo {
   total: string;
   available: string;
   used: string;
   usageRate: string;
 }
 
-class MemoryInfo {
+/** 内存信息 */
+export interface IMemoryInfo {
   total: string;
   available: string;
   used: string;
   usageRate: string;
 }
 
-class SwapInfo {
+/** 交换分区信息 */
+export interface ISwapInfo {
   total: string;
   used: string;
   available: string;
   usageRate: string;
 }
 
-class SysInfo {
+/** 系统信息 */
+export interface ISysInfo {
   os: string;
   day: string;
   ip: string;
 }
-class GpuInfo {
+
+/** GPU 信息 */
+export interface IGpuInfo {
   name: string;
   vRam: string;
 }
 
-export class Monitor {
-  cpu?: CpuInfo;
-  disk?: DiskInfo;
-  memory?: MemoryInfo;
-  swap?: SwapInfo;
-  sys?: SysInfo;
+/** 服务器监控信息 */
+export interface IMonitor {
+  cpu?: ICpuInfo;
+  disk?: IDiskInfo;
+  memory?: IMemoryInfo;
+  swap?: ISwapInfo;
+  sys?: ISysInfo;
   time?: string;
-  gpu?: GpuInfo;
+  gpu?: IGpuInfo;
 }
-export const getMonitor = () => {
-  return http.request<ApiAbstract<Monitor>>("get", baseUrlApi("monitor"));
+
+/** 服务器监控信息（兼容旧命名） */
+export type Monitor = IMonitor;
+
+/** 获取服务器监控信息 */
+export const getMonitor = (): Promise<ApiAbstract<IMonitor>> => {
+  return http.request<ApiAbstract<IMonitor>>("get", baseUrlApi("monitor"));
 };

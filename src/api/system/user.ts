@@ -1,16 +1,17 @@
 import { http } from "@/utils/http";
 import {
   type ApiAbstract,
+  type Page,
   PageQuery,
-  VersionEntity
+  type VersionEntity
 } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
-import type { Role } from "./role";
-import type { Dept } from "./dept";
+import type { IRole } from "./role";
+import type { IDept } from "./dept";
 import { encrypt } from "@/utils/rsaEncrypt";
 
-// 岗位类型定义
-export interface Job {
+/** 岗位信息 */
+export interface IJob {
   id: number;
   name: string;
   jobSort: number;
@@ -21,21 +22,24 @@ export interface Job {
   updateTime?: Date;
 }
 
-// 用户类型定义
-export class User extends VersionEntity {
+/** 岗位信息（兼容旧命名） */
+export type Job = IJob;
+
+/** 用户信息 */
+export interface IUser extends VersionEntity {
   id: number;
   /**
    * 用户角色
    */
-  roles: Role[];
+  roles: IRole[];
   /**
    * 用户岗位
    */
-  jobs: Job[];
+  jobs: IJob[];
   /**
    * 用户部门
    */
-  dept: Dept;
+  dept: IDept;
   /**
    * 用户名称
    */
@@ -82,7 +86,10 @@ export class User extends VersionEntity {
   pwdResetTime: Date;
 }
 
-// 用户查询条件类型
+/** 用户信息（兼容旧命名） */
+export type User = IUser;
+
+/** 用户查询条件 */
 export class UserQueryCriteria extends PageQuery {
   name: string;
   deptId: number;
@@ -91,64 +98,76 @@ export class UserQueryCriteria extends PageQuery {
   blurry: string;
 }
 
-// 更新头像参数类型
-export interface UpdateAvatarParams {
+/** 更新头像参数 */
+export interface IUpdateAvatarParams {
   id: number;
   avatar: string;
   key: string;
 }
 
-// 更新密码参数类型
-export interface UpdatePassParams {
+/** 更新头像参数（兼容旧命名） */
+export type UpdateAvatarParams = IUpdateAvatarParams;
+
+/** 更新密码参数 */
+export interface IUpdatePassParams {
   oldPass: string;
   newPass: string;
 }
 
-// 更新邮箱参数类型
-export interface UpdateEmailParams {
+/** 更新密码参数（兼容旧命名） */
+export type UpdatePassParams = IUpdatePassParams;
+
+/** 更新邮箱参数 */
+export interface IUpdateEmailParams {
   pass: string;
   email: string;
   code: string;
 }
 
-// 日志查询参数类型
-export interface LogQueryParams {
+/** 更新邮箱参数（兼容旧命名） */
+export type UpdateEmailParams = IUpdateEmailParams;
+
+/** 用户日志查询参数 */
+export interface ILogQueryParams {
   page: number;
   size: number;
   sort?: string;
 }
 
-// 获取用户列表
+/** 用户日志查询参数（兼容旧命名） */
+export type LogQueryParams = ILogQueryParams;
+
+/** 获取用户列表 */
 export const get = (
   params: number | Partial<UserQueryCriteria>
-): Promise<ApiAbstract<User>> => {
-  return http.request<ApiAbstract<User>>("get", baseUrlApi("users"), {
+): Promise<ApiAbstract<Page<IUser>>> => {
+  return http.request<ApiAbstract<Page<IUser>>>("get", baseUrlApi("users"), {
     params
   });
 };
 
-// 添加用户
-export const add = (data: Partial<User>): Promise<ApiAbstract<User>> => {
-  return http.request<ApiAbstract<User>>("post", baseUrlApi("users"), {
+/** 添加用户 */
+export const add = (data: Partial<IUser>): Promise<ApiAbstract<IUser>> => {
+  return http.request<ApiAbstract<IUser>>("post", baseUrlApi("users"), {
     data
   });
 };
 
-// 删除用户
+/** 删除用户 */
 export const del = (ids: number[] | number): Promise<ApiAbstract<unknown>> => {
   return http.request<ApiAbstract<unknown>>("delete", baseUrlApi("users"), {
     data: Array.isArray(ids) ? ids : [ids]
   });
 };
 
-// 编辑用户
-export const edit = (data: Partial<User>): Promise<ApiAbstract<User>> => {
-  return http.request<ApiAbstract<User>>("put", baseUrlApi("users"), {
+/** 编辑用户 */
+export const edit = (data: Partial<IUser>): Promise<ApiAbstract<IUser>> => {
+  return http.request<ApiAbstract<IUser>>("put", baseUrlApi("users"), {
     data
   });
 };
 
-// 下载用户数据
+/** 下载用户数据 */
 export const download = (data: Partial<UserQueryCriteria>): Promise<Blob> => {
   return http.request<Blob>(
     "get",
@@ -160,9 +179,9 @@ export const download = (data: Partial<UserQueryCriteria>): Promise<Blob> => {
   );
 };
 
-// 更新用户头像
+/** 更新用户头像 */
 export const updateAvatarByid = (
-  params: UpdateAvatarParams
+  params: IUpdateAvatarParams
 ): Promise<ApiAbstract<unknown>> => {
   const { id, avatar, key } = params;
   return http.request<ApiAbstract<unknown>>(
@@ -174,9 +193,9 @@ export const updateAvatarByid = (
   );
 };
 
-// 更新密码
+/** 更新密码 */
 export function updatePass(
-  params: UpdatePassParams
+  params: IUpdatePassParams
 ): Promise<ApiAbstract<unknown>> {
   const { oldPass, newPass } = params;
   const data = {
@@ -192,7 +211,7 @@ export function updatePass(
   );
 }
 
-// 重置邮箱
+/** 重置邮箱 */
 export function resetEmail(email: string): Promise<ApiAbstract<unknown>> {
   return http.request<ApiAbstract<unknown>>(
     "post",
@@ -200,9 +219,9 @@ export function resetEmail(email: string): Promise<ApiAbstract<unknown>> {
   );
 }
 
-// 更新邮箱
+/** 更新邮箱 */
 export function updateEmail(
-  form: UpdateEmailParams
+  form: IUpdateEmailParams
 ): Promise<ApiAbstract<unknown>> {
   const data = {
     password: encrypt(form.pass),
@@ -217,16 +236,18 @@ export function updateEmail(
   );
 }
 
-// 编辑用户中心信息
-export function editUser(data: Partial<User>): Promise<ApiAbstract<User>> {
-  return http.request<ApiAbstract<User>>("put", baseUrlApi("users/center"), {
+/** 编辑用户中心信息 */
+export function editUser(data: Partial<IUser>): Promise<ApiAbstract<IUser>> {
+  return http.request<ApiAbstract<IUser>>("put", baseUrlApi("users/center"), {
     data
   });
 }
 
-// 获取用户日志
-export function getLog<T>(params: LogQueryParams): Promise<ApiAbstract<T>> {
-  return http.request<ApiAbstract<T>>("get", baseUrlApi("logs/user"), {
+/** 获取用户日志 */
+export function getLog<T>(
+  params: ILogQueryParams
+): Promise<ApiAbstract<Page<T>>> {
+  return http.request<ApiAbstract<Page<T>>>("get", baseUrlApi("logs/user"), {
     params: {
       ...params,
       sort: params.sort || "id,desc"
@@ -234,7 +255,7 @@ export function getLog<T>(params: LogQueryParams): Promise<ApiAbstract<T>> {
   });
 }
 
-// 重置密码
+/** 重置密码 */
 export function resetPwd(
   ids: number[] | number
 ): Promise<ApiAbstract<unknown>> {

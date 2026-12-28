@@ -3,8 +3,8 @@ import { ApiAbstract } from "@/utils/http/ApiAbstract";
 import { baseUrlAuth } from "./utils";
 import Cookies from "js-cookie";
 
-// 部门类型定义
-export interface Dept {
+/** 部门信息 */
+export interface IDept {
   id: number;
   name: string;
   parentId: number;
@@ -16,8 +16,11 @@ export interface Dept {
   updateTime?: Date;
 }
 
-// 岗位类型定义
-export interface Job {
+/** 部门信息（兼容旧命名） */
+export type Dept = IDept;
+
+/** 岗位信息 */
+export interface IJob {
   id: number;
   name: string;
   jobSort: number;
@@ -28,8 +31,11 @@ export interface Job {
   updateTime?: Date;
 }
 
-// 角色类型定义
-export interface Role {
+/** 岗位信息（兼容旧命名） */
+export type Job = IJob;
+
+/** 角色信息 */
+export interface IRole {
   id: number;
   name: string;
   roleKey: string;
@@ -41,86 +47,113 @@ export interface Role {
   updateTime?: Date;
 }
 
-// 权限类型定义
-export interface Authority {
+/** 角色信息（兼容旧命名） */
+export type Role = IRole;
+
+/** 权限信息 */
+export interface IAuthority {
   authority: string;
 }
 
-// 数据范围类型定义
-export interface DataScope {
+/** 权限信息（兼容旧命名） */
+export type Authority = IAuthority;
+
+/** 数据范围信息 */
+export interface IDataScope {
   scopeName: string;
   scopeType: string;
 }
 
-export class UserResult extends ApiAbstract {
-  declare data: {
-    img: string;
-    uuid: string;
-  };
+/** 数据范围信息（兼容旧命名） */
+export type DataScope = IDataScope;
+
+/** 验证码响应数据 */
+export interface IVerifyCodeData {
+  img: string;
+  uuid: string;
 }
 
-export interface UserUser {
+/** 验证码响应 */
+export class UserResult extends ApiAbstract {
+  declare data: IVerifyCodeData;
+}
+
+/** 用户详情 */
+export interface IUserDetail {
   avatarName?: string;
   avatarPath?: string;
   createTime?: Date;
-  dept?: Dept;
+  dept?: IDept;
   deptId?: number;
   email?: string;
   enabled?: boolean;
   gender?: string;
   id?: number;
   isAdmin?: boolean;
-  jobs?: Job[];
+  jobs?: IJob[];
   nickName?: string;
   password?: string;
   phone?: string;
-  roles?: Role[];
+  roles?: IRole[];
   updateBy?: string;
   updateTime?: Date;
   username?: string;
 }
 
-export interface User {
-  authorities?: Authority[];
-  dataScopes?: DataScope[];
-  roles?: Role[];
-  user?: UserUser;
+/** 用户详情（兼容旧命名） */
+export type UserUser = IUserDetail;
+
+/** 登录用户信息 */
+export interface IUser {
+  authorities?: IAuthority[];
+  dataScopes?: IDataScope[];
+  roles?: IRole[];
+  user?: IUserDetail;
 }
 
+/** 登录用户信息（兼容旧命名） */
+export type User = IUser;
+
+/** 登录响应数据 */
+export interface ILoginResponse {
+  token: string;
+  user: IUser;
+  username: string;
+  roles: Array<string>;
+}
+
+/** 登录响应数据（兼容旧命名） */
+export type LoginResponse = ILoginResponse;
+
+/** 登录响应 */
 export class UserLogResult extends ApiAbstract {
-  declare data: {
-    token: string;
-    user: User;
-    username: string;
-    roles: Array<string>;
-  };
+  declare data: ILoginResponse;
 }
 
-// 登录请求参数类型
-export interface LoginRequest {
+/** 登录请求参数 */
+export interface ILoginRequest {
   username: string;
   password: string | false;
   code: string;
   uuid: string;
 }
 
-// 登录响应数据类型
-export interface LoginResponse {
-  token: string;
-  user: User;
-  username: string;
-  roles: Array<string>;
-}
+/** 登录请求参数（兼容旧命名） */
+export type LoginRequest = ILoginRequest;
 
-// 用户信息响应数据类型
-export interface UserInfoResponse {
-  user: UserUser;
-  roles: Role[];
+/** 用户信息响应数据 */
+export interface IUserInfoResponse {
+  user: IUserDetail;
+  roles: IRole[];
   permissions: string[];
 }
 
+/** 用户信息响应数据（兼容旧命名） */
+export type UserInfoResponse = IUserInfoResponse;
+
+/** 用户信息响应 */
 export class UserInfoResult extends ApiAbstract {
-  declare data: UserInfoResponse;
+  declare data: IUserInfoResponse;
 }
 
 /** 获取验证码 */
@@ -129,7 +162,7 @@ export const getCode = (): Promise<UserResult> => {
 };
 
 /** 登录 */
-export const login = (data?: LoginRequest): Promise<UserLogResult> => {
+export const login = (data?: ILoginRequest): Promise<UserLogResult> => {
   return http.request<UserLogResult>("post", baseUrlAuth("login"), { data });
 };
 

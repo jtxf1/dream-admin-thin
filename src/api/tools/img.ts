@@ -3,24 +3,45 @@ import type { ApiAbstract } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
 import axios from "axios";
 
-export class Img {
+/** 图片上传响应 */
+export interface IImg {
   status: boolean;
   message: string;
-  data: ImgData;
+  data: IImgData;
 }
-export class ImgData {
-  tokens: ImgToken[];
+
+/** 图片上传响应（兼容旧命名） */
+export type Img = IImg;
+
+/** 图片令牌数据 */
+export interface IImgData {
+  tokens: IImgToken[];
 }
-export class ImgToken {
+
+/** 图片令牌数据（兼容旧命名） */
+export type ImgData = IImgData;
+
+/** 图片令牌 */
+export interface IImgToken {
   token: string;
   expired_at: string;
 }
-export class ImgReturn {
+
+/** 图片令牌（兼容旧命名） */
+export type ImgToken = IImgToken;
+
+/** 图片上传返回结果 */
+export interface IImgReturn {
   status: boolean;
   message: string;
-  data: ImgName;
+  data: IImgName;
 }
-export class ImgName {
+
+/** 图片上传返回结果（兼容旧命名） */
+export type ImgReturn = IImgReturn;
+
+/** 图片名称信息 */
+export interface IImgName {
   key: string;
   name: string;
   pathname: string;
@@ -30,9 +51,14 @@ export class ImgName {
   extension: string;
   md5: string;
   sha1: string;
-  links: Links;
+  links: ILinks;
 }
-export class Links {
+
+/** 图片名称信息（兼容旧命名） */
+export type ImgName = IImgName;
+
+/** 图片链接信息 */
+export interface ILinks {
   url: string;
   html: string;
   bbcode: string;
@@ -42,8 +68,12 @@ export class Links {
   delete_url: string;
 }
 
-export const deleteImages = (key: string) => {
-  return http.request<ApiAbstract<Img>>(
+/** 图片链接信息（兼容旧命名） */
+export type Links = ILinks;
+
+/** 删除图片 */
+export const deleteImages = (key: string): Promise<ApiAbstract<unknown>> => {
+  return http.request<ApiAbstract<unknown>>(
     "delete",
     baseUrlApi("helloimg/deleteImages"),
     {
@@ -52,14 +82,16 @@ export const deleteImages = (key: string) => {
   );
 };
 
-export const imageTokens = () => {
-  return http.request<ApiAbstract<Img>>(
+/** 获取上传令牌 */
+export const imageTokens = (): Promise<ApiAbstract<IImgData>> => {
+  return http.request<ApiAbstract<IImgData>>(
     "post",
     baseUrlApi("helloimg/imageTokens")
   );
 };
 
-export const uploadPost = async (data: FormData): Promise<ImgReturn | any> => {
+/** 上传图片 */
+export const uploadPost = async (data: FormData): Promise<IImgReturn> => {
   try {
     const req = await imageTokens();
     const token = req?.data?.data?.tokens[0]?.token;
@@ -81,7 +113,7 @@ export const uploadPost = async (data: FormData): Promise<ImgReturn | any> => {
       data
     };
 
-    const response = await axios(config);
+    const response = await axios.request<IImgReturn>(config);
     return response.data;
   } catch (error) {
     console.error("图片上传失败:", error);

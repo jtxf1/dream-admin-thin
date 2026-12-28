@@ -1,10 +1,10 @@
 import { http } from "@/utils/http";
-import { type ApiAbstract, PageQuery } from "@/utils/http/ApiAbstract";
+import type { ApiAbstract, Page, PageQuery } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
-import type { User } from "./user";
+import type { IUser } from "./user";
 
-// 菜单类型定义
-export interface Menu {
+/** 菜单信息 */
+export interface IMenu {
   id: number;
   name: string;
   path: string;
@@ -12,29 +12,35 @@ export interface Menu {
   icon?: string;
   sort?: number;
   parentId?: number;
-  children?: Menu[];
+  children?: IMenu[];
 }
 
-// 部门类型定义
-export interface Dept {
+/** 菜单信息（兼容旧命名） */
+export type Menu = IMenu;
+
+/** 角色关联的部门信息 */
+export interface IDept {
   id: number | string;
 }
 
-// 角色类型定义
-export class Role {
+/** 角色关联的部门信息（兼容旧命名） */
+export type Dept = IDept;
+
+/** 角色信息 */
+export interface IRole {
   id: number;
   /**
    * 用户
    */
-  users: User[];
+  users: IUser[];
   /**
    * 菜单
    */
-  menus: Menu[];
+  menus: IMenu[];
   /**
    * 部门
    */
-  depts: Dept[];
+  depts: IDept[];
   /**
    * 名称
    */
@@ -53,86 +59,98 @@ export class Role {
   description: string;
 }
 
-// 角色查询条件类型
-export class RoleQueryCriteria extends PageQuery {
-  blurry: string;
-  declare createTime: Date[];
+/** 角色信息（兼容旧命名） */
+export type Role = IRole;
+
+/** 角色查询条件 */
+export interface IRoleQueryCriteria extends PageQuery {
+  blurry?: string;
+  createTime?: Date[];
 }
 
-// 菜单编辑参数类型
-export interface EditMenuParams {
+/** 角色查询条件（兼容旧命名） */
+export type RoleQueryCriteria = IRoleQueryCriteria;
+
+/** 菜单编辑参数 */
+export interface IEditMenuParams {
   id: number;
-  menus: Menu[];
+  menus: IMenu[];
 }
 
-// 级别响应类型
-export interface LevelResponse {
+/** 菜单编辑参数（兼容旧命名） */
+export type EditMenuParams = IEditMenuParams;
+
+/** 角色级别响应 */
+export interface ILevelResponse {
   level: number;
 }
 
-// 获取所有角色
-export const getAll = (data: Partial<RoleQueryCriteria>): Promise<Role[]> => {
-  return http.request<Role[]>("get", baseUrlApi("roles/all"), {
+/** 角色级别响应（兼容旧命名） */
+export type LevelResponse = ILevelResponse;
+
+/** 获取所有角色 */
+export const getAll = (data: Partial<IRoleQueryCriteria>): Promise<IRole[]> => {
+  return http.request<IRole[]>("get", baseUrlApi("roles/all"), {
     data
   });
 };
 
-// 获取角色列表
+/** 获取角色列表 */
 export const get = (
-  params?: number | Partial<RoleQueryCriteria>
-): Promise<ApiAbstract<Role>> => {
-  return http.request<ApiAbstract<Role>>("get", baseUrlApi("roles"), {
+  params?: number | Partial<IRoleQueryCriteria>
+): Promise<ApiAbstract<Page<IRole>>> => {
+  return http.request<ApiAbstract<Page<IRole>>>("get", baseUrlApi("roles"), {
     params
   });
 };
 
-// 获取角色级别
-export const getLevel = (): Promise<ApiAbstract<LevelResponse>> => {
-  return http.request<ApiAbstract<LevelResponse>>(
+/** 获取角色级别 */
+export const getLevel = (): Promise<ApiAbstract<ILevelResponse>> => {
+  return http.request<ApiAbstract<ILevelResponse>>(
     "get",
     baseUrlApi("roles/level")
   );
 };
 
-// 编辑角色菜单
+/** 编辑角色菜单 */
 export const editMenu = (
-  data: EditMenuParams
+  data: IEditMenuParams
 ): Promise<ApiAbstract<unknown>> => {
   return http.request<ApiAbstract<unknown>>("put", baseUrlApi("roles/menu"), {
     data
   });
 };
 
-// 添加角色
-export const add = (data: Partial<Role>): Promise<ApiAbstract<Role>> => {
-  return http.request<ApiAbstract<Role>>("post", baseUrlApi("roles"), {
+/** 添加角色 */
+export const add = (data: Partial<IRole>): Promise<ApiAbstract<IRole>> => {
+  return http.request<ApiAbstract<IRole>>("post", baseUrlApi("roles"), {
     data
   });
 };
 
-// 删除角色
+/** 删除角色 */
 export const del = (ids: number[] | number): Promise<ApiAbstract<unknown>> => {
   return http.request<ApiAbstract<unknown>>("delete", baseUrlApi("roles"), {
     data: Array.isArray(ids) ? ids : [ids]
   });
 };
 
-// 编辑角色
-export const edit = (data: Partial<Role>): Promise<ApiAbstract<Role>> => {
-  return http.request<ApiAbstract<Role>>("put", baseUrlApi("roles"), {
+/** 编辑角色 */
+export const edit = (data: Partial<IRole>): Promise<ApiAbstract<IRole>> => {
+  return http.request<ApiAbstract<IRole>>("put", baseUrlApi("roles"), {
     data
   });
 };
 
-// 设置角色菜单
-export const menus = (data: EditMenuParams): Promise<ApiAbstract<unknown>> => {
+/** 设置角色菜单 */
+export const menus = (data: IEditMenuParams): Promise<ApiAbstract<unknown>> => {
   return http.request<ApiAbstract<unknown>>("put", baseUrlApi("roles/menu"), {
     data
   });
 };
 
-// 下载角色数据
-export const download = (data: Partial<RoleQueryCriteria>): Promise<Blob> => {
+/** 下载角色数据 */
+export const download = (data: Partial<IRoleQueryCriteria>): Promise<Blob> => {
   return http.request<Blob>(
     "get",
     baseUrlApi("roles/download"),

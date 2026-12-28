@@ -2,30 +2,50 @@ import { http } from "@/utils/http";
 import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
 
-export class Dict {
+/** 字典信息 */
+export interface IDict {
   createBy: string;
   id: number;
-  dictDetails: DictDetail[];
+  dictDetails: IDictDetail[];
   name: string;
   description: string;
+  remark?: string;
+  createTime?: Date;
 }
-export class DictDetail {
+
+/** 字典信息（兼容旧命名） */
+export type Dict = IDict;
+
+/** 字典详情 */
+export interface IDictDetail {
   id: number;
-  dict: DictSmallDto;
+  dict: IDictSmallDto;
   label: string;
   value: string;
   dictSort: number;
 }
-export class DictSmallDto {
+
+/** 字典详情（兼容旧命名） */
+export type DictDetail = IDictDetail;
+
+/** 字典精简信息 */
+export interface IDictSmallDto {
   id: number;
 }
 
-export const getAllDepts = () => {
-  return http.request<ApiAbstract<Dict>>("get", baseUrlApi("dict/all"));
+/** 字典精简信息（兼容旧命名） */
+export type DictSmallDto = IDictSmallDto;
+
+/** 获取所有字典 */
+export const getAllDepts = (): Promise<ApiAbstract<IDict[]>> => {
+  return http.request<ApiAbstract<IDict[]>>("get", baseUrlApi("dict/all"));
 };
 
-export const getDictDetail = (name: string) => {
-  return http.request<ApiAbstract<Page<Dict>>>(
+/** 根据字典名称获取字典详情 */
+export const getDictDetail = (
+  name: string
+): Promise<ApiAbstract<Page<IDictDetail>>> => {
+  return http.request<ApiAbstract<Page<IDictDetail>>>(
     "get",
     baseUrlApi("dictDetail"),
     {

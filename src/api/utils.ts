@@ -7,15 +7,23 @@ import type { PaginationProps } from "@pureadmin/table";
 // 类型定义
 export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
 
-export interface ApiError {
+/** API 错误信息 */
+export interface IApiError {
   code: number;
   message: string;
-  details?: any;
+  details?: unknown;
 }
 
-export interface CrudOptions extends PureHttpRequestConfig {
+/** API 错误信息（兼容旧命名） */
+export type ApiError = IApiError;
+
+/** CRUD 请求配置 */
+export interface ICrudOptions extends PureHttpRequestConfig {
   baseUrl?: string;
 }
+
+/** CRUD 请求配置（兼容旧命名） */
+export type CrudOptions = ICrudOptions;
 
 // 常量定义
 export const pagination: PaginationProps = {
@@ -27,10 +35,11 @@ export const pagination: PaginationProps = {
 };
 
 // URL处理函数
-export const baseUrlApi = (url: string) => `/api/${url}`;
-export const baseUrlAuth = (url: string) => `/auth/${url}`;
-export const baseUrlAvatar = (url: string) => `/avatar/${url}`;
-export const baseUrlHello = (url: string) => `/hello/${removeUrlPrefix(url)}`;
+export const baseUrlApi = (url: string): string => `/api/${url}`;
+export const baseUrlAuth = (url: string): string => `/auth/${url}`;
+export const baseUrlAvatar = (url: string): string => `/avatar/${url}`;
+export const baseUrlHello = (url: string): string =>
+  `/hello/${removeUrlPrefix(url)}`;
 
 /**
  * 去除url指定前缀
@@ -60,7 +69,7 @@ export const removeUrlPrefix = (url: string): string => {
 };
 
 // 错误处理工具函数
-const handleError = (error: any): never => {
+const handleError = (error: unknown): never => {
   console.error("API请求失败:", error);
   // 可以在这里添加更多错误处理逻辑，如错误日志、错误通知等
   throw error;
@@ -70,67 +79,83 @@ const handleError = (error: any): never => {
  * CRUD操作接口
  */
 export interface ICrud {
-  get<T, P>(
+  get<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<Page<T>>>;
-  post<T, P>(
+  post<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>>;
-  put<P, T>(
+  put<P, T = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>>;
   delete<P = number[], T = string>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>>;
-  download(url: string, options?: CrudOptions): Promise<void>;
+  download(url: string, options?: ICrudOptions): Promise<void>;
 }
 
 /**
  * HTTP客户端接口
  */
-export interface HttpClient {
-  get<T, P>(
+export interface IHttpClient {
+  get<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
   ): Promise<T>;
-  post<T, P>(
+  post<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
   ): Promise<T>;
-  put<T, P>(
+  put<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<T>,
     config?: PureHttpRequestConfig
   ): Promise<P>;
-  delete<T, P>(
+  delete<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<T>,
     config?: PureHttpRequestConfig
   ): Promise<P>;
 }
 
+/** HTTP客户端接口（兼容旧命名） */
+export type HttpClient = IHttpClient;
+
 /**
  * CRUD工具类
  */
 export class Crud implements ICrud {
-  private static httpClient: HttpClient | null = null;
+  private static httpClient: IHttpClient | null = null;
 
   /**
    * 设置HTTP客户端实例
    * @param httpClient HTTP客户端实例
    */
-  public static setHttpClient(httpClient: HttpClient): void {
+  public static setHttpClient(httpClient: IHttpClient): void {
     Crud.httpClient = httpClient;
+  }
+
+  /**
+   * 获取已初始化的HTTP客户端
+   * @returns HTTP客户端实例
+   */
+  private getHttpClient(): IHttpClient {
+    if (!Crud.httpClient) {
+      throw new Error(
+        "HTTP client not initialized. Call Crud.setHttpClient() first."
+      );
+    }
+    return Crud.httpClient;
   }
 
   /**
@@ -139,7 +164,7 @@ export class Crud implements ICrud {
    * @param options 配置选项
    * @returns 完整的请求URL
    */
-  private buildUrl(url: string, options?: CrudOptions): string {
+  private buildUrl(url: string, options?: ICrudOptions): string {
     if (options?.baseUrl) {
       return `${options.baseUrl}/${url}`;
     }
@@ -151,7 +176,7 @@ export class Crud implements ICrud {
    * @param options 配置选项
    * @returns 请求配置
    */
-  private getRequestConfig(options?: CrudOptions): PureHttpRequestConfig {
+  private getRequestConfig(options?: ICrudOptions): PureHttpRequestConfig {
     return { ...options };
   }
 
@@ -178,22 +203,17 @@ export class Crud implements ICrud {
    * // 获取用户列表
    * CRUD.get<User, { page: number, size: number }>('user/list', { params: { page: 1, size: 10 } })
    */
-  public get<T, P>(
+  public get<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<Page<T>>> {
-    if (!Crud.httpClient) {
-      throw new Error(
-        "HTTP client not initialized. Call Crud.setHttpClient() first."
-      );
-    }
-
+    const httpClient = this.getHttpClient();
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
     return this.executeRequest(() =>
-      Crud.httpClient!.get<ApiAbstract<Page<T>>, P>(requestUrl, params, config)
+      httpClient.get<ApiAbstract<Page<T>>, P>(requestUrl, params, config)
     );
   }
 
@@ -207,22 +227,17 @@ export class Crud implements ICrud {
    * // 创建用户
    * CRUD.post<User, CreateUserDto>('user/create', { data: { name: 'John', age: 30 } })
    */
-  public post<T, P>(
+  public post<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>> {
-    if (!Crud.httpClient) {
-      throw new Error(
-        "HTTP client not initialized. Call Crud.setHttpClient() first."
-      );
-    }
-
+    const httpClient = this.getHttpClient();
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
     return this.executeRequest(() =>
-      Crud.httpClient!.post<ApiAbstract<T>, P>(requestUrl, params, config)
+      httpClient.post<ApiAbstract<T>, P>(requestUrl, params, config)
     );
   }
 
@@ -236,22 +251,17 @@ export class Crud implements ICrud {
    * // 更新用户
    * CRUD.put<UpdateUserDto, User>('user/update/1', { data: { name: 'John Doe' } })
    */
-  public put<P, T>(
+  public put<P, T = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>> {
-    if (!Crud.httpClient) {
-      throw new Error(
-        "HTTP client not initialized. Call Crud.setHttpClient() first."
-      );
-    }
-
+    const httpClient = this.getHttpClient();
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
     return this.executeRequest(() =>
-      Crud.httpClient!.put<P, ApiAbstract<T>>(requestUrl, params, config)
+      httpClient.put<P, ApiAbstract<T>>(requestUrl, params, config)
     );
   }
 
@@ -268,19 +278,14 @@ export class Crud implements ICrud {
   public delete<P = number[], T = string>(
     url: string,
     params?: AxiosRequestConfig<P>,
-    options?: CrudOptions
+    options?: ICrudOptions
   ): Promise<ApiAbstract<T>> {
-    if (!Crud.httpClient) {
-      throw new Error(
-        "HTTP client not initialized. Call Crud.setHttpClient() first."
-      );
-    }
-
+    const httpClient = this.getHttpClient();
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
     return this.executeRequest(() =>
-      Crud.httpClient!.delete<P, ApiAbstract<T>>(requestUrl, params, config)
+      httpClient.delete<P, ApiAbstract<T>>(requestUrl, params, config)
     );
   }
 
@@ -293,18 +298,13 @@ export class Crud implements ICrud {
    * // 下载用户列表
    * CRUD.download('user/export')
    */
-  public async download(url: string, options?: CrudOptions): Promise<void> {
-    if (!Crud.httpClient) {
-      throw new Error(
-        "HTTP client not initialized. Call Crud.setHttpClient() first."
-      );
-    }
-
+  public async download(url: string, options?: ICrudOptions): Promise<void> {
+    const httpClient = this.getHttpClient();
     const requestUrl = this.buildUrl(url + "/download", options);
     const config = this.getRequestConfig({ ...options, responseType: "blob" });
 
     const blob = await this.executeRequest(() =>
-      Crud.httpClient!.get<Blob, null>(requestUrl, null, config)
+      httpClient.get<Blob, null>(requestUrl, null, config)
     );
 
     downloadByData(blob, url + Date.now() + ".xls");
