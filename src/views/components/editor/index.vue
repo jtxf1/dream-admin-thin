@@ -25,7 +25,6 @@ const handleContentUpdate = (content: string) => {
   try {
     editorContent.value = content;
     // 这里可以处理实时获取到的编辑器内容
-    console.log("编辑器内容已更新：", content);
   } catch (error) {
     console.error("更新编辑器内容失败：", error);
   }

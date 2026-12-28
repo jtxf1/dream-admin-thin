@@ -36,7 +36,6 @@ function getRef() {
 }
 onMounted(() => {
   // 在这里编写页面加载后要执行的代码
-  console.log(newFormInline.value.deptCascader);
 });
 defineExpose({ getRef });
 </script>

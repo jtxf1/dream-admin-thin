@@ -51,7 +51,6 @@ onMounted(() => {
 
   // 默认的 message 事件
   eventSource.onmessage = (e: MessageEvent) => {
-    console.log(`[raw] ${e}`);
     try {
       const data: Monitor = JSON.parse(e.data) as Monitor; // 如果后端传 JSON，就解析
       monitorCPU.cpu = data.cpu;
@@ -76,7 +75,7 @@ onMounted(() => {
         cpuData.value.shift();
       }
     } catch {
-      console.log(`[raw] ${e.data}`);
+      console.error("解析 SSE 消息失败：", e.data);
     }
   };
 

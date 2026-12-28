@@ -53,7 +53,7 @@ export interface PureHttpError extends AxiosError {
   /** 错误类型 */
   errorType?: ErrorType;
   /** 增强错误类型 */
-  enhancedErrorType?: any;
+  enhancedErrorType?: unknown;
   /** 业务错误码对象 */
   businessError?: BusinessError;
   /** 是否为取消请求 */
@@ -65,13 +65,13 @@ export interface PureHttpError extends AxiosError {
 /**
  * 自定义HTTP响应对象
  */
-export interface PureHttpResponse<T = any> {
+export interface PureHttpResponse<T = unknown> {
   data: T;
   status: number;
   statusText: string;
-  headers: any;
+  headers: Record<string, unknown>;
   config: PureHttpRequestConfig;
-  request?: any;
+  request?: unknown;
 }
 
 /**

@@ -19,26 +19,24 @@ const props = defineProps({
 
 const inputValue = defineModel({ type: String });
 
-const searchVal = ref();
-const animatesList = ref(animates);
-const copyAnimatesList = cloneDeep(animatesList);
+const searchVal = ref<string>();
+const animatesList = ref<string[]>(animates);
+const copyAnimatesList = ref<string[]>(cloneDeep(animates));
 
-const animateClass = computed(() => {
-  return [
-    "mt-1",
-    "flex",
-    "border",
-    "w-[130px]",
-    "h-[100px]",
-    "items-center",
-    "cursor-pointer",
-    "transition-all",
-    "justify-center",
-    "border-[#e5e7eb]",
-    "hover:text-primary",
-    "hover:duration-[700ms]"
-  ];
-});
+const animateClass: string[] = [
+  "mt-1",
+  "flex",
+  "border",
+  "w-[130px]",
+  "h-25",
+  "items-center",
+  "cursor-pointer",
+  "transition-all",
+  "justify-center",
+  "border-[#e5e7eb]",
+  "hover:text-primary",
+  "hover:duration-700"
+];
 
 const animateStyle = computed(
   () => (i: string) =>
@@ -58,15 +56,15 @@ function onClear() {
   inputValue.value = "";
 }
 
-function filterMethod(value: any) {
+function filterMethod(value: string) {
   searchVal.value = value;
-  animatesList.value = copyAnimatesList.value.filter((i: string | any[]) =>
+  animatesList.value = copyAnimatesList.value.filter((i: string) =>
     i.includes(value)
   );
 }
 
-const animateMap = ref({});
-function onMouseEnter(index: string | number) {
+const animateMap = ref<Record<number, { loading: boolean }>>({});
+function onMouseEnter(index: number) {
   animateMap.value[index] = animateMap.value[index]?.loading
     ? Object.assign({}, animateMap.value[index], {
         loading: false

@@ -37,7 +37,6 @@ const submitForm = formEl => {
         file: validateForm.fileList.map(file => ({ raw: file.raw }))[0], // file 文件
         id: newFormInline.value.id // 别的字段
       });
-      console.log(formData);
 
       formUpload(formData, "localStorage?name=" + validateForm.name)
         .then(success => {

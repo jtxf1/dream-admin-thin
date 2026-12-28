@@ -79,7 +79,7 @@ export function useHistory(formInline) {
       message(t("common.messages.fetchFailed"), {
         type: "error"
       });
-      console.log(error.message);
+      console.error(error.message);
     } finally {
       loading.value = false;
     }
@@ -148,7 +148,7 @@ export function useHistory(formInline) {
       message(t("common.messages.exportFailed"), {
         type: "error"
       });
-      console.log(error.message);
+      console.error(error.message);
     }
   };
   /**

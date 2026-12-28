@@ -26,7 +26,6 @@ export default defineComponent({
      * @param e - 消息事件
      */
     const handleMessageEvent = (e: MessageEvent) => {
-      console.log(`[raw] ${e}`);
       try {
         const data = JSON.parse(e.data); // 解析 JSON 数据
         messages.value.push(`[message] ${JSON.stringify(data)}`);
@@ -93,7 +92,6 @@ export default defineComponent({
         // 监听 heartbeat 事件
         eventSource.addEventListener("heartbeat", handleHeartbeatEvent);
 
-        console.log("SSE 连接已建立");
         messages.value.push(`[info] ${t("components.sse.connected")}`);
       } catch (error) {
         console.error("SSE 连接失败：", error);
@@ -117,7 +115,6 @@ export default defineComponent({
         try {
           eventSource.close();
           eventSource = null;
-          console.log("SSE 连接已关闭");
         } catch (error) {
           console.error("关闭 SSE 连接失败：", error);
         }

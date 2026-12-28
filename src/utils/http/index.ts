@@ -55,12 +55,12 @@ const defaultConfig: AxiosRequestConfig = {
   },
   // 数组格式参数序列化（https://github.com/axios/axios/issues/5142）
   paramsSerializer: {
-    serialize: (params: Record<string, any>) => {
+    serialize: (params: Record<string, unknown>) => {
       const arr: string[] = [];
       Object.keys(params).forEach(key => {
         if (params[key] !== undefined && params[key] !== null) {
           arr.push(
-            `${encodeURIComponent(key)}=${encodeURIComponent(params[key])}`
+            `${encodeURIComponent(key)}=${encodeURIComponent(String(params[key]))}`
           );
         }
       });
@@ -80,11 +80,20 @@ class PureHttp {
   /** 防抖请求映射表 */
   private static debounceMap: Map<
     string,
-    DebounceFunction<() => Promise<any>>
+    DebounceFunction<() => Promise<unknown>>
   > = new Map();
 
   /** 进行中的请求映射表（用于请求合并） */
-  private static pendingRequests: Map<string, Promise<any>> = new Map();
+  private static pendingRequests: Map<string, Promise<unknown>> = new Map();
+
+  /**
+   * 发送请求并按响应拦截器约定返回业务数据类型
+   * Axios 的 request 泛型返回 AxiosResponse，而项目响应拦截器已解包为 response.data，
+   * 此处集中封装类型转换，避免调用处散落 any 断言。
+   */
+  private static requestWithType<T>(config: PureHttpRequestConfig): Promise<T> {
+    return PureHttp.axiosInstance.request(config) as unknown as Promise<T>;
+  }
 
   /** 全局防抖开关 */
   private static globalDebounceEnabled = true;
@@ -198,9 +207,7 @@ class PureHttp {
     }
 
     // 直接执行请求，不使用防抖
-    const requestPromise = PureHttp.axiosInstance.request<any, any>(
-      config
-    ) as unknown as Promise<T>;
+    const requestPromise = PureHttp.requestWithType<T>(config);
 
     requestPromise
       .then(() => {})
@@ -242,9 +249,7 @@ class PureHttp {
     // 创建新的防抖函数
     const debouncedRequest = debounce((): Promise<T> => {
       // 执行实际请求
-      const requestPromise = PureHttp.axiosInstance.request<any, any>(
-        config
-      ) as unknown as Promise<T>;
+      const requestPromise = PureHttp.requestWithType<T>(config);
 
       // 请求完成后处理
       requestPromise

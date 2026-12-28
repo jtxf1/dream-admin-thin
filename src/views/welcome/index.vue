@@ -60,11 +60,7 @@ onMounted(() => {
       Authorization: getToken().accessToken
     },
     body: JSON.stringify({ topic: "news" }),
-    onMessage: msg => {
-      console.log("收到消息:", msg);
-    },
     onOpen: () => {
-      console.log("连接打开");
       sseStore.setConnectionStatus(true);
     },
     onError: err => console.error("SSE错误", err)
@@ -98,14 +94,6 @@ onMounted(() => {
       }
     },
     { deep: true }
-  );
-
-  // 监听连接状态变化
-  watch(
-    () => sseStore.isConnected,
-    isConnected => {
-      console.log("SSE 连接状态:", isConnected ? "已连接" : "已断开");
-    }
   );
 });
 </script>

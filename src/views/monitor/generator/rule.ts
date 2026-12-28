@@ -2,9 +2,11 @@ import { reactive } from "vue";
 import type { FormRules } from "element-plus";
 import { $t, transformI18n } from "@/plugins/i18n";
 
+type RuleCallback = (error?: Error) => void;
+
 const createRequiredRule = (messageKey: string) => ({
   required: true,
-  validator: (_rule: any, value: any, callback: any) => {
+  validator: (_rule: unknown, value: unknown, callback: RuleCallback) => {
     if (value === "" || value === null || value === undefined) {
       callback(new Error(transformI18n($t(messageKey))));
     } else {

@@ -1,0 +1,142 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+import type { IHttpClient } from "@/api/utils";
+
+const { downloadByDataMock } = vi.hoisted(() => ({
+  downloadByDataMock: vi.fn()
+}));
+
+vi.mock("@pureadmin/utils", () => ({
+  downloadByData: downloadByDataMock
+}));
+
+import {
+  CRUD,
+  baseUrlApi,
+  baseUrlAuth,
+  baseUrlAvatar,
+  baseUrlHello,
+  removeUrlPrefix,
+  setHttpClient
+} from "@/api/utils";
+
+function createMockHttpClient() {
+  return {
+    get: vi.fn(),
+    post: vi.fn(),
+    put: vi.fn(),
+    delete: vi.fn()
+  };
+}
+
+let httpClient: ReturnType<typeof createMockHttpClient>;
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  httpClient = createMockHttpClient();
+  setHttpClient(httpClient as unknown as IHttpClient);
+});
+
+describe("URL 工具函数", () => {
+  it("拼接各业务前缀", () => {
+    expect(baseUrlApi("users")).toBe("/api/users");
+    expect(baseUrlAuth("login")).toBe("/auth/login");
+    expect(baseUrlAvatar("avatar.png")).toBe("/avatar/avatar.png");
+    expect(baseUrlHello("https://free.picui.cn/a.png")).toBe("/hello/a.png");
+  });
+
+  it("移除已知前缀并保留未知路径", () => {
+    expect(removeUrlPrefix("https://free.picui.cn/a.png")).toBe("a.png");
+    expect(removeUrlPrefix("D:/eladmin/a.png")).toBe("/a.png");
+    expect(removeUrlPrefix("https://example.com/a.png")).toBe(
+      "https://example.com/a.png"
+    );
+    expect(removeUrlPrefix("")).toBe("");
+  });
+});
+
+describe("CRUD 封装", () => {
+  it("get 按默认前缀发起请求并返回结果", async () => {
+    const response = {
+      status: 200,
+      data: { content: [], totalElements: 0 }
+    };
+    httpClient.get.mockResolvedValue(response);
+
+    const result = await CRUD.get("users", { params: { page: 0 } });
+
+    expect(result).toBe(response);
+    expect(httpClient.get).toHaveBeenCalledWith(
+      "/api/users",
+      { params: { page: 0 } },
+      expect.any(Object)
+    );
+  });
+
+  it("get 支持自定义 baseUrl", async () => {
+    httpClient.get.mockResolvedValue({ status: 200, data: {} });
+
+    await CRUD.get("users", undefined, { baseUrl: "/custom" });
+
+    expect(httpClient.get).toHaveBeenCalledWith(
+      "/custom/users",
+      undefined,
+      expect.any(Object)
+    );
+  });
+
+  it("post、put、delete 按对应方法发起请求", async () => {
+    httpClient.post.mockResolvedValue({ status: 200, data: {} });
+    httpClient.put.mockResolvedValue({ status: 200, data: {} });
+    httpClient.delete.mockResolvedValue({ status: 200, data: {} });
+
+    await CRUD.post("users", { data: { name: "test" } });
+    await CRUD.put("users/1", { data: { name: "test" } });
+    await CRUD.delete("users", { data: [1, 2] });
+
+    expect(httpClient.post).toHaveBeenCalledWith(
+      "/api/users",
+      { data: { name: "test" } },
+      expect.any(Object)
+    );
+    expect(httpClient.put).toHaveBeenCalledWith(
+      "/api/users/1",
+      { data: { name: "test" } },
+      expect.any(Object)
+    );
+    expect(httpClient.delete).toHaveBeenCalledWith(
+      "/api/users",
+      { data: [1, 2] },
+      expect.any(Object)
+    );
+  });
+
+  it("download 以 blob 方式请求并触发文件下载", async () => {
+    const blob = new Blob(["test"]);
+    httpClient.get.mockResolvedValue(blob);
+
+    await CRUD.download("users");
+
+    expect(httpClient.get).toHaveBeenCalledWith(
+      "/api/users/download",
+      null,
+      expect.objectContaining({ responseType: "blob" })
+    );
+    expect(downloadByDataMock).toHaveBeenCalledWith(
+      blob,
+      expect.stringMatching(/^users\d+\.xls$/)
+    );
+  });
+
+  it("请求失败时向上抛出原始错误", async () => {
+    const error = new Error("请求失败");
+    httpClient.get.mockRejectedValue(error);
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+
+    await expect(CRUD.get("users")).rejects.toThrow("请求失败");
+    expect(consoleErrorSpy).toHaveBeenCalled();
+
+    consoleErrorSpy.mockRestore();
+  });
+});

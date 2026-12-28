@@ -8,11 +8,13 @@ export const REGEXP_PWD =
   /^[0-9a-zA-Z!@#$%^&*()_+\-=\[\]{};':"\\|,.<>/?]{6,18}$/;
 export const REGEXP_USERNAME = /^[a-zA-Z0-9_]{3,20}$/;
 
+type RuleCallback = (error?: Error) => void;
+
 const createRequiredValidator = (
   messageKey: string,
   trigger: string = "blur"
 ) => ({
-  validator: (_rule: any, value: string, callback: any) => {
+  validator: (_rule: unknown, value: string, callback: RuleCallback) => {
     if (value === "") {
       callback(new Error(transformI18n($t(messageKey))));
     } else {
@@ -23,7 +25,7 @@ const createRequiredValidator = (
 });
 
 const createUsernameValidator = () => ({
-  validator: (_rule: any, value: string, callback: any) => {
+  validator: (_rule: unknown, value: string, callback: RuleCallback) => {
     if (value === "") {
       callback(new Error(transformI18n($t("login.usernameReg"))));
     } else if (!REGEXP_USERNAME.test(value)) {
@@ -36,7 +38,7 @@ const createUsernameValidator = () => ({
 });
 
 const createPhoneValidator = (trigger: string = "blur") => ({
-  validator: (_rule: any, value: string, callback: any) => {
+  validator: (_rule: unknown, value: string, callback: RuleCallback) => {
     if (value === "") {
       callback(new Error(transformI18n($t("login.phoneReg"))));
     } else if (!isPhone(value)) {
@@ -53,7 +55,7 @@ const createPasswordValidator = (
   ruleMessageKey: string,
   trigger: string = "blur"
 ) => ({
-  validator: (_rule: any, value: string, callback: any) => {
+  validator: (_rule: unknown, value: string, callback: RuleCallback) => {
     if (value === "") {
       callback(new Error(transformI18n($t(emptyMessageKey))));
     } else if (!REGEXP_PWD.test(value)) {
@@ -69,7 +71,7 @@ const createVerifyCodeValidator = (
   requireSix = false,
   trigger: string = "blur"
 ) => ({
-  validator: (_rule: any, value: string, callback: any) => {
+  validator: (_rule: unknown, value: string, callback: RuleCallback) => {
     if (value === "") {
       callback(new Error(transformI18n($t("login.verifyCodeReg"))));
     } else if (requireSix && !REGEXP_SIX.test(value)) {
@@ -82,7 +84,12 @@ const createVerifyCodeValidator = (
 });
 
 const createRepeatPasswordValidator = (trigger: string = "blur") => ({
-  validator: (_rule: any, value: string, callback: any, form: any) => {
+  validator: (
+    _rule: unknown,
+    value: string,
+    callback: RuleCallback,
+    form: Record<string, unknown>
+  ) => {
     if (value === "") {
       callback(new Error(transformI18n($t("login.passwordSureReg"))));
     } else if (form.password !== value) {
@@ -120,7 +127,7 @@ const updateRules = reactive<FormRules>({
 const loginRulesRealTime = reactive<FormRules>({
   username: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.usernameReg"))));
         } else if (!REGEXP_USERNAME.test(value)) {
@@ -134,7 +141,7 @@ const loginRulesRealTime = reactive<FormRules>({
   ],
   password: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.passwordReg"))));
         } else if (!REGEXP_PWD.test(value)) {
@@ -148,7 +155,7 @@ const loginRulesRealTime = reactive<FormRules>({
   ],
   verifyCode: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.verifyCodeReg"))));
         } else {
@@ -164,7 +171,7 @@ const loginRulesRealTime = reactive<FormRules>({
 const registerRules = reactive<FormRules>({
   username: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.usernameReg"))));
         } else if (!REGEXP_USERNAME.test(value)) {
@@ -188,7 +195,7 @@ const registerRules = reactive<FormRules>({
 const registerRulesRealTime = reactive<FormRules>({
   username: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.usernameReg"))));
         } else if (!REGEXP_USERNAME.test(value)) {
@@ -202,7 +209,7 @@ const registerRulesRealTime = reactive<FormRules>({
   ],
   phone: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.phoneReg"))));
         } else if (!isPhone(value)) {
@@ -216,7 +223,7 @@ const registerRulesRealTime = reactive<FormRules>({
   ],
   verifyCode: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.verifyCodeReg"))));
         } else if (!REGEXP_SIX.test(value)) {
@@ -230,7 +237,7 @@ const registerRulesRealTime = reactive<FormRules>({
   ],
   password: [
     {
-      validator: (_rule: any, value: string, callback: any) => {
+      validator: (_rule: unknown, value: string, callback: RuleCallback) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.passwordReg"))));
         } else if (!REGEXP_PWD.test(value)) {
@@ -244,7 +251,12 @@ const registerRulesRealTime = reactive<FormRules>({
   ],
   repeatPassword: [
     {
-      validator: (_rule: any, value: string, callback: any, form: any) => {
+      validator: (
+        _rule: unknown,
+        value: string,
+        callback: RuleCallback,
+        form: Record<string, unknown>
+      ) => {
         if (value === "") {
           callback(new Error(transformI18n($t("login.passwordSureReg"))));
         } else if (form.password !== value) {
