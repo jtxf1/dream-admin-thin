@@ -84,6 +84,35 @@ describe("useCrudTable", () => {
     expect(table.loading.value).toBe(false);
   });
 
+  it("并发 onSearch 只保留最后一次结果，避免列表数据叠加", async () => {
+    let resolveFirst: (value: unknown) => void;
+    let resolveSecond: (value: unknown) => void;
+    const first = new Promise(resolve => (resolveFirst = resolve));
+    const second = new Promise(resolve => (resolveSecond = resolve));
+    crudMock.get.mockReturnValueOnce(first).mockReturnValueOnce(second);
+    const table = setup();
+
+    const p1 = table.onSearch();
+    const p2 = table.onSearch();
+    expect(crudMock.get).toHaveBeenCalledTimes(2);
+
+    // 后发请求先返回
+    resolveSecond({
+      data: { content: [{ id: 2, name: "second" }], totalElements: 1 }
+    });
+    await p2;
+    expect(table.dataList).toEqual([{ id: 2, name: "second" }]);
+
+    // 过期请求后返回，不得再 push 覆盖
+    resolveFirst({
+      data: { content: [{ id: 1, name: "first" }], totalElements: 1 }
+    });
+    await p1;
+    expect(table.dataList).toEqual([{ id: 2, name: "second" }]);
+    expect(table.pagination.total).toBe(1);
+    expect(table.loading.value).toBe(false);
+  });
+
   it("分页事件同步查询条件并重新请求", async () => {
     const table = setup();
     crudMock.get.mockClear();

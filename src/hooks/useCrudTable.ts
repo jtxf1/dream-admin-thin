@@ -114,7 +114,12 @@ export function useCrudTable<
     options.deleter ??
     ((ids: Array<number | string>) => CRUD.delete(options.url, { data: ids }));
 
+  let searchSeq = 0;
+
   async function onSearch(): Promise<void> {
+    // 仅最后一次查询的结果可以写入 dataList，
+    // 防止并发查询（如搜索被重复触发）把多批数据叠加成重复列表
+    const seq = ++searchSeq;
     loading.value = true;
     dataList.splice(0, dataList.length);
     try {
@@ -122,18 +127,20 @@ export function useCrudTable<
         ? options.buildParams(formQuery, pagination)
         : formQuery;
       const res = await fetcher({ params });
+      if (seq !== searchSeq) return;
       const page = res?.data as Page<TRow> | undefined;
       pagination.total = page?.totalElements ?? 0;
       if (Array.isArray(page?.content)) {
         dataList.push(...page.content);
       }
     } catch (error) {
+      if (seq !== searchSeq) return;
       message(options.fetchFailedText ?? t("common.messages.fetchFailed"), {
         type: "error"
       });
       console.error(error);
     } finally {
-      loading.value = false;
+      if (seq === searchSeq) loading.value = false;
     }
   }
 

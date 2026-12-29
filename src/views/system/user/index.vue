@@ -164,10 +164,14 @@ const handleResetForm = () => {
 };
 
 // 搜索时获取部门树选中值作为搜索条件
+// testClick 会 emit tree-select，由 onTreeSelect 统一触发一次查询；
+// 若此处再调用 onSearch 会发起两个并发请求，结果叠加导致列表出现重复数据
 const handleSearch = () => {
-  // 调用ReDeptTree组件的testClick方法来获取选中的值
-  treeRef.value?.testClick();
-  onSearch();
+  if (treeRef.value?.testClick) {
+    treeRef.value.testClick();
+  } else {
+    onSearch();
+  }
 };
 </script>
 
@@ -175,13 +179,13 @@ const handleSearch = () => {
   <div class="flex justify-between">
     <ReDeptTree
       ref="treeRef"
-      class="min-w-50 mr-2"
+      class="w-50 shrink-0 mr-2"
       :visible="false"
       :treeData="treeData"
       :treeLoading="treeLoading"
       @tree-select="onTreeSelect"
     />
-    <div class="w-[calc(100%-200px)]">
+    <div class="flex-1 min-w-0">
       <ReCrudTablePage
         ref="tableRef"
         :title="t('pages.system.user.title')"
@@ -195,7 +199,6 @@ const handleSearch = () => {
         :batch-actions="batchActions"
         :row-operations="rowOperations"
         :selected-count="multipleSelection.length"
-        :table-props="{ showOverflowTooltip: false }"
         @search="handleSearch"
         @reset="handleResetForm"
         @refresh="onSearch"

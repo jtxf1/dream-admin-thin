@@ -69,7 +69,11 @@ const searchFields = computed<SearchFormField[]>(() => [
       @search="onSearch"
     >
       <template #actions>
-        <el-button :icon="useRenderIcon(Refresh)" @click="exportClick()">
+        <el-button
+          size="default"
+          :icon="useRenderIcon(Refresh)"
+          @click="exportClick()"
+        >
           {{ t("pages.system.jobs.actions.export") }}
         </el-button>
       </template>
@@ -87,6 +91,11 @@ const searchFields = computed<SearchFormField[]>(() => [
       :columns="columns"
       :pagination="pagination"
       showOverflowTooltip
+      :tooltip-options="{
+        placement: 'top',
+        showAfter: 0,
+        popperClass: 'table-cell-tooltip'
+      }"
       default-expand-all
       :header-cell-style="{
         background: 'var(--el-fill-color-light)',

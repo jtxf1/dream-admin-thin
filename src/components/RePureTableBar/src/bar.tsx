@@ -276,7 +276,7 @@ export default defineComponent({
             )}
             <div class="flex items-center justify-around">
               {slots?.buttons ? (
-                <div class="flex mr-4">{slots.buttons()}</div>
+                <div class="table-button-group mr-4">{slots.buttons()}</div>
               ) : null}
               {props.tableRef?.size ? (
                 <>

@@ -101,6 +101,7 @@ defineExpose({ getRef });
         <template #buttons>
           <el-button
             type="info"
+            size="default"
             :icon="useRenderIcon(Refresh)"
             @click="syncCode([getParameter.id.toString()])"
           >
@@ -108,6 +109,7 @@ defineExpose({ getRef });
           </el-button>
           <el-button
             type="primary"
+            size="default"
             :icon="useRenderIcon(Select)"
             @click="saveCode"
           >
@@ -115,6 +117,7 @@ defineExpose({ getRef });
           </el-button>
           <el-button
             type="warning"
+            size="default"
             :icon="useRenderIcon(Finished)"
             @click="generateCode"
           >
@@ -129,6 +132,11 @@ defineExpose({ getRef });
             :adaptiveConfig="{ offsetBottom: 32 }"
             align-whole="center"
             showOverflowTooltip
+            :tooltip-options="{
+              placement: 'top',
+              showAfter: 0,
+              popperClass: 'table-cell-tooltip'
+            }"
             table-layout="auto"
             :default-expand-all="false"
             :selectOnIndeterminate="false"

@@ -340,23 +340,28 @@ export function useUser() {
   const columns = computed<TableColumnList>(() => [
     {
       label: t("pages.system.user.fields.action"),
-      prop: "description"
+      prop: "description",
+      minWidth: 140
     },
     {
       label: "IP",
-      prop: "requestIp"
+      prop: "requestIp",
+      minWidth: 120
     },
     {
       label: t("pages.system.user.fields.ipSource"),
-      prop: "address"
+      prop: "address",
+      minWidth: 120
     },
     {
       label: t("pages.system.user.fields.browser"),
-      prop: "browser"
+      prop: "browser",
+      minWidth: 120
     },
     {
       label: t("pages.system.user.fields.time"),
       prop: "time",
+      minWidth: 100,
       cellRenderer: scope => (
         <el-text
           type={
@@ -373,7 +378,8 @@ export function useUser() {
     },
     {
       label: t("common.createDate"),
-      prop: "createTime"
+      prop: "createTime",
+      minWidth: 160
     }
   ]);
 

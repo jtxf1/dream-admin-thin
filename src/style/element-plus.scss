@@ -20,6 +20,41 @@
   margin-left: 2px !important;
 }
 
+/**
+ * 表格单元格文本统一截断规范：单行、超宽显示省略号，
+ * 完整文本由 el-table 的 showOverflowTooltip 在悬停时展示。
+ */
+.table-cell-text {
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  vertical-align: middle;
+  white-space: nowrap;
+}
+
+/* 表格单元格溢出提示气泡：超长文本换行完整展示，避免在窄屏下横向溢出 */
+.table-cell-tooltip {
+  max-width: 480px;
+  overflow-wrap: break-word;
+}
+
+/**
+ * 表格相关区域（工具栏、批量操作、操作列、搜索表单）按钮组的统一布局规范：
+ * 统一 8px 间距、垂直居中、允许换行，并覆盖 Element Plus 相邻按钮默认的
+ * 12px 左边距，保证任意按钮组合下的间距与对齐完全一致。
+ */
+.table-button-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+
+  .el-button + .el-button {
+    margin-left: 0;
+  }
+}
+
 /* 自定义 popover 的类名 */
 .pure-popper {
   padding: 0 !important;

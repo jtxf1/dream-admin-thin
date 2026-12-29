@@ -36,6 +36,13 @@ const tableBindings = computed(() => ({
   adaptive: true,
   adaptiveConfig: { offsetBottom: 108 },
   showOverflowTooltip: true,
+  // 单元格文本溢出时以省略号截断，悬停由表格气泡展示完整文本；
+  // 限制气泡最大宽度并允许换行，避免超长文本在窄屏下横向溢出
+  tooltipOptions: {
+    placement: "top" as const,
+    showAfter: 0,
+    popperClass: "table-cell-tooltip"
+  },
   headerCellStyle: {
     background: "var(--el-fill-color-light)",
     color: "var(--el-text-color-primary)"

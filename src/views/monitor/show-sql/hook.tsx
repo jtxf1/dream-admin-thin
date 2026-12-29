@@ -88,9 +88,10 @@ export function useSql() {
     {
       label: "sql",
       prop: "sqlText",
-      minWidth: 70,
+      minWidth: 180,
       cellRenderer: ({ row, props }) => (
         <el-link
+          class="table-cell-text"
           type="warning"
           size={props.size}
           effect="dark"

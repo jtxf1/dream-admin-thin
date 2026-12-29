@@ -53,22 +53,23 @@ export function useStorage() {
     {
       label: t("pages.sysTools.storage.fields.name"),
       prop: "name",
-      minWidth: 70,
+      minWidth: 120,
       cellRenderer: scope => (
-        <el-tooltip
-          class="box-item"
-          effect="dark"
-          content={scope.row.path}
-          placement="top"
+        // 文本超出列宽时截断显示省略号，完整名称由表格的
+        // showOverflowTooltip 在悬停时展示，链接地址保持不变
+        <el-link
+          class="table-cell-text"
+          href={scope.row.path}
+          type="primary"
+          target="_blank"
         >
-          <el-link href={scope.row.path} type="primary" target="_blank">
-            {scope.row.name}
-          </el-link>
-        </el-tooltip>
+          {scope.row.name}
+        </el-link>
       )
     },
     {
       label: t("pages.sysTools.storage.fields.image"),
+      minWidth: 100,
       slot: "image"
     },
     {

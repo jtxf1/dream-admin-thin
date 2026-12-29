@@ -158,6 +158,11 @@ const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
           :pagination="pagination"
           :paginationSmall="size === 'small' ? true : false"
           showOverflowTooltip
+          :tooltip-options="{
+            placement: 'top',
+            showAfter: 0,
+            popperClass: 'table-cell-tooltip'
+          }"
           default-expand-all
           :header-cell-style="{
             background: 'var(--el-fill-color-light)',

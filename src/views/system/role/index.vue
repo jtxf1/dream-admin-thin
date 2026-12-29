@@ -104,7 +104,7 @@ const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
 <template>
   <div class="flex justify-between">
     <ReCrudTablePage
-      class="w-[calc(90%-180px)]"
+      class="flex-1 min-w-0"
       :title="t('pages.system.role.title')"
       :search-fields="searchFields"
       :search-model="formQuery"
@@ -129,7 +129,7 @@ const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
     <ReDeptTree
       v-model:currentRow="currentRow"
       v-model:deptId="parentId"
-      class="w-[calc(25%-180px)]"
+      class="w-50 shrink-0 ml-2"
       :treeData="treeData"
       :treeLoading="treeLoading"
       @tree-select="onTreeSelect"

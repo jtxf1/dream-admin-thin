@@ -21,6 +21,7 @@ const handleExport = (format: string) => {
   <el-dropdown trigger="click">
     <el-button
       type="info"
+      size="default"
       :icon="useRenderIcon('solar:upload-bold')"
       :loading="loading"
     >

@@ -78,22 +78,26 @@ const handleReset = () => {
       </slot>
     </el-form-item>
     <el-form-item>
-      <el-button
-        type="primary"
-        :icon="useRenderIcon(Search)"
-        :loading="loading"
-        @click="handleSearch"
-      >
-        {{ t("common.search") }}
-      </el-button>
-      <el-button
-        v-if="props.showReset"
-        :icon="useRenderIcon(Refresh)"
-        @click="handleReset"
-      >
-        {{ t("common.reset") }}
-      </el-button>
-      <slot name="actions" :model="model" />
+      <div class="table-button-group">
+        <el-button
+          type="primary"
+          size="default"
+          :icon="useRenderIcon(Search)"
+          :loading="loading"
+          @click="handleSearch"
+        >
+          {{ t("common.search") }}
+        </el-button>
+        <el-button
+          v-if="props.showReset"
+          size="default"
+          :icon="useRenderIcon(Refresh)"
+          @click="handleReset"
+        >
+          {{ t("common.reset") }}
+        </el-button>
+        <slot name="actions" :model="model" />
+      </div>
     </el-form-item>
   </el-form>
 </template>

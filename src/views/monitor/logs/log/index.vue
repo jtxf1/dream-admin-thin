@@ -67,7 +67,6 @@ const searchFields = computed<SearchFormField[]>(() => [
     :columns="columns"
     :data="dataList"
     :pagination="pagination"
-    :table-props="{ showOverflowTooltip: false }"
     @search="onSearch"
     @reset="resetForm()"
     @refresh="onSearch"
@@ -86,18 +85,16 @@ const searchFields = computed<SearchFormField[]>(() => [
       />
     </template>
     <template #buttons>
-      <div class="mr-3">
-        <el-popconfirm
-          :title="t('pages.monitor.log.messages.clearConfirm')"
-          @confirm="clearAll"
-        >
-          <template #reference>
-            <el-button type="danger" :icon="useRenderIcon(Delete)">
-              {{ t("pages.monitor.log.actions.clearLog") }}
-            </el-button>
-          </template>
-        </el-popconfirm>
-      </div>
+      <el-popconfirm
+        :title="t('pages.monitor.log.messages.clearConfirm')"
+        @confirm="clearAll"
+      >
+        <template #reference>
+          <el-button type="danger" size="default" :icon="useRenderIcon(Delete)">
+            {{ t("pages.monitor.log.actions.clearLog") }}
+          </el-button>
+        </template>
+      </el-popconfirm>
     </template>
     <template #expand="{ row }">
       <div class="m-4">

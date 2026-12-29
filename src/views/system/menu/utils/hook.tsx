@@ -113,6 +113,7 @@ export function useMenu() {
       label: t("pages.system.menu.fields.menuName"),
       prop: "title",
       align: "left",
+      minWidth: 160,
       cellRenderer: ({ row }) => (
         <>
           <span class="inline-block mr-1">
@@ -120,7 +121,7 @@ export function useMenu() {
               style: { paddingTop: "1px" }
             })}
           </span>
-          <span>{transformI18n(row.title)}</span>
+          <span class="table-cell-text">{transformI18n(row.title)}</span>
         </>
       )
     },
@@ -139,17 +140,20 @@ export function useMenu() {
     },
     {
       label: t("pages.system.menu.fields.routePath"),
-      prop: "path"
+      prop: "path",
+      minWidth: 120
     },
     {
       label: t("pages.system.menu.fields.componentPath"),
       prop: "component",
+      minWidth: 140,
       formatter: ({ path, component }) =>
         isAllEmpty(component) ? path : component
     },
     {
       label: t("pages.system.menu.fields.auths"),
-      prop: "auths"
+      prop: "auths",
+      minWidth: 100
     },
     {
       label: t("common.sort"),
@@ -165,7 +169,8 @@ export function useMenu() {
     },
     {
       label: t("common.createTime"),
-      prop: "createTime"
+      prop: "createTime",
+      minWidth: 160
     },
     {
       label: t("common.operation"),

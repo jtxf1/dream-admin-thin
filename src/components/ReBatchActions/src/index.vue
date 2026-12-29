@@ -27,13 +27,14 @@ const getConfirmMessage = (action: any) => {
 </script>
 
 <template>
-  <div class="flex flex-wrap gap-2">
+  <div class="table-button-group">
     <template v-for="action in actions" :key="action.action">
       <el-button
         v-if="!action.confirm"
         :type="action.type"
         :icon="action.icon ? useRenderIcon(action.icon) : undefined"
         :disabled="isDisabled(action)"
+        size="default"
         @click="handleBatchAction(action.action)"
       >
         {{ action.label }}
@@ -48,6 +49,7 @@ const getConfirmMessage = (action: any) => {
             :type="action.type"
             :icon="action.icon ? useRenderIcon(action.icon) : undefined"
             :disabled="isDisabled(action)"
+            size="default"
           >
             {{ action.label }}
           </el-button>

@@ -282,6 +282,14 @@ const handleSubmitImage = () => {
                 ref="tableRef"
                 adaptive
                 stripe
+                align-whole="center"
+                table-layout="auto"
+                showOverflowTooltip
+                :tooltip-options="{
+                  placement: 'top',
+                  showAfter: 0,
+                  popperClass: 'table-cell-tooltip'
+                }"
                 :loading="loading"
                 :data="dataList"
                 :columns="columns"

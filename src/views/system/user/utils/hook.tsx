@@ -1,5 +1,6 @@
 import "./reset.css";
 import editForm from "../form/index.vue";
+import { resolveStatusToggle } from "./status";
 import { ZxcvbnFactory } from "@zxcvbn-ts/core";
 const zxcvbn = new ZxcvbnFactory();
 import { handleTree } from "@/utils/tree";
@@ -309,7 +310,7 @@ export function useUser(tableRef: TableRef) {
     {
       label: t("common.operation"),
       fixed: "right",
-      width: 10,
+      minWidth: 200,
       slot: "operation"
     }
   ]);
@@ -407,52 +408,63 @@ export function useUser(tableRef: TableRef) {
     ];
   });
 
-  function onChange({ row, index }: { row: UserRow; index: number }) {
-    const originalEnabled = row.enabled;
-    const newEnabled = !originalEnabled;
+  async function onChange({ row, index }: { row: UserRow; index: number }) {
+    // el-switch 使用 v-model，触发 onChange 时 row.enabled 已被改写为切换后的目标值，
+    // 不能再取反，否则「激活/锁定」的提示文案与实际提交值都会相反
+    const { newEnabled, previousEnabled, actionKey } = resolveStatusToggle(
+      row.enabled
+    );
 
-    ElMessageBox.confirm(
-      t("pages.system.user.dialogs.statusConfirm", {
-        action: newEnabled ? t("common.active") : t("common.locked"),
-        name: row.username
-      }),
-      t("common.systemTip"),
-      {
-        confirmButtonText: t("common.ok"),
-        cancelButtonText: t("common.cancel"),
-        type: "warning",
-        dangerouslyUseHTMLString: true,
-        draggable: true
-      }
-    )
-      .then(() => {
+    try {
+      await ElMessageBox.confirm(
+        t("pages.system.user.dialogs.statusConfirm", {
+          action: t(actionKey),
+          name: row.username
+        }),
+        t("common.systemTip"),
+        {
+          confirmButtonText: t("common.ok"),
+          cancelButtonText: t("common.cancel"),
+          type: "warning",
+          dangerouslyUseHTMLString: true,
+          draggable: true
+        }
+      );
+
+      switchLoadMap.value[index] = Object.assign(
+        {},
+        switchLoadMap.value[index],
+        {
+          loading: true
+        }
+      );
+
+      try {
+        await User.edit({ ...row, enabled: newEnabled });
+        message(t("pages.system.user.messages.statusUpdateSuccess"), {
+          type: "success"
+        });
+        onSearch();
+      } catch (error) {
+        // 提交失败时恢复开关，避免界面与后端状态不一致
+        row.enabled = previousEnabled;
+        message(t("pages.system.user.messages.editUserFailed"), {
+          type: "error"
+        });
+        console.error("修改用户状态失败:", error);
+      } finally {
         switchLoadMap.value[index] = Object.assign(
           {},
           switchLoadMap.value[index],
           {
-            loading: true
+            loading: false
           }
         );
-
-        const updatedRow = { ...row, enabled: newEnabled };
-
-        User.edit(updatedRow).finally(() => {
-          switchLoadMap.value[index] = Object.assign(
-            {},
-            switchLoadMap.value[index],
-            {
-              loading: false
-            }
-          );
-          message(t("pages.system.user.messages.statusUpdateSuccess"), {
-            type: "success"
-          });
-          onSearch();
-        });
-      })
-      .catch(() => {
-        // 取消操作，不需要修改数据，因为我们没有直接修改原始数据
-      });
+      }
+    } catch {
+      // 取消操作：v-model 已直接改写 row.enabled，需恢复原状态
+      row.enabled = previousEnabled;
+    }
   }
 
   /** 取消选择 */
