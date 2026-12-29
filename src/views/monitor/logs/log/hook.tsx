@@ -109,7 +109,7 @@ export function useLog() {
       label: t("common.createTime"),
       prop: "createTime",
       minWidth: 180,
-      formatter: ({ loginTime }) => formatDateTime(loginTime)
+      formatter: ({ createTime }) => formatDateTime(createTime)
     },
     {
       label: t("pages.monitor.log.fields.exceptionDetail"),
