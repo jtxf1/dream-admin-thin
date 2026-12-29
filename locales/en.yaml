@@ -70,6 +70,7 @@ common:
     operationFailed: "Operation failed: {error}"
     unknownError: Unknown error
     saveSuccess: Saved successfully
+    tokenInvalid: "Your sign-in info is invalid. Please sign in again"
 language:
   zh: 简体中文
   en: English

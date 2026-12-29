@@ -17,8 +17,9 @@
 
 - `.env`：`VITE_PORT=8848`、`VITE_HIDE_HOME=false`。
 - `.env.development`：`ENV=development`、`VITE_PORT=8848`、`VITE_APP_BASE_API=http://localhost:8888/`、`VITE_APP_WS_API=ws://localhost:8888/`、`VITE_PUBLIC_PATH=/`、`VITE_ROUTER_HISTORY=hash`、`VUE_CLI_BABEL_TRANSPILE_MODULES=true`。
-- 仓库当前没有 `.env.production` / `.env.staging` 文件；未配置的变量由 `build/utils.ts` 的 `wrapperEnv()` 提供默认值：`VITE_PORT=8848`、`VITE_PUBLIC_PATH=""`、`VITE_ROUTER_HISTORY=""`、`VITE_CDN=false`、`VITE_HIDE_HOME="false"`、`VITE_COMPRESSION="both-clear"`、`VITE_APP_BASE_API="http://localhost:8888/"`、`VITE_APP_WS_API="ws://localhost:8888/"`。
-- `ViteEnv` 字段（`types/global.d.ts`）：`VITE_PORT`、`VITE_PUBLIC_PATH`、`VITE_ROUTER_HISTORY`、`VITE_CDN`、`VITE_HIDE_HOME`、`VITE_COMPRESSION`、`VITE_APP_BASE_API`、`VITE_APP_WS_API`。新增环境变量需同时更新 `ViteEnv` 与 `wrapperEnv()` 默认值。
+- 仓库当前没有 `.env.production` / `.env.staging` 文件；未配置的变量由 `build/utils.ts` 的 `wrapperEnv()` 提供默认值：`VITE_PORT=8848`、`VITE_PUBLIC_PATH=""`、`VITE_ROUTER_HISTORY=""`、`VITE_CDN=false`、`VITE_HIDE_HOME="false"`、`VITE_COMPRESSION="both-clear"`、`VITE_APP_BASE_API="http://localhost:8888/"`、`VITE_APP_WS_API="ws://localhost:8888/"`、`VITE_PERFORMANCE_REPORT_URL=""`。
+- `ViteEnv` 字段（`types/global.d.ts`）：`VITE_PORT`、`VITE_PUBLIC_PATH`、`VITE_ROUTER_HISTORY`、`VITE_CDN`、`VITE_HIDE_HOME`、`VITE_COMPRESSION`、`VITE_APP_BASE_API`、`VITE_APP_WS_API`、`VITE_PERFORMANCE_REPORT_URL`。新增环境变量需同时更新 `ViteEnv` 与 `wrapperEnv()` 默认值。
+- `VITE_PERFORMANCE_REPORT_URL`：性能指标上报地址，默认空（不发起请求）；配置后 `src/utils/performance` 会以 POST 上报 `PerformanceMetrics`（附 `url`、`timestamp`），并按 30 秒最小间隔合并 Observer 多次回调；`src/main.ts` 挂载 `initPerformanceMonitoring()`。
 - 别名：`@` → `src`，`@build` → `build`。
 - 开发代理（`vite.config.ts`，target 基于 `VITE_APP_BASE_API`）：
   - `/api` → `${VITE_APP_BASE_API}api`，去掉 `/api` 前缀；
@@ -73,7 +74,7 @@ dream-admin-thin/
 - Store：`src/store/modules/*.ts`，实际 id 为 `pure-app`、`pure-epTheme`、`loading`、`pure-multiTags`、`pure-permission`、`pure-setting`、`sse`、`pure-user`；各模块导出 `useXxxStoreHook()`，底层通过 `src/store/utils.ts` 的 `store` 创建，全局实例在 `src/store/index.ts` 注册。新增模块通常沿用 `pure-xxx` 命名与 `useXxxStoreHook` 导出（现有 `loading`、`sse` 为例外）。
 - 路由：`src/router/modules/*.ts` 由 `import.meta.glob(["./modules/**/*.ts", "!./modules/**/remaining.ts"])` 自动收集；`remaining.ts` 不参与菜单；`src/router/enums.ts` 提供 `RouteRank`。
 - 指令：`src/directives/` 自动注册 `v-auth`、`v-perms`、`v-copy`、`v-longpress`、`v-optimize`、`v-ripple`。
-- 工具：`src/utils/` 含 `http/`（Axios 封装与拦截器）、`errorHandling/`、`auth.ts`、`tree.ts`、`theme.ts`、`message.ts`、`date.ts`（含 `getPickerShortcuts`）、`download.ts`（`downloadBlob`）、`formRules.ts`（`requiredRule`、`lengthRule`）、`tableColumns.tsx`（`createIndexMethod`、`createSelectionColumn`、`createOperationColumn`）、`exportUtil.ts`、`exportErrorHandler.ts`、`rsaEncrypt.ts`、`formValidator.ts`、`validators/`、`tableHeightOptimizer.ts`、`progress/` 等。
+- 工具：`src/utils/` 含 `http/`（Axios 封装与拦截器）、`errorHandling/`、`auth.ts`、`tree.ts`、`theme.ts`、`message.ts`、`date.ts`（含 `getPickerShortcuts`）、`download.ts`（`downloadBlob`）、`formRules.ts`（`requiredRule`、`lengthRule`）、`tableColumns.tsx`（`createIndexMethod`、`createSelectionColumn`、`createOperationColumn`）、`exportUtil.ts`、`exportErrorHandler.ts`、`rsaEncrypt.ts`、`formValidator.ts`、`validators/`、`tableHeightOptimizer.ts`、`performance/`（`initPerformanceMonitoring`、`reportPerformanceMetrics`）、`progress/` 等。
 - 国际化：`locales/zh-CN.yaml`、`locales/en.yaml`，新增菜单/按钮/提示文案必须同步两份文件。
 - 全局类型：`types/*.d.ts`（`global.d.ts`、`router.d.ts`、`global-components.d.ts`、`directives.d.ts`、`index.d.ts`、`shims-tsx.d.ts`、`shims-vue.d.ts`），无需手动 import。
 - Mock：仅 `mock/asyncRoutes.ts`，`defineFakeRoute` 返回 `{ success: true, data: [] }`，不要假设存在完整业务 mock 数据。
@@ -110,6 +111,7 @@ dream-admin-thin/
 - 验证码：`/auth/code` 返回 `{ uuid, img }`；登录页使用 `ReImageVerify`（`useImageVerify` 的 `getCode`）。
 - 登录：`/auth/login`，提交 `{ username, password, code, uuid }`；密码由 `useUserStoreHook().loginByUsername()` 使用 `rsaEncrypt.encrypt()` 加密。
 - Token：`setToken()` 写入 Cookie `authorized-token`（值为 JSON：`accessToken` 为原始 token 的 Base64、`expires` 为过期时间）并同步 localStorage `user-info`（`userKey`）；`getToken()` 优先读取 Cookie 解密，回退 localStorage。`multiple-tabs` Cookie 用于多标签登录态。
+- Cookie 解析失败时 `getToken()` 会移除损坏 Cookie、按 `common.messages.tokenInvalid` 给出一次 warning 提示（`grouping: true`），再降级到 localStorage，避免每次请求重复失败刷屏；文案在 `locales/zh-CN.yaml`、`locales/en.yaml` 同步维护。
 - 登录成功后调用 `initRouter()` 再 `router.push(getTopMenu(true).path)`；登出调用 `DELETE /auth/logout` 后清理 token、标签页、权限并 `resetRouter()` 跳转 `/login`。
 - 开发环境后端默认 `http://localhost:8888`，登录含图形验证码，不要依赖纯自动化登录验证页面；无后端时用静态检查、单测与构建验证。
 
@@ -248,6 +250,7 @@ dream-admin-thin/
   - 插件：Tailwind CSS v4、Vue、Vue JSX、Vue I18n（仅扫描 `locales/**`）、codeInspector、buildInfo、removeNoMatch、fake-server（`enableProd: true`，开发和生产均启用）、svgLoader、unplugin-icons、CDN、compression、removeConsole（排除 `src/assets/iconfont/iconfont.js`）、visualizer（`report` 生命周期）；
   - `define` 注入 `__APP_INFO__` 与 `__INTLIFY_PROD_DEVTOOLS__: false`。
 - 提交规范：Conventional Commits（`feat/fix/perf/style/docs/test/refactor/build/ci/chore/revert/wip/workflow/types/release`）；lint-staged 对暂存文件执行 prettier、eslint、stylelint；提交前确保类型检查与测试通过。
+- CI（`.github/workflows/ci.yml`）：push / PR 到 `dev`、`main`、`master` 时，按 `.nvmrc`（v26.14.0）与 pnpm 11 安装依赖后依次执行 `typecheck`、ESLint（`--max-warnings 0`，不带 `--fix`）、Stylelint、`test`、`build`；与本地 `pnpm lint` 的 `--fix`/`--write` 不同，CI 只做检查不改写文件。
 
 ## 7. 命令与测试
 
@@ -276,8 +279,9 @@ dream-admin-thin/
 ### 7.2 测试配置与范围
 
 - `vitest.config.ts`：`environment: "jsdom"`、`globals: true`、别名 `@`；`include` 仅匹配 `src/__tests__/**/*.test.ts`；已加载 `@vitejs/plugin-vue` 与 `@intlify/unplugin-vue-i18n/vite`（`include` 指向 `locales/**`），以便测试引入依赖 i18n 的工具时能解析 YAML。
-- 当前 20 个测试文件位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`。
+- 当前 22 个测试文件位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`utils/performance.test.ts`、`utils/auth.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`。
 - 新增测试放 `src/__tests__/` 对应子目录；修改 hooks、组件 props/emits、工具函数时同步补充或更新单测。
+- 自动化测试流程由 `.github/workflows/ci.yml` 承担：`pnpm test` 与类型检查、lint、构建在 push / PR 时统一执行，不依赖本地手动触发。
 
 ## 8. 命令操作规范（含文档维护标准流程）
 

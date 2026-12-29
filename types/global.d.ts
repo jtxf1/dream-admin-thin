@@ -72,6 +72,8 @@ declare global {
     VITE_COMPRESSION: ViteCompression;
     VITE_APP_BASE_API: string;
     VITE_APP_WS_API: string;
+    /** 性能指标上报地址，为空时不发起上报 */
+    VITE_PERFORMANCE_REPORT_URL: string;
   }
 
   /**

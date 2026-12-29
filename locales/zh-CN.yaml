@@ -70,6 +70,7 @@ common:
     operationFailed: 操作失败：{error}
     unknownError: 未知错误
     saveSuccess: 保存成功
+    tokenInvalid: 登录信息异常，请重新登录以确保账号安全
 language:
   zh: 简体中文
   en: English

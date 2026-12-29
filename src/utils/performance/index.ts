@@ -241,36 +241,81 @@ export function observePerformanceMetrics(
   }
 }
 
+/** 性能指标上报的最小间隔（毫秒），避免 Observer 多次回调重复上报 */
+const REPORT_INTERVAL = 30000;
+
+let lastReportAt = 0;
+let pendingMetrics: PerformanceMetrics | null = null;
+let reportTimer: number | null = null;
+
+/**
+ * 获取性能指标上报地址
+ * 未配置 `VITE_PERFORMANCE_REPORT_URL` 时返回空串，不发起任何请求
+ */
+export function getPerformanceReportUrl(): string {
+  return (import.meta.env.VITE_PERFORMANCE_REPORT_URL ?? "").trim();
+}
+
 /**
  * 上报性能指标
+ * 通过 `VITE_PERFORMANCE_REPORT_URL` 配置接收端点；未配置时仅在开发环境打印，
+ * 不再以 console.log 假装有上报行为。上报失败静默处理，不影响业务流程。
  * @param metrics 性能指标
  */
 export function reportPerformanceMetrics(metrics: PerformanceMetrics): void {
-  // 这里可以实现实际的上报逻辑
-  // 例如发送到监控服务器或日志系统
-  console.log("性能指标上报:", metrics);
+  const url = getPerformanceReportUrl();
+  if (!url) {
+    if (import.meta.env.DEV) {
+      console.debug("[性能监控] 未配置上报地址，跳过上报:", metrics);
+    }
+    return;
+  }
 
-  // 示例：通过 API 上报
-  // fetch('/api/performance/report', {
-  //   method: 'POST',
-  //   headers: {
-  //     'Content-Type': 'application/json'
-  //   },
-  //   body: JSON.stringify(metrics)
-  // }).catch(error => {
-  //   console.error('性能指标上报失败:', error);
-  // });
+  fetch(url, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      ...metrics,
+      url: window.location.href,
+      timestamp: Date.now()
+    }),
+    keepalive: true
+  }).catch(error => {
+    if (import.meta.env.DEV) {
+      console.warn("性能指标上报失败:", error);
+    }
+  });
 }
 
 /**
  * 初始化性能监控
+ * 采集与上报解耦：Observer 的多次回调先合并为最新指标，再按最小间隔上报。
  */
 export function initPerformanceMonitoring(): void {
-  console.log("性能监控初始化");
+  if (import.meta.env.DEV) {
+    console.debug("[性能监控] 初始化");
+  }
 
   observePerformanceMetrics(metrics => {
-    console.log("收集到性能指标:", metrics);
-    // 上报性能指标
-    reportPerformanceMetrics(metrics);
+    pendingMetrics = metrics;
+    const now = Date.now();
+    const elapsed = now - lastReportAt;
+
+    if (elapsed >= REPORT_INTERVAL) {
+      lastReportAt = now;
+      const current = pendingMetrics;
+      pendingMetrics = null;
+      reportPerformanceMetrics(current);
+    } else if (reportTimer === null) {
+      reportTimer = window.setTimeout(() => {
+        reportTimer = null;
+        if (pendingMetrics) {
+          lastReportAt = Date.now();
+          const current = pendingMetrics;
+          pendingMetrics = null;
+          reportPerformanceMetrics(current);
+        }
+      }, REPORT_INTERVAL - elapsed);
+    }
   });
 }

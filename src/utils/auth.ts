@@ -1,6 +1,8 @@
 import Cookies from "js-cookie";
 import { useUserStoreHook } from "@/store/modules/user";
 import { storageLocal, isString, isIncludeAllChildren } from "@pureadmin/utils";
+import { message } from "@/utils/message";
+import { $t, transformI18n } from "@/plugins/i18n";
 
 export interface DataInfo<T> {
   /** token */
@@ -61,6 +63,11 @@ export function decryptToken(encryptedToken: string): string {
   }
 }
 
+/** cookie 无值或解析失败时的降级数据，保持原有取值语义 */
+function getFallbackToken(): DataInfo<number> {
+  return storageLocal().getItem(userKey) || { accessToken: "", expires: 0 };
+}
+
 /** 获取`token` */
 export function getToken(): DataInfo<number> {
   // 从 cookie 中获取 token
@@ -75,11 +82,18 @@ export function getToken(): DataInfo<number> {
       return parsedToken;
     } catch (error) {
       console.error("Token 解析失败:", error);
-      return storageLocal().getItem(userKey) || { accessToken: "", expires: 0 };
+      // 损坏的 cookie 若不清理，每次请求都会重复解析失败并刷提示；
+      // 清理后仅提示一次，再按原逻辑降级到 localStorage
+      Cookies.remove(TokenKey);
+      message(transformI18n($t("common.messages.tokenInvalid")), {
+        type: "warning",
+        grouping: true
+      });
+      return getFallbackToken();
     }
   }
   // 如果 cookie 中没有，则从 localStorage 中获取
-  return storageLocal().getItem(userKey) || { accessToken: "", expires: 0 };
+  return getFallbackToken();
 }
 
 /**

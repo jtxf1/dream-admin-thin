@@ -9,6 +9,7 @@ import { createApp, type Directive } from "vue";
 import { useElementPlus } from "@/plugins/elementPlus";
 import { injectResponsiveStorage } from "@/utils/responsive";
 import { setupGlobalErrorHandler } from "@/utils/errorHandling";
+import { initPerformanceMonitoring } from "@/utils/performance";
 import { http } from "@/utils/http";
 import { setHttpClient } from "@/api/utils";
 
@@ -66,6 +67,9 @@ getPlatformConfig(app).then(async config => {
 
   // 初始化CRUD实例的HTTP客户端
   setHttpClient(http);
+
+  // 初始化性能监控采集与上报（未配置上报地址时只采集不上报）
+  initPerformanceMonitoring();
 
   app
     .use(MotionPlugin)
