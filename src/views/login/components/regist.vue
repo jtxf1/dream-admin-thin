@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { ref, reactive } from "vue";
-import Motion from "../utils/motion";
+import LoginField from "./LoginField.vue";
 import { message } from "@/utils/message";
 import { registerRules, registerRulesRealTime } from "../utils/rule";
 import type { FormInstance } from "element-plus";
@@ -61,107 +61,91 @@ function onBack() {
     :rules="registerRulesRealTime"
     size="large"
   >
-    <Motion>
-      <el-form-item prop="username">
+    <LoginField prop="username">
+      <el-input
+        v-model="ruleForm.username"
+        clearable
+        name="username"
+        autocomplete="username"
+        :placeholder="t('login.username')"
+        :prefix-icon="useRenderIcon(User)"
+      />
+    </LoginField>
+
+    <LoginField :delay="100" prop="phone">
+      <el-input
+        v-model="ruleForm.phone"
+        clearable
+        name="phone"
+        autocomplete="tel"
+        :placeholder="t('login.phone')"
+        :prefix-icon="useRenderIcon(Iphone)"
+      />
+    </LoginField>
+
+    <LoginField :delay="150" prop="verifyCode">
+      <div class="w-full flex justify-between">
         <el-input
-          v-model="ruleForm.username"
+          v-model="ruleForm.verifyCode"
           clearable
-          name="username"
-          autocomplete="username"
-          :placeholder="t('login.username')"
-          :prefix-icon="useRenderIcon(User)"
+          name="smsVerifyCode"
+          autocomplete="one-time-code"
+          :placeholder="t('login.smsVerifyCode')"
+          :prefix-icon="useRenderIcon('ri:shield-keyhole-line')"
         />
-      </el-form-item>
-    </Motion>
+        <VerifyCodeButton :form-ref="ruleFormRef" prop="phone" />
+      </div>
+    </LoginField>
 
-    <Motion :delay="100">
-      <el-form-item prop="phone">
-        <el-input
-          v-model="ruleForm.phone"
-          clearable
-          name="phone"
-          autocomplete="tel"
-          :placeholder="t('login.phone')"
-          :prefix-icon="useRenderIcon(Iphone)"
-        />
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="200" prop="password">
+      <el-input
+        v-model="ruleForm.password"
+        clearable
+        show-password
+        name="newPassword"
+        autocomplete="new-password"
+        :placeholder="t('login.password')"
+        :prefix-icon="useRenderIcon(Lock)"
+      />
+    </LoginField>
 
-    <Motion :delay="150">
-      <el-form-item prop="verifyCode">
-        <div class="w-full flex justify-between">
-          <el-input
-            v-model="ruleForm.verifyCode"
-            clearable
-            name="smsVerifyCode"
-            autocomplete="one-time-code"
-            :placeholder="t('login.smsVerifyCode')"
-            :prefix-icon="useRenderIcon('ri:shield-keyhole-line')"
-          />
-          <VerifyCodeButton :form-ref="ruleFormRef" prop="phone" />
-        </div>
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="250" prop="repeatPassword">
+      <el-input
+        v-model="ruleForm.repeatPassword"
+        clearable
+        show-password
+        name="repeatPassword"
+        autocomplete="new-password"
+        :placeholder="t('login.sure')"
+        :prefix-icon="useRenderIcon(Lock)"
+      />
+    </LoginField>
 
-    <Motion :delay="200">
-      <el-form-item prop="password">
-        <el-input
-          v-model="ruleForm.password"
-          clearable
-          show-password
-          name="newPassword"
-          autocomplete="new-password"
-          :placeholder="t('login.password')"
-          :prefix-icon="useRenderIcon(Lock)"
-        />
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="300">
+      <el-checkbox v-model="checked">
+        {{ t("login.readAccept") }}
+      </el-checkbox>
+      <el-button link type="primary">
+        {{ t("login.privacyPolicy") }}
+      </el-button>
+    </LoginField>
 
-    <Motion :delay="250">
-      <el-form-item prop="repeatPassword">
-        <el-input
-          v-model="ruleForm.repeatPassword"
-          clearable
-          show-password
-          name="repeatPassword"
-          autocomplete="new-password"
-          :placeholder="t('login.sure')"
-          :prefix-icon="useRenderIcon(Lock)"
-        />
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="350">
+      <el-button
+        class="w-full"
+        size="default"
+        type="primary"
+        :loading="loading"
+        @click="onUpdate(ruleFormRef)"
+      >
+        {{ t("login.definite") }}
+      </el-button>
+    </LoginField>
 
-    <Motion :delay="300">
-      <el-form-item>
-        <el-checkbox v-model="checked">
-          {{ t("login.readAccept") }}
-        </el-checkbox>
-        <el-button link type="primary">
-          {{ t("login.privacyPolicy") }}
-        </el-button>
-      </el-form-item>
-    </Motion>
-
-    <Motion :delay="350">
-      <el-form-item>
-        <el-button
-          class="w-full"
-          size="default"
-          type="primary"
-          :loading="loading"
-          @click="onUpdate(ruleFormRef)"
-        >
-          {{ t("login.definite") }}
-        </el-button>
-      </el-form-item>
-    </Motion>
-
-    <Motion :delay="400">
-      <el-form-item>
-        <el-button class="w-full" size="default" @click="onBack">
-          {{ t("login.back") }}
-        </el-button>
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="400">
+      <el-button class="w-full" size="default" @click="onBack">
+        {{ t("login.back") }}
+      </el-button>
+    </LoginField>
   </el-form>
 </template>

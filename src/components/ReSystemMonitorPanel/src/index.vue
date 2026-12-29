@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fadeUpMotion } from "@/utils/motion";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import Gauge from "@/views/components/echarts/gauge.vue";
@@ -30,23 +31,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
     <el-row :gutter="24" justify="space-around">
       <slot name="stat-cards" />
 
-      <re-col
-        v-motion
-        class="mb-4.5"
-        :value="14"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 400
-          }
-        }"
-      >
+      <re-col v-motion="fadeUpMotion(400)" class="mb-4.5" :value="14" :xs="24">
         <el-card class="bar-card" shadow="never">
           <div v-if="props.sectionTitles?.gauge" class="flex justify-between">
             <span class="text-md font-medium">
@@ -61,23 +46,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
         </el-card>
       </re-col>
 
-      <re-col
-        v-motion
-        class="mb-4.5"
-        :value="8"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 480
-          }
-        }"
-      >
+      <re-col v-motion="fadeUpMotion(480)" class="mb-4.5" :value="8" :xs="24">
         <el-card shadow="never">
           <div v-if="props.sectionTitles?.config" class="flex justify-between">
             <span class="text-md font-medium">
@@ -156,23 +125,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
         </el-card>
       </re-col>
 
-      <re-col
-        v-motion
-        class="mb-4.5"
-        :value="24"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 560
-          }
-        }"
-      >
+      <re-col v-motion="fadeUpMotion(560)" class="mb-4.5" :value="24" :xs="24">
         <el-card shadow="never" class="h-120">
           <div v-if="props.sectionTitles?.chart" class="flex justify-between">
             <span class="text-md font-medium">

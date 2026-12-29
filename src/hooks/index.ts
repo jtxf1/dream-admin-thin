@@ -6,3 +6,5 @@ export * from "./useExceptionDetailDialog";
 export * from "./useTableActionHandlers";
 export * from "./useBlobExport";
 export * from "./useMonitorData";
+export * from "./useChartTheme";
+export * from "./useDictOptions";

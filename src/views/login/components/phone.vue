@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useI18n } from "vue-i18n";
 import { ref, reactive } from "vue";
-import Motion from "../utils/motion";
+import LoginField from "./LoginField.vue";
 import { phoneRules } from "../utils/rule";
 import type { FormInstance } from "element-plus";
 import { $t, transformI18n } from "@/plugins/i18n";
@@ -44,55 +44,47 @@ function onBack() {
 
 <template>
   <el-form ref="ruleFormRef" :model="ruleForm" :rules="phoneRules" size="large">
-    <Motion>
-      <el-form-item prop="phone">
+    <LoginField prop="phone">
+      <el-input
+        v-model="ruleForm.phone"
+        clearable
+        name="phone"
+        autocomplete="tel"
+        :placeholder="t('login.phone')"
+        :prefix-icon="useCachedRenderIcon(Iphone)"
+      />
+    </LoginField>
+
+    <LoginField :delay="100" prop="verifyCode">
+      <div class="w-full flex justify-between">
         <el-input
-          v-model="ruleForm.phone"
+          v-model="ruleForm.verifyCode"
           clearable
-          name="phone"
-          autocomplete="tel"
-          :placeholder="t('login.phone')"
-          :prefix-icon="useCachedRenderIcon(Iphone)"
+          name="smsVerifyCode"
+          autocomplete="one-time-code"
+          :placeholder="t('login.smsVerifyCode')"
+          :prefix-icon="useCachedRenderIcon('ri:shield-keyhole-line')"
         />
-      </el-form-item>
-    </Motion>
+        <VerifyCodeButton :form-ref="ruleFormRef" prop="phone" />
+      </div>
+    </LoginField>
 
-    <Motion :delay="100">
-      <el-form-item prop="verifyCode">
-        <div class="w-full flex justify-between">
-          <el-input
-            v-model="ruleForm.verifyCode"
-            clearable
-            name="smsVerifyCode"
-            autocomplete="one-time-code"
-            :placeholder="t('login.smsVerifyCode')"
-            :prefix-icon="useCachedRenderIcon('ri:shield-keyhole-line')"
-          />
-          <VerifyCodeButton :form-ref="ruleFormRef" prop="phone" />
-        </div>
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="150">
+      <el-button
+        class="w-full"
+        size="default"
+        type="primary"
+        :loading="loading"
+        @click="onLogin(ruleFormRef)"
+      >
+        {{ t("login.login") }}
+      </el-button>
+    </LoginField>
 
-    <Motion :delay="150">
-      <el-form-item>
-        <el-button
-          class="w-full"
-          size="default"
-          type="primary"
-          :loading="loading"
-          @click="onLogin(ruleFormRef)"
-        >
-          {{ t("login.login") }}
-        </el-button>
-      </el-form-item>
-    </Motion>
-
-    <Motion :delay="200">
-      <el-form-item>
-        <el-button class="w-full" size="default" @click="onBack">
-          {{ t("login.back") }}
-        </el-button>
-      </el-form-item>
-    </Motion>
+    <LoginField :delay="200">
+      <el-button class="w-full" size="default" @click="onBack">
+        {{ t("login.back") }}
+      </el-button>
+    </LoginField>
   </el-form>
 </template>

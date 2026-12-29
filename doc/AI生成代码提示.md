@@ -47,7 +47,7 @@ dream-admin-thin/
 │   ├── components/        # Re 前缀公共组件
 │   ├── config/            # 平台配置读取与缓存
 │   ├── directives/        # 自定义指令
-│   ├── hooks/             # 组合式逻辑（useCrudTable、useCrudDialog、useDialogForm、useCrudFormDialog、useExceptionDetailDialog、useTableActionHandlers、useBlobExport、useMonitorData）
+│   ├── hooks/             # 组合式逻辑（useCrudTable、useCrudDialog、useDialogForm、useCrudFormDialog、useExceptionDetailDialog、useTableActionHandlers、useBlobExport、useMonitorData、useChartTheme、useDictOptions）
 │   ├── layout/            # 布局
 │   ├── plugins/           # elementPlus、i18n、echarts 等插件
 │   ├── router/            # 静态路由与路由守卫
@@ -69,7 +69,7 @@ dream-admin-thin/
 - 页面：`src/views/<模块>/<页面>/index.vue`；表单为同级 `form.vue` 或 `form/index.vue`；逻辑抽到 `utils/hook.tsx` 或 `utils/hook.ts`；类型放 `utils/types.ts`；校验规则放 `utils/rule.ts`。当前视图模块包括 `about`、`components`、`editor`、`error`、`form-validation-demo`、`loading-demo`、`login`、`maint`、`monitor`、`sys-tools`、`system`、`welcome`。
 - 公共组件：`src/components/ReXxx/`，目录内 `index.ts` 与 `src/index.vue|tsx`。**导出方式并不统一**：部分组件使用 `withInstall`（如 ReDialog、RePureTableBar 等），部分直接导出组件对象（如 ReTableActions、ReBatchActions、ReExport、ReFormDialog、ReSearchForm、ReCrudTablePage、ReDatePicker、ReCodeEditor、ReRichEditor、ReSystemMonitorPanel 等）；`ReFormItem` 没有 `index.ts`，必须从 `@/components/ReFormItem/src/index.vue` 引入；`ReError`、`ReGlobalLoading`、`ReLoading`、`ReSkeleton`、`ReSplitPane` 同样无 `index.ts`。`views/editor/components`、`views/components/editor/components`、`views/components/date-picker.vue` 已改为薄 re-export，新代码直接使用 `@/components/ReCodeEditor`、`@/components/ReRichEditor`、`@/components/ReDatePicker`。新增组件时遵循所在目录现有导出方式，不要想当然套用 `withInstall`。
 - 全局组件（`src/main.ts`）：`IconifyIconOffline`、`IconifyIconOnline`、`FontIcon`、`Auth`、`Perms`。Element Plus 由 `src/plugins/elementPlus.ts` 全量注册；`@pureadmin/table`、`@pureadmin/descriptions`、VueTippy、Motion、ECharts 在 `main.ts` 注册。业务组件需显式导入。
-- 组合式逻辑：`src/hooks/index.ts` 统一导出 `useCrudTable`、`useCrudDialog`、`useDialogForm`、`useCrudFormDialog`、`useExceptionDetailDialog`、`useTableActionHandlers`、`useBlobExport`、`useMonitorData`；页面内通用逻辑也可放在 `src/views/<模块>/<页面>/utils/hook.tsx`。
+- 组合式逻辑：`src/hooks/index.ts` 统一导出 `useCrudTable`、`useCrudDialog`、`useDialogForm`、`useCrudFormDialog`、`useExceptionDetailDialog`、`useTableActionHandlers`、`useBlobExport`、`useMonitorData`、`useChartTheme`、`useDictOptions`；页面内通用逻辑也可放在 `src/views/<模块>/<页面>/utils/hook.tsx`。
 - Store：`src/store/modules/*.ts`，实际 id 为 `pure-app`、`pure-epTheme`、`loading`、`pure-multiTags`、`pure-permission`、`pure-setting`、`sse`、`pure-user`；各模块导出 `useXxxStoreHook()`，底层通过 `src/store/utils.ts` 的 `store` 创建，全局实例在 `src/store/index.ts` 注册。新增模块通常沿用 `pure-xxx` 命名与 `useXxxStoreHook` 导出（现有 `loading`、`sse` 为例外）。
 - 路由：`src/router/modules/*.ts` 由 `import.meta.glob(["./modules/**/*.ts", "!./modules/**/remaining.ts"])` 自动收集；`remaining.ts` 不参与菜单；`src/router/enums.ts` 提供 `RouteRank`。
 - 指令：`src/directives/` 自动注册 `v-auth`、`v-perms`、`v-copy`、`v-longpress`、`v-optimize`、`v-ripple`。
@@ -181,6 +181,8 @@ dream-admin-thin/
 - `useTableActionHandlers`（`src/hooks/useTableActionHandlers.ts`）：`useTableActionHandlers(handlers)` 返回 `{ handleAction(action, payload?) }`，用于替换页面 `handleTableAction`/`handleBatchAction`/`handleRowOperation` 中的 `switch`；已用于 16 个列表页。
 - `useBlobExport`（`src/hooks/useBlobExport.ts`）：`useBlobExport(downloadFn, { fileName?, successText?, failedText? })` 返回 `{ exportClick(fileName?) }`，统一 Blob 下载与提示；已用于 `system/{role,dept}`、`system/menu`、`monitor/logs/log`、`monitor/generator`。
 - `useMonitorData`（`src/hooks/useMonitorData.ts`）：`useMonitorData({ maxPoints?, swapField? })` 返回 `{ monitor, cpuValue, romValue, swapValue, cpuData, romData, xData, push(raw), reset() }`，统一 CPU/内存/Swap 归一化与滚动窗口；已用于 `welcome` 与 `monitor/server`（SSE 连接方式保持各自原实现）。
+- `useChartTheme`（`src/hooks/useChartTheme.ts`）：`useChartTheme("light" | "default"?)` 返回 `{ isDark, theme }`，统一 ECharts 明暗主题；welcome 图表用 `light`，监控图表用 `default`（默认）。已用于 `welcome/components/chart/{line,round}.vue`、`views/components/echarts/{line,gauge}.vue`。
+- `useDictOptions`（`src/hooks/useDictOptions.ts`）：`useDictOptions({ onError? })` 返回 `{ details, dictOptions, loading, load(name) }`，统一 `getDictDetail` 加载与 `{label, value}` 映射（兼容 `dictLabel`/`dictValue`）；失败时清空明细并回调 `onError`，提示文案仍由调用方决定。已用于 `system/job` 的字典加载。
 - `useCrudDialog`（`src/hooks/useCrudDialog.ts`）：
   - 选项：`title`、`formInline`、`component`、`onSubmit(formInline, formRef?)`（返回 `false` 阻止关闭，抛错时提示 `failedText`）、`width?`（默认 `"40%"`）、`confirmTitle?`、`successText?`、`failedText?`、`hideFooter?`、`formProps?`、`extraButtons?`（`{ label, type?, text?, bg?, size?, onClick({ formInline, formRef }) }`）。
   - 返回：`openDialog`、`formRef`。`onSubmit` 不会自动校验，需在回调中调用 `formRef?.validate()`。
@@ -222,9 +224,11 @@ dream-admin-thin/
 - 反馈：`message(text, { type, duration })`（封装 ElMessage）；确认框用 `ElMessageBox.confirm`（`useCrudTable` 内部已统一封装确认）；日期用 dayjs；树用 `@/utils/tree` 的 `handleTree`、`buildHierarchyTree`；常用 `@pureadmin/utils` 的 `cloneDeep`、`isAllEmpty`、`getKeyList`、`hideTextAtIndex`、`storageLocal`、`isUrl`、`openLink` 等。
 - 状态标签：`ReStatusTag`（`@/components/ReStatusTag`）props `value`、`options`（`{ label, value, type?, effect?, size? }`）、`preset?`（`"enabled"` 启用/停用；`"duration"` 耗时状态）、`time?`（耗时值）、`threshold?`（耗时阈值，默认 100）、`unit?`（耗时单位，默认 `"ms"`）、`fallbackLabel?`、`type?`（默认 `"info"`）、`effect?`（默认 `"light"`）、`size?`、`disableTransitions?`（默认 true），默认插槽参数为 `{ option }`。
 - 错误页：`ReErrorPage`（`@/components/ReErrorPage`）props `svg: Component`、`title`、`message`、`backText?`；emit `back`；保留三段 `v-motion` 动画（delay 80/120/160），已用于 `views/error/{403,404,500}.vue`。
+- 入场动画：`fadeUpMotion(delay?)`（`@/utils/motion`，默认 delay 50）生成 `{ initial: { opacity: 0, y: 100 }, enter: { opacity: 1, y: 0, transition: { delay } } }`，用于 `v-motion="fadeUpMotion(80)"`；`fadeUpInitial`、`fadeUpEnter(delay)` 可单独使用。`login/utils/motion.ts` 的 `Motion` 组件与 `welcome`、`ReErrorPage`、`ReSystemMonitorPanel` 均复用该预设，delay 值保持原有节奏。
 - 编辑器：`ReCodeEditor`（`@/components/ReCodeEditor`，导出 `Code`，props `code`、`type`，emit `update:code`）与 `ReRichEditor`（`@/components/ReRichEditor`，导出 `EditorUpload`，emit `update:content`）；原 `views/editor/components`、`views/components/editor/components` 保留 re-export。
 - 监控面板：`ReSystemMonitorPanel`（`@/components/ReSystemMonitorPanel`）props `monitor`、`cpuValue`、`romValue`、`swapValue`、`cpuData`、`romData`、`xData`、`sectionTitles?`；插槽 `stat-cards`；已用于 `welcome` 与 `monitor/server`。
 - 登录验证码按钮：`views/login/components/VerifyCodeButton.vue`，props `formRef?`、`prop`、`countdown?`，内部复用 `useVerifyCode()`；已替换 `phone.vue`、`regist.vue`、`update.vue` 的重复按钮。
+- 登录表单字段：`views/login/components/LoginField.vue`，props `delay?`（默认 50）、`prop?`，内部用 `Motion` 包裹 `el-form-item` 并提供默认插槽；已替换 `phone.vue`、`regist.vue`、`update.vue` 中重复的输入框 + Motion 包装。
 - 其他可复用组件：`ReAuth`（prop `value`，内部调用 `hasAuth`）、`RePerms`（prop `value`，内部调用 `hasPerms`）、`ReImageVerify`（`useImageVerify`）、`ReCropperPreview`、`ReFileUpload`、`ReUploadForm`、`ReCountTo`、`ReText`、`ReTypeit`、`ReAnimateSelector`、`ReSegmented`、`ReQrcode`、`ReSplitPane`、`ReSkeleton`、`ReLoading`、`ReGlobalLoading`、`ReError`、`ReErrorPage`、`ReCrudTablePage`、`ReDatePicker`、`ReCodeEditor`、`ReRichEditor`、`ReSystemMonitorPanel`。使用前先查看组件目录内 props 与 `index.ts` 导出。
 
 ## 6. 代码风格与关键约束
@@ -269,7 +273,7 @@ dream-admin-thin/
 ### 7.2 测试配置与范围
 
 - `vitest.config.ts`：`environment: "jsdom"`、`globals: true`、别名 `@`；`include` 仅匹配 `src/__tests__/**/*.test.ts`；已加载 `@vitejs/plugin-vue` 与 `@intlify/unplugin-vue-i18n/vite`（`include` 指向 `locales/**`），以便测试引入依赖 i18n 的工具时能解析 YAML。
-- 当前测试位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`。
+- 当前测试位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`。
 - 新增测试放 `src/__tests__/` 对应子目录；修改 hooks、组件 props/emits、工具函数时同步补充或更新单测。
 
 ## 8. 命令操作规范（含文档维护标准流程）

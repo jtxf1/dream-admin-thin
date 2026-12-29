@@ -1,7 +1,8 @@
 <script setup lang="ts">
-import { ref, watch, computed } from "vue";
+import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useECharts } from "@pureadmin/utils";
+import { useChartTheme } from "@/hooks/useChartTheme";
 
 /**
  * 系统监控仪表盘组件
@@ -37,10 +38,7 @@ const props = withDefaults(defineProps<Props>(), {
 const { t, locale } = useI18n();
 
 // --- 兼容dark主题 ---
-const { isDark } = useDark();
-const theme = computed(() => {
-  return isDark.value ? "dark" : "default";
-});
+const { theme } = useChartTheme("default");
 
 // --- 初始化ECharts ---
 const chartRef = ref();

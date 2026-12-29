@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import dayjs from "dayjs";
-import { ref, computed, watch } from "vue";
+import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { useECharts } from "@pureadmin/utils";
+import { useChartTheme } from "@/hooks/useChartTheme";
 
 /**
  * 系统监控折线图组件
@@ -15,10 +16,7 @@ defineOptions({
 const { t, locale } = useI18n();
 
 // --- 兼容dark主题 ---
-const { isDark } = useDark();
-const theme = computed(() => {
-  return isDark.value ? "dark" : "default";
-});
+const { theme } = useChartTheme("default");
 
 // --- 初始化ECharts ---
 const chartRef = ref();

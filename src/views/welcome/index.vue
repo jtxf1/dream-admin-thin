@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { fadeUpMotion } from "@/utils/motion";
 import { ref, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
@@ -88,23 +89,12 @@ onMounted(() => {
       <re-col
         v-for="(item, index) in chartData"
         :key="index"
-        v-motion
+        v-motion="fadeUpMotion(80 * (index + 1))"
         class="mb-4.5"
         :value="6"
         :md="12"
         :sm="12"
         :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 80 * (index + 1)
-          }
-        }"
       >
         <el-card class="line-card" shadow="never">
           <div class="flex justify-between">

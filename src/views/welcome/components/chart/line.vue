@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { type PropType, ref, computed } from "vue";
-import { useDark, useECharts } from "@pureadmin/utils";
+import { type PropType, ref } from "vue";
+import { useECharts } from "@pureadmin/utils";
+import { useChartTheme } from "@/hooks/useChartTheme";
 
 const props = defineProps({
   data: {
@@ -13,9 +14,7 @@ const props = defineProps({
   }
 });
 
-const { isDark } = useDark();
-
-const theme = computed(() => (isDark.value ? "dark" : "light"));
+const { theme } = useChartTheme("light");
 
 const chartRef = ref();
 const { setOptions } = useECharts(chartRef, {

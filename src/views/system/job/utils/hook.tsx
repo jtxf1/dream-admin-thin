@@ -4,7 +4,7 @@ import { message } from "@/utils/message";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox } from "element-plus";
 import { CRUD } from "@/api/utils";
-import { getDictDetail } from "@/api/system/dict";
+import { useDictOptions } from "@/hooks/useDictOptions";
 import type { FormItemProps, FormQuery } from "./types";
 import { createIndexMethod } from "@/utils/tableColumns";
 import { useCrudTable } from "@/hooks/useCrudTable";
@@ -16,8 +16,17 @@ export function useDept() {
   /** 新增编辑内容渲染 */
   const formRef = ref();
   const { switchStyle } = usePublicHooks();
-  /** 字典列表 */
-  const dictsDetails = ref([]);
+  /** 字典列表（加载逻辑收敛到 useDictOptions，明细结构保持不变） */
+  const { details: dictsDetails, load: loadDictOptions } = useDictOptions({
+    onError: (error: any) => {
+      message(
+        t("pages.system.job.messages.dictFetchFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        { type: "error" }
+      );
+    }
+  });
   const {
     formQuery,
     dataList,
@@ -36,7 +45,7 @@ export function useDept() {
     url: crudURL,
     fetcher: async ({ params }) => {
       // 先获取字典数据
-      await getDictDetails("job_status");
+      await loadDictOptions("job_status");
 
       const res = await CRUD.get<FormItemProps, FormQuery>(crudURL, {
         params
@@ -257,24 +266,6 @@ export function useDept() {
       }
       // 恢复原状态
       row.enabled = !row.enabled;
-    }
-  }
-
-  /** 字典查询 */
-  async function getDictDetails(name) {
-    try {
-      const data = await getDictDetail(name);
-      dictsDetails.value = data.data.content;
-    } catch (error) {
-      message(
-        t("pages.system.job.messages.dictFetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-      dictsDetails.value = [];
     }
   }
 
