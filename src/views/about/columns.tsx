@@ -1,5 +1,6 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { ReStatusTag } from "@/components/ReStatusTag";
 
 export function useColumns() {
   const { pkg, lastBuildTime } = __APP_INFO__;
@@ -10,9 +11,9 @@ export function useColumns() {
       label: t("pages.about.currentVersion"),
       cellRenderer: () => {
         return (
-          <el-tag size="large" class="!text-base">
+          <ReStatusTag size="large" class="!text-base">
             {version}
-          </el-tag>
+          </ReStatusTag>
         );
       }
     },
@@ -20,9 +21,9 @@ export function useColumns() {
       label: t("pages.about.buildTime"),
       cellRenderer: () => {
         return (
-          <el-tag size="large" class="!text-base">
+          <ReStatusTag size="large" class="!text-base">
             {lastBuildTime}
-          </el-tag>
+          </ReStatusTag>
         );
       }
     },
@@ -30,9 +31,9 @@ export function useColumns() {
       label: t("pages.about.nodeVersion"),
       cellRenderer: () => {
         return (
-          <el-tag size="large" class="!text-base">
+          <ReStatusTag size="large" class="!text-base">
             {engines.node}
-          </el-tag>
+          </ReStatusTag>
         );
       }
     },
@@ -40,9 +41,9 @@ export function useColumns() {
       label: t("pages.about.pnpmVersion"),
       cellRenderer: () => {
         return (
-          <el-tag size="large" class="!text-base">
+          <ReStatusTag size="large" class="!text-base">
             {engines.pnpm}
-          </el-tag>
+          </ReStatusTag>
         );
       }
     },

@@ -3,16 +3,14 @@ import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useSql } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import Search from "~icons/ri/search-line";
-import Refresh from "~icons/ep/refresh";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 
 defineOptions({
   // 定义组件的名称
   name: "SlowLog"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const {
   formQuery,
@@ -21,34 +19,22 @@ const {
   dataList,
   pagination,
   onSearch,
-  resetForm,
   handleSizeChange,
   handleCurrentChange
 } = useSql();
+
+const searchFields: SearchFormField[] = [];
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <PureTableBar
       :title="t('pages.monitor.showSql.title')"

@@ -1,23 +1,21 @@
 <script setup lang="ts">
-import { ref, reactive } from "vue";
+import { computed, ref, reactive } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 import splitpane, { ContextProps } from "@/components/ReSplitPane";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import AddFill from "~icons/ri/add-circle-line";
-import Search from "~icons/ep/search";
 
 defineOptions({
   // 定义组件的名称
   name: "Dict"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 
 const settingLR: ContextProps = reactive({
@@ -40,7 +38,6 @@ const {
   pagination,
   dictsDetails,
   onSearch,
-  resetForm,
   openDialog,
   handleDelete,
   handleSizeChange,
@@ -58,38 +55,141 @@ const {
   openDialog1,
   handleDelete1
 } = useDept();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.system.dict.search.name"),
+    prop: "blurry",
+    type: "input",
+    placeholder: t("pages.system.dict.placeholders.name"),
+    clearable: true,
+    width: "200px"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.add"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  },
+  {
+    label: t("common.edit"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "edit",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.system.dict.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const detailTableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.add"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    icon: "ep:edit-pen",
+    action: "edit"
+  },
+  {
+    label: t("common.delete"),
+    type: "primary",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.system.dict.messages.deleteConfirm", { name: row.name })
+  }
+]);
+
+const detailRowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    icon: "ep:edit-pen",
+    action: "edit"
+  },
+  {
+    label: t("common.delete"),
+    type: "primary",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.system.dict.messages.deleteDetailConfirm", { name: row.label })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "add":
+      openDialog();
+      break;
+    case "edit":
+      openDialog("edit", multipleSelection[0]);
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+  }
+};
+
+const handleDetailTableAction = (action: string) => {
+  if (action === "add") {
+    openDialog1();
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  if (action === "edit") {
+    openDialog("edit", row);
+  } else if (action === "delete") {
+    handleDelete(row);
+  }
+};
+
+const handleDetailRowOperation = (action: string, row: any) => {
+  if (action === "edit") {
+    openDialog1("edit", row);
+  } else if (action === "delete") {
+    handleDelete1(row);
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item :label="t('pages.system.dict.search.name')" prop="blurry">
-        <el-input
-          v-model="formQuery.blurry"
-          :placeholder="t('pages.system.dict.placeholders.name')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <splitpane :splitSet="settingLR">
       <!-- #paneL 表示指定该组件为左侧面板 -->
@@ -103,36 +203,12 @@ const {
               @refresh="onSearch"
             >
               <template #buttons>
-                <el-button
-                  type="primary"
-                  :icon="useRenderIcon(AddFill)"
-                  @click="openDialog()"
-                >
-                  {{ t("common.add") }}
-                </el-button>
-                <el-button
-                  type="success"
-                  :disabled="multipleSelection.length !== 1"
-                  :icon="useRenderIcon(EditPen)"
-                  @click="openDialog('edit', multipleSelection[0])"
-                >
-                  {{ t("common.edit") }}
-                </el-button>
-                <el-button
-                  type="danger"
-                  :disabled="multipleSelection.length <= 0"
-                  :icon="useRenderIcon(Delete)"
-                  @click="deleteAll()"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-                <el-button
-                  type="warning"
-                  :icon="useRenderIcon('solar:upload-bold')"
-                  @click="exportClick()"
-                >
-                  {{ t("pages.system.dict.actions.export") }}
-                </el-button>
+                <ReTableActions
+                  :actions="tableActions"
+                  :selectedCount="multipleSelection.length"
+                  :loading="loading"
+                  @action="handleTableAction"
+                />
               </template>
               <template v-slot="{ size, dynamicColumns }">
                 <pure-table
@@ -161,36 +237,12 @@ const {
                   @row-click="handleRowClick"
                 >
                   <template #operation="{ row }">
-                    <el-button
-                      class="reset-margin"
-                      link
-                      type="primary"
+                    <ReTableOperation
+                      :row="row"
                       :size="size"
-                      :icon="useRenderIcon(EditPen)"
-                      @click="openDialog('edit', row)"
-                    >
-                      {{ t("common.edit") }}
-                    </el-button>
-                    <el-popconfirm
-                      :title="
-                        t('pages.system.dict.messages.deleteConfirm', {
-                          name: row.name
-                        })
-                      "
-                      @confirm="handleDelete(row)"
-                    >
-                      <template #reference>
-                        <el-button
-                          class="reset-margin"
-                          link
-                          type="primary"
-                          :size="size"
-                          :icon="useRenderIcon(Delete)"
-                        >
-                          {{ t("common.delete") }}
-                        </el-button>
-                      </template>
-                    </el-popconfirm>
+                      :operations="rowOperations"
+                      @operation="handleRowOperation"
+                    />
                   </template>
                 </pure-table>
               </template>
@@ -208,13 +260,12 @@ const {
               @refresh="onSearchDictDetail"
             >
               <template #buttons>
-                <el-button
-                  type="primary"
-                  :icon="useRenderIcon(AddFill)"
-                  @click="openDialog1()"
-                >
-                  {{ t("common.add") }}
-                </el-button>
+                <ReTableActions
+                  :actions="detailTableActions"
+                  :selectedCount="0"
+                  :loading="loading"
+                  @action="handleDetailTableAction"
+                />
               </template>
               <template v-slot="{ size, dynamicColumns }">
                 <pure-table
@@ -241,42 +292,17 @@ const {
                   @page-current-change="handleCurrentChange1"
                 >
                   <template #operation="{ row }">
-                    <el-button
-                      class="reset-margin"
-                      link
-                      type="primary"
+                    <ReTableOperation
+                      :row="row"
                       :size="size"
-                      :icon="useRenderIcon(EditPen)"
-                      @click="openDialog1('edit', row)"
-                    >
-                      {{ t("common.edit") }}
-                    </el-button>
-                    <el-popconfirm
-                      :title="
-                        t('pages.system.dict.messages.deleteDetailConfirm', {
-                          name: row.label
-                        })
-                      "
-                      @confirm="handleDelete1(row)"
-                    >
-                      <template #reference>
-                        <el-button
-                          class="reset-margin"
-                          link
-                          type="primary"
-                          :size="size"
-                          :icon="useRenderIcon(Delete)"
-                        >
-                          {{ t("common.delete") }}
-                        </el-button>
-                      </template>
-                    </el-popconfirm>
+                      :operations="detailRowOperations"
+                      @operation="handleDetailRowOperation"
+                    />
                   </template>
                 </pure-table>
               </template>
-            </PureTableBar>
-          </div></el-scrollbar
-        >
+            </PureTableBar></div
+        ></el-scrollbar>
       </template>
     </splitpane>
   </div>

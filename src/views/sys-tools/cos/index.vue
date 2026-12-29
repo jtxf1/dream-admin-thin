@@ -1,22 +1,20 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useCosBucket } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import AddFill from "~icons/ri/add-circle-line";
-import Search from "~icons/ep/search";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
   // 定义组件的名称
   name: "CosBucket"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const {
   formQuery,
@@ -26,7 +24,6 @@ const {
   multipleSelection,
   pagination,
   onSearch,
-  resetForm,
   openDialog,
   handleDelete,
   handleSizeChange,
@@ -35,52 +32,108 @@ const {
   deleteAll,
   exportClick
 } = useCosBucket();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.sysTools.cos.search.bucketName"),
+    prop: "bucketName",
+    type: "input",
+    placeholder: t("pages.sysTools.cos.placeholders.bucketName"),
+    clearable: true,
+    width: "200px"
+  },
+  {
+    label: t("pages.sysTools.cos.search.ownerName"),
+    prop: "ownerName",
+    type: "input",
+    placeholder: t("pages.sysTools.cos.placeholders.ownerName"),
+    clearable: true,
+    width: "200px"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.add"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  },
+  {
+    label: t("common.edit"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "edit",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.sysTools.cos.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    icon: "ep:edit-pen",
+    action: "edit"
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.sysTools.cos.messages.deleteConfirm", { name: row.name })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "add":
+      openDialog();
+      break;
+    case "edit":
+      openDialog("edit", multipleSelection[0]);
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  if (action === "edit") {
+    openDialog("edit", row);
+  } else if (action === "delete") {
+    handleDelete(row);
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item
-        :label="t('pages.sysTools.cos.search.bucketName')"
-        prop="bucketName"
-      >
-        <el-input
-          v-model="formQuery.bucketName"
-          :placeholder="t('pages.sysTools.cos.placeholders.bucketName')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.sysTools.cos.search.ownerName')"
-        prop="ownerName"
-      >
-        <el-input
-          v-model="formQuery.ownerName"
-          :placeholder="t('pages.sysTools.cos.placeholders.ownerName')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <PureTableBar
       :title="t('pages.sysTools.cos.title')"
@@ -88,36 +141,12 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(AddFill)"
-          @click="openDialog()"
-        >
-          {{ t("common.add") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length !== 1"
-          :icon="useRenderIcon(EditPen)"
-          @click="openDialog('edit', multipleSelection[0])"
-        >
-          {{ t("common.edit") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Delete)"
-          @click="deleteAll()"
-        >
-          {{ t("common.delete") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("pages.sysTools.cos.actions.export") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="multipleSelection.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -145,36 +174,12 @@ const {
           @page-current-change="handleCurrentChange"
         >
           <template #operation="{ row }">
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
+            <ReTableOperation
+              :row="row"
               :size="size"
-              :icon="useRenderIcon(EditPen)"
-              @click="openDialog('edit', row)"
-            >
-              {{ t("common.edit") }}
-            </el-button>
-            <el-popconfirm
-              :title="
-                t('pages.sysTools.cos.messages.deleteConfirm', {
-                  name: row.name
-                })
-              "
-              @confirm="handleDelete(row)"
-            >
-              <template #reference>
-                <el-button
-                  class="reset-margin"
-                  link
-                  type="danger"
-                  :size="size"
-                  :icon="useRenderIcon(Delete)"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-              </template>
-            </el-popconfirm>
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>

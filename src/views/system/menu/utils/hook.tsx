@@ -15,6 +15,7 @@ import { computed, reactive, ref, onMounted, h } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { ReStatusTag, type IStatusTagOption } from "@/components/ReStatusTag";
 import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
 
 export function useMenu() {
@@ -27,22 +28,28 @@ export function useMenu() {
   const dataList = ref([]);
   const loading = ref(true);
 
-  const getMenuType = (type, text = false) => {
-    switch (type) {
-      case 0:
-        return text ? t("pages.system.menu.options.menuType.menu") : "primary";
-      case 1:
-        return text
-          ? t("pages.system.menu.options.menuType.iframe")
-          : "warning";
-      case 2:
-        return text
-          ? t("pages.system.menu.options.menuType.external")
-          : "danger";
-      case 3:
-        return text ? t("pages.system.menu.options.menuType.button") : "info";
+  const menuTypeOptions = computed<IStatusTagOption[]>(() => [
+    {
+      value: 0,
+      label: t("pages.system.menu.options.menuType.menu"),
+      type: "primary"
+    },
+    {
+      value: 1,
+      label: t("pages.system.menu.options.menuType.iframe"),
+      type: "warning"
+    },
+    {
+      value: 2,
+      label: t("pages.system.menu.options.menuType.external"),
+      type: "danger"
+    },
+    {
+      value: 3,
+      label: t("pages.system.menu.options.menuType.button"),
+      type: "info"
     }
-  };
+  ]);
 
   const columns = computed<TableColumnList>(() => [
     {
@@ -65,13 +72,12 @@ export function useMenu() {
       prop: "menuType",
       width: 100,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           size={props.size}
-          type={getMenuType(row.menuType)}
           effect="plain"
-        >
-          {getMenuType(row.menuType, true)}
-        </el-tag>
+          value={row.menuType}
+          options={menuTypeOptions.value}
+        />
       )
     },
     {

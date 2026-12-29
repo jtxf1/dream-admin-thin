@@ -3,6 +3,7 @@ export interface TableOperation {
   type: "primary" | "success" | "warning" | "danger" | "info";
   icon?: string;
   visible?: (row: any) => boolean;
+  disabled?: (row: any) => boolean;
   action: string;
   confirm?: boolean;
   confirmMessage?: (row: any) => string;

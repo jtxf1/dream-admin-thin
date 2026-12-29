@@ -1,15 +1,15 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useHistory } from "./utils/hook";
 import type { FormProps } from "./utils/types";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import datePicker from "@/views/components/date-picker.vue";
-
-import Delete from "~icons/ep/delete";
-import Refresh from "~icons/ep/refresh";
-import Search from "~icons/ep/search";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -22,7 +22,6 @@ defineOptions({
   name: "MntDeployHistory"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const rowRef = ref();
 const newFormInline = ref(props.formInline);
@@ -43,6 +42,56 @@ const {
   exportClick
 } = useHistory(newFormInline);
 
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.maint.history.search.deployDate"),
+    prop: "createTime",
+    type: "daterange"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.maint.history.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.maint.history.messages.deleteConfirm", { name: row.name })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  if (action === "delete") {
+    deleteAll();
+  } else if (action === "export") {
+    exportClick();
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  if (action === "delete") {
+    handleDelete(row);
+  }
+};
+
 const handleCurrentChange2 = (row?: any) => {
   rowRef.value = row;
 };
@@ -54,32 +103,13 @@ defineExpose({ getRef });
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item
-        :label="t('pages.maint.history.search.deployDate')"
-        prop="deployDate"
-      >
-        <datePicker v-model="formQuery.createTime" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="resetForm()"
+    />
 
     <PureTableBar
       :title="t('pages.maint.history.title')"
@@ -88,21 +118,12 @@ defineExpose({ getRef });
     >
       <template #buttons>
         <div v-if="formInline?.id === null || formInline?.id === ''">
-          <el-button
-            type="danger"
-            :disabled="multipleSelection.length <= 0"
-            :icon="useRenderIcon(Delete)"
-            @click="deleteAll()"
-          >
-            {{ t("common.delete") }}
-          </el-button>
-          <el-button
-            type="warning"
-            :icon="useRenderIcon('solar:upload-bold')"
-            @click="exportClick()"
-          >
-            {{ t("pages.maint.history.actions.export") }}
-          </el-button>
+          <ReTableActions
+            :actions="tableActions"
+            :selectedCount="multipleSelection.length"
+            :loading="loading"
+            @action="handleTableAction"
+          />
         </div>
       </template>
       <template v-slot="{ size, dynamicColumns }">
@@ -133,41 +154,15 @@ defineExpose({ getRef });
           @current-change="handleCurrentChange2"
         >
           <template #operation="{ row }">
-            <el-popconfirm
-              :title="
-                t('pages.maint.history.messages.deleteConfirm', {
-                  name: row.name
-                })
-              "
-              @confirm="handleDelete(row)"
-            >
-              <template #reference>
-                <el-button
-                  class="reset-margin"
-                  link
-                  type="danger"
-                  :size="size"
-                  :icon="useRenderIcon(Delete)"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-              </template>
-            </el-popconfirm>
+            <ReTableOperation
+              :row="row"
+              :size="size"
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>
     </PureTableBar>
   </div>
 </template>
-
-<style lang="scss" scoped>
-:deep(.el-dropdown-menu__item i) {
-  margin: 0;
-}
-
-.search-form {
-  :deep(.el-form-item) {
-    margin-bottom: 12px;
-  }
-}
-</style>

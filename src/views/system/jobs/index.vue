@@ -1,23 +1,20 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import datePicker from "@/views/components/date-picker.vue";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import AddFill from "~icons/ri/add-circle-line";
-import Search from "~icons/ep/search";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
   // 定义组件的名称
   name: "Jobs"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const {
   formQuery,
@@ -27,7 +24,6 @@ const {
   multipleSelection,
   pagination,
   onSearch,
-  resetForm,
   openDialog,
   handleDelete,
   handleSizeChange,
@@ -39,47 +35,131 @@ const {
   recoverTask,
   openLogsDialog
 } = useDept();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.system.jobs.search.jobName"),
+    prop: "jobName",
+    type: "input",
+    placeholder: t("pages.system.jobs.placeholders.jobName"),
+    clearable: true,
+    width: "200px"
+  },
+  {
+    label: t("pages.system.jobs.search.createDate"),
+    prop: "createTime",
+    type: "daterange"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.add"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  },
+  {
+    label: t("common.edit"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "edit",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.system.jobs.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  },
+  {
+    label: t("pages.system.jobs.actions.logs"),
+    type: "warning",
+    icon: "ep:document",
+    action: "logs"
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    action: "edit"
+  },
+  {
+    label: t("pages.system.jobs.actions.run"),
+    type: "primary",
+    action: "run"
+  },
+  {
+    label: t("pages.system.jobs.actions.recover"),
+    type: "primary",
+    action: "recover"
+  },
+  {
+    label: t("common.delete"),
+    type: "primary",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.system.jobs.messages.deleteConfirm", { name: row.jobName })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "add":
+      openDialog();
+      break;
+    case "edit":
+      openDialog("edit", multipleSelection[0]);
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+    case "logs":
+      openLogsDialog();
+      break;
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  switch (action) {
+    case "edit":
+      openDialog("edit", row);
+      break;
+    case "run":
+      runTask(row.id);
+      break;
+    case "recover":
+      recoverTask(row.id);
+      break;
+    case "delete":
+      handleDelete(row);
+      break;
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item
-        :label="t('pages.system.jobs.search.jobName')"
-        prop="jobName"
-      >
-        <el-input
-          v-model="formQuery.jobName"
-          :placeholder="t('pages.system.jobs.placeholders.jobName')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.system.jobs.search.createDate')"
-        prop="createTime"
-      >
-        <datePicker v-model="formQuery.createTime" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <PureTableBar
       :title="t('pages.system.jobs.title')"
@@ -87,43 +167,12 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(AddFill)"
-          @click="openDialog()"
-        >
-          {{ t("common.add") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length !== 1"
-          :icon="useRenderIcon(EditPen)"
-          @click="openDialog('edit', multipleSelection[0])"
-        >
-          {{ t("common.edit") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Delete)"
-          @click="deleteAll()"
-        >
-          {{ t("common.delete") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("pages.system.jobs.actions.export") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('ep:document')"
-          @click="openLogsDialog()"
-        >
-          {{ t("pages.system.jobs.actions.logs") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="multipleSelection.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -151,53 +200,12 @@ const {
           @page-current-change="handleCurrentChange"
         >
           <template #operation="{ row }">
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
+            <ReTableOperation
+              :row="row"
               :size="size"
-              @click="openDialog('edit', row)"
-            >
-              {{ t("common.edit") }}
-            </el-button>
-
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
-              :size="size"
-              @click="runTask(row.id)"
-            >
-              {{ t("pages.system.jobs.actions.run") }}
-            </el-button>
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
-              :size="size"
-              @click="recoverTask(row.id)"
-            >
-              {{ t("pages.system.jobs.actions.recover") }}
-            </el-button>
-            <el-popconfirm
-              :title="
-                t('pages.system.jobs.messages.deleteConfirm', {
-                  name: row.jobName
-                })
-              "
-              @confirm="handleDelete(row)"
-            >
-              <template #reference>
-                <el-button
-                  class="reset-margin"
-                  link
-                  type="primary"
-                  :size="size"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-              </template>
-            </el-popconfirm>
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>

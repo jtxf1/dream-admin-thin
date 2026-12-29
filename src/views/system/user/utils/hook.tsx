@@ -1,5 +1,4 @@
 import "./reset.css";
-import dayjs from "dayjs";
 import editForm from "../form/index.vue";
 import { ZxcvbnFactory } from "@zxcvbn-ts/core";
 const zxcvbn = new ZxcvbnFactory();
@@ -24,6 +23,8 @@ import { useI18n } from "vue-i18n";
 import ReCropperPreview from "@/components/ReCropperPreview";
 import * as Img from "@/api/tools/img";
 import { ExportUtil } from "@/utils/exportUtil";
+import { formatDateTime } from "@/utils/date";
+import { ReStatusTag } from "@/components/ReStatusTag";
 import { http } from "@/utils/http";
 
 // 类型定义
@@ -172,9 +173,15 @@ export function useUser(tableRef: TableRef) {
               ? t("common.female")
               : row.gender;
         return (
-          <el-tag type={row.gender === "女" ? "danger" : "success"}>
-            {genderText}
-          </el-tag>
+          <ReStatusTag
+            value={row.gender}
+            fallbackLabel={genderText}
+            type={row.gender === "女" ? "danger" : "success"}
+            options={[
+              { value: "男", label: t("common.male"), type: "success" },
+              { value: "女", label: t("common.female"), type: "danger" }
+            ]}
+          />
         );
       }
     },
@@ -217,8 +224,7 @@ export function useUser(tableRef: TableRef) {
       label: t("common.createTime"),
       minWidth: 90,
       prop: "createTime",
-      formatter: ({ createTime }) =>
-        dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ createTime }) => formatDateTime(createTime)
     },
     {
       label: t("common.operation"),

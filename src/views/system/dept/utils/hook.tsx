@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import * as Dept from "@/api/system/dept";
@@ -9,6 +8,7 @@ import type { FormItemProps } from "../utils/types";
 import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox, type CascaderProps } from "element-plus";
+import { formatDateTime } from "@/utils/date";
 
 export function useDept() {
   const { t } = useI18n();
@@ -73,8 +73,7 @@ export function useDept() {
       label: t("common.createTime"),
       minWidth: 200,
       prop: "createTime",
-      formatter: ({ createTime }) =>
-        dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ createTime }) => formatDateTime(createTime)
     },
     {
       label: t("common.operation"),

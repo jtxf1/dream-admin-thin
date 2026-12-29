@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useLog } from "./hook";
 import { getPickerShortcuts } from "../../utils";
 import { message } from "@/utils/message";
 import { PureTableBar } from "@/components/RePureTableBar";
+import { ReTableActions } from "@/components/ReTableActions";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import type { TableAction } from "@/components/ReTableActions/src/types";
 import { download } from "@/api/monitor/log";
 
 import Delete from "~icons/ep/delete";
@@ -50,6 +52,21 @@ const {
   handleCurrentChange,
   handleSelectionChange
 } = useLog(tableRef);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.export"),
+    type: "success",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  if (action === "export") {
+    exportClick();
+  }
+};
 </script>
 
 <template>
@@ -121,23 +138,24 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-popconfirm
-          :title="t('pages.monitor.log.messages.clearConfirm')"
-          @confirm="clearAll"
-        >
-          <template #reference>
-            <el-button type="danger" :icon="useRenderIcon(Delete)">
-              {{ t("pages.monitor.log.actions.clearLog") }}
-            </el-button>
-          </template>
-        </el-popconfirm>
-        <el-button
-          type="success"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("common.export") }}
-        </el-button>
+        <div class="mr-3">
+          <el-popconfirm
+            :title="t('pages.monitor.log.messages.clearConfirm')"
+            @confirm="clearAll"
+          >
+            <template #reference>
+              <el-button type="danger" :icon="useRenderIcon(Delete)">
+                {{ t("pages.monitor.log.actions.clearLog") }}
+              </el-button>
+            </template>
+          </el-popconfirm>
+        </div>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="0"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

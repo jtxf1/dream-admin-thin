@@ -1,23 +1,19 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useStorage } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import datePicker from "@/views/components/date-picker.vue";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import Upload from "~icons/ep/upload-filled";
-import Search from "~icons/ep/search";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
 
 defineOptions({
   // 定义组件的名称
   name: "ToolLocalStorage"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const {
   formQuery,
@@ -36,36 +32,71 @@ const {
   exportClick,
   formUpload
 } = useStorage();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.sysTools.storage.search.createDate"),
+    prop: "createTime",
+    type: "daterange"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("pages.sysTools.storage.actions.upload"),
+    type: "primary",
+    icon: "ep:upload-filled",
+    action: "upload"
+  },
+  {
+    label: t("common.edit"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "edit",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.sysTools.storage.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "upload":
+      formUpload();
+      break;
+    case "edit":
+      openDialog("edit", multipleSelection[0]);
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item
-        :label="t('pages.sysTools.storage.search.createDate')"
-        prop="createTime"
-      >
-        <datePicker v-model="formQuery.createTime" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="resetForm()"
+    />
 
     <PureTableBar
       :title="t('pages.sysTools.storage.title')"
@@ -73,36 +104,12 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Upload)"
-          @click="formUpload()"
-        >
-          {{ t("pages.sysTools.storage.actions.upload") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length !== 1"
-          :icon="useRenderIcon(EditPen)"
-          @click="openDialog('edit', multipleSelection[0])"
-        >
-          {{ t("common.edit") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Delete)"
-          @click="deleteAll()"
-        >
-          {{ t("common.delete") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("pages.sysTools.storage.actions.export") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="multipleSelection.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -150,15 +157,3 @@ const {
     </PureTableBar>
   </div>
 </template>
-
-<style lang="scss" scoped>
-:deep(.el-dropdown-menu__item i) {
-  margin: 0;
-}
-
-.search-form {
-  :deep(.el-form-item) {
-    margin-bottom: 12px;
-  }
-}
-</style>

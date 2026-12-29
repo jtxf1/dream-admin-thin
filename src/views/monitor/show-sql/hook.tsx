@@ -1,6 +1,6 @@
 import { computed, reactive, ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
-import dayjs from "dayjs";
+import { formatTime } from "@/utils/date";
 import { getShowSql } from "@/api/monitor/log";
 import type { PageQuery } from "@/utils/http/ApiAbstract";
 import { pagination } from "@/api/utils";
@@ -34,13 +34,13 @@ export function useSql() {
       label: t("pages.monitor.showSql.fields.queryTime"),
       prop: "queryTime",
       minWidth: 40,
-      formatter: ({ queryTime }) => dayjs(queryTime).format("mm:ss")
+      formatter: ({ queryTime }) => formatTime(queryTime, "mm:ss")
     },
     {
       label: t("pages.monitor.showSql.fields.lockTime"),
       prop: "lockTime",
       minWidth: 40,
-      formatter: ({ lockTime }) => dayjs(lockTime).format("mm:ss")
+      formatter: ({ lockTime }) => formatTime(lockTime, "mm:ss")
     },
     {
       label: t("pages.monitor.showSql.fields.rowsSent"),

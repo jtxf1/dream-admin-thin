@@ -1,10 +1,10 @@
-import dayjs from "dayjs";
 import { message } from "@/utils/message";
 import { get, del } from "@/api/monitor/online";
 import { computed, reactive, ref, onMounted, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import type { PaginationProps } from "@pureadmin/table";
 import { CRUD } from "@/api/utils";
+import { formatDateTime } from "@/utils/date";
 
 export function useOnline() {
   const { t } = useI18n();
@@ -59,8 +59,7 @@ export function useOnline() {
       label: t("pages.monitor.online.fields.loginTime"),
       prop: "loginTime",
       minWidth: 180,
-      formatter: ({ loginTime }) =>
-        dayjs(loginTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ loginTime }) => formatDateTime(loginTime)
     },
     {
       label: t("common.operation"),

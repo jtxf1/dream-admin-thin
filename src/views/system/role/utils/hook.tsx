@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import * as Role from "@/api/system/role";
@@ -11,6 +10,7 @@ import { useI18n } from "vue-i18n";
 import { handleTree } from "@/utils/tree";
 import * as Menu from "@/api/system/menu";
 import { cloneDeep } from "@pureadmin/utils";
+import { formatDateTime } from "@/utils/date";
 import type { ApiAbstract } from "@/utils/http/ApiAbstract";
 
 export function useRole() {
@@ -62,8 +62,7 @@ export function useRole() {
       label: t("common.createTime"),
       minWidth: 180,
       prop: "createTime",
-      formatter: ({ createTime }) =>
-        dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ createTime }) => formatDateTime(createTime)
     },
     {
       label: t("common.operation"),

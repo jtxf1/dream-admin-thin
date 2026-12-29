@@ -21,6 +21,13 @@ const isVisible = (operation: any) => {
   return true;
 };
 
+const isDisabled = (operation: any) => {
+  if (typeof operation.disabled === "function") {
+    return operation.disabled(props.row);
+  }
+  return false;
+};
+
 const getConfirmMessage = (operation: any) => {
   if (typeof operation.confirmMessage === "function") {
     return operation.confirmMessage(props.row);
@@ -38,6 +45,7 @@ const getConfirmMessage = (operation: any) => {
         link
         :type="operation.type"
         :size="size"
+        :disabled="isDisabled(operation)"
         :icon="operation.icon ? useRenderIcon(operation.icon) : undefined"
         @click="handleOperation(operation.action, row)"
       >
@@ -54,6 +62,7 @@ const getConfirmMessage = (operation: any) => {
             link
             :type="operation.type"
             :size="size"
+            :disabled="isDisabled(operation)"
             :icon="operation.icon ? useRenderIcon(operation.icon) : undefined"
           >
             {{ operation.label }}

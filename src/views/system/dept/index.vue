@@ -1,17 +1,15 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import datePicker from "@/views/components/date-picker.vue";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 import * as Dept from "@/api/system/dept";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import AddFill from "~icons/ri/add-circle-line";
-import Search from "~icons/ep/search";
 import { message } from "@/utils/message";
 import { ElMessageBox } from "element-plus";
 
@@ -23,11 +21,6 @@ const { t } = useI18n();
 
 const handleSelectionChange = val => {
   multipleSelection.value = val;
-  if (val != null && val.length > 0) {
-    value2.value = false;
-  } else {
-    value2.value = true;
-  }
 };
 
 async function deleteAll() {
@@ -70,9 +63,7 @@ const exportClick = async () => {
     type: "success"
   });
 };
-const formRef = ref();
 const tableRef = ref();
-const value2 = ref(true);
 const {
   form,
   loading,
@@ -80,87 +71,119 @@ const {
   dataList,
   multipleSelection,
   onSearch,
-  resetForm,
   openDialog,
   handleDelete
 } = useDept();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.system.dept.search.nameLabel"),
+    prop: "name",
+    type: "input",
+    placeholder: t("pages.system.dept.placeholders.name"),
+    clearable: true,
+    width: "200px"
+  },
+  {
+    label: t("pages.system.dept.search.statusLabel"),
+    prop: "enabled",
+    type: "select",
+    placeholder: t("pages.system.dept.placeholders.status"),
+    clearable: true,
+    width: "180px",
+    options: [
+      { label: t("common.enable"), value: true },
+      { label: t("common.disable"), value: false }
+    ]
+  },
+  {
+    label: "",
+    prop: "createTime",
+    type: "daterange"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("pages.system.dept.actions.addDept"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  },
+  {
+    label: t("pages.system.dept.actions.deleteDept"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("common.export"),
+    type: "success",
+    icon: "solar:upload-bold",
+    action: "export"
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    icon: "ep:edit-pen",
+    action: "edit"
+  },
+  {
+    label: t("common.delete"),
+    type: "primary",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.system.dept.messages.deleteConfirm", { name: row.name })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "add":
+      openDialog();
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  if (action === "edit") {
+    openDialog("edit", row);
+  } else if (action === "delete") {
+    handleDelete(row);
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="form"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item
-        :label="t('pages.system.dept.search.nameLabel')"
-        prop="name"
-      >
-        <el-input
-          v-model="form.name"
-          :placeholder="t('pages.system.dept.placeholders.name')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.system.dept.search.statusLabel')"
-        prop="status"
-      >
-        <el-select
-          v-model="form.enabled"
-          :placeholder="t('pages.system.dept.placeholders.status')"
-          clearable
-          class="!w-[180px]"
-        >
-          <el-option :label="t('common.enable')" :value="true" />
-          <el-option :label="t('common.disable')" :value="false" />
-        </el-select>
-      </el-form-item>
-      <el-form-item label="" prop="createTime">
-        <datePicker v-model="form.createTime" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <PureTableBar :title="t('pages.system.dept.title')" @refresh="onSearch">
       <template #buttons>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(AddFill)"
-          @click="openDialog()"
-        >
-          {{ t("pages.system.dept.actions.addDept") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="value2"
-          :icon="useRenderIcon(Delete)"
-          @click="deleteAll()"
-        >
-          {{ t("pages.system.dept.actions.deleteDept") }}
-        </el-button>
-        <el-button
-          type="success"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("common.export") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="multipleSelection.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size }">
         <pure-table
@@ -183,36 +206,12 @@ const {
           @selection-change="handleSelectionChange"
         >
           <template #operation="{ row }">
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
+            <ReTableOperation
+              :row="row"
               :size="size"
-              :icon="useRenderIcon(EditPen)"
-              @click="openDialog('edit', row)"
-            >
-              {{ t("common.edit") }}
-            </el-button>
-            <el-popconfirm
-              :title="
-                t('pages.system.dept.messages.deleteConfirm', {
-                  name: row.name
-                })
-              "
-              @confirm="handleDelete(row)"
-            >
-              <template #reference>
-                <el-button
-                  class="reset-margin"
-                  link
-                  type="primary"
-                  :size="size"
-                  :icon="useRenderIcon(Delete)"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-              </template>
-            </el-popconfirm>
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>

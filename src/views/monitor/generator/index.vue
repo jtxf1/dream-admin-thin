@@ -1,11 +1,14 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useGenerator, useDetail } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-
-import Refresh from "~icons/ep/refresh";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
   name: "Generator"
@@ -13,7 +16,6 @@ defineOptions({
 
 const { t } = useI18n();
 const { toDetail } = useDetail();
-const formRef = ref();
 const {
   form,
   loading,
@@ -22,7 +24,6 @@ const {
   pagination,
   changeList,
   onSearch,
-  resetForm,
   generateCode,
   handleSizeChange,
   handleCurrentChange,
@@ -30,45 +31,98 @@ const {
   downloadCode,
   syncCode
 } = useGenerator();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.monitor.generator.fields.tableName"),
+    prop: "name",
+    type: "input",
+    placeholder: t("pages.monitor.generator.search.tableNamePlaceholder"),
+    clearable: true,
+    width: "180px"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("pages.monitor.generator.actions.sync"),
+    type: "success",
+    icon: "ep:refresh",
+    action: "sync",
+    disabled: count => count <= 0
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  if (action === "sync") {
+    syncCode(null);
+  }
+};
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("pages.monitor.generator.actions.preview"),
+    type: "primary",
+    action: "preview",
+    disabled: row => !row.previewType
+  },
+  {
+    label: t("pages.monitor.generator.actions.download"),
+    type: "primary",
+    action: "download"
+  },
+  {
+    label: t("pages.monitor.generator.actions.config"),
+    type: "primary",
+    action: "config"
+  },
+  {
+    label: t("pages.monitor.generator.actions.generate"),
+    type: "primary",
+    action: "generate",
+    disabled: row => !row.previewType
+  }
+]);
+
+const handleRowOperation = (action: string, row: any) => {
+  switch (action) {
+    case "preview":
+      toDetail({
+        id: row.tableName,
+        name: "TabQueryDetail",
+        path: "queryDetail",
+        title: t("pages.monitor.generator.actions.preview"),
+        apiName: row.remark
+      });
+      break;
+    case "download":
+      downloadCode(row.tableName);
+      break;
+    case "config":
+      toDetail({
+        id: row.tableName,
+        name: "TabQueryPreview",
+        path: "preview",
+        title: t("pages.monitor.generator.actions.config"),
+        apiName: row.remark
+      });
+      break;
+    case "generate":
+      generateCode(row.tableName);
+      break;
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="form"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-      @submit.prevent
-    >
-      <el-form-item
-        :label="t('pages.monitor.generator.fields.tableName')"
-        prop="name"
-      >
-        <el-input
-          v-model="form.name"
-          :placeholder="
-            t('pages.monitor.generator.search.tableNamePlaceholder')
-          "
-          clearable
-          class="!w-[180px]"
-          @keyup.enter="onSearch"
-        />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon('ri:search-line')"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
+    />
 
     <PureTableBar
       :title="t('pages.monitor.generator.title')"
@@ -76,14 +130,12 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-button
-          type="success"
-          :icon="useRenderIcon(Refresh)"
-          :disabled="changeList.length <= 0"
-          @click="syncCode(null)"
-        >
-          {{ t("pages.monitor.generator.actions.sync") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="changeList.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -109,62 +161,12 @@ const {
           @page-current-change="handleCurrentChange"
         >
           <template #operation="{ row }">
-            <div :style="{ width: '100%', 'margin-left': '-15px' }">
-              <el-button
-                class="reset-margin"
-                link
-                type="primary"
-                :size="size"
-                :disabled="!row.previewType"
-                @click="
-                  toDetail({
-                    id: row.tableName,
-                    name: 'TabQueryDetail',
-                    path: 'queryDetail',
-                    title: t('pages.monitor.generator.actions.preview'),
-                    apiName: row.remark
-                  })
-                "
-              >
-                {{ t("pages.monitor.generator.actions.preview") }}
-              </el-button>
-              <el-button
-                class="reset-margin"
-                link
-                type="primary"
-                :size="size"
-                @click="downloadCode(row.tableName)"
-              >
-                {{ t("pages.monitor.generator.actions.download") }}
-              </el-button>
-              <el-button
-                class="reset-margin"
-                link
-                type="primary"
-                :size="size"
-                @click="
-                  toDetail({
-                    id: row.tableName,
-                    name: 'TabQueryPreview',
-                    path: 'preview',
-                    title: t('pages.monitor.generator.actions.config'),
-                    apiName: row.remark
-                  })
-                "
-              >
-                {{ t("pages.monitor.generator.actions.config") }}
-              </el-button>
-              <el-button
-                class="reset-margin"
-                link
-                type="primary"
-                :size="size"
-                :disabled="!row.previewType"
-                @click="generateCode(row.tableName)"
-              >
-                {{ t("pages.monitor.generator.actions.generate") }}
-              </el-button>
-            </div>
+            <ReTableOperation
+              :row="row"
+              :size="size"
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>

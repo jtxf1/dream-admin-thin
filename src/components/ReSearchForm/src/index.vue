@@ -9,7 +9,8 @@ import datePicker from "@/views/components/date-picker.vue";
 
 const props = withDefaults(defineProps<SearchFormProps>(), {
   loading: false,
-  inline: true
+  inline: true,
+  showReset: true
 });
 
 const emit = defineEmits<SearchFormEmits>();
@@ -42,31 +43,37 @@ const handleReset = () => {
       :label="field.label"
       :prop="field.prop"
     >
-      <el-input
-        v-if="field.type === 'input'"
-        v-model="model[field.prop]"
-        :placeholder="field.placeholder"
-        :clearable="field.clearable"
-        :class="field.width ? `!w-[${field.width}]` : ''"
-      />
-      <el-select
-        v-else-if="field.type === 'select'"
-        v-model="model[field.prop]"
-        :placeholder="field.placeholder"
-        :clearable="field.clearable"
-        :class="field.width ? `!w-[${field.width}]` : ''"
+      <slot
+        :name="`field-${field.prop}`"
+        :field="field"
+        :model="model"
       >
-        <el-option
-          v-for="option in field.options"
-          :key="option.value"
-          :label="option.label"
-          :value="option.value"
+        <el-input
+          v-if="field.type === 'input'"
+          v-model="model[field.prop]"
+          :placeholder="field.placeholder"
+          :clearable="field.clearable"
+          :class="field.width ? `!w-[${field.width}]` : ''"
         />
-      </el-select>
-      <datePicker
-        v-else-if="field.type === 'date' || field.type === 'daterange'"
-        v-model="model[field.prop]"
-      />
+        <el-select
+          v-else-if="field.type === 'select'"
+          v-model="model[field.prop]"
+          :placeholder="field.placeholder"
+          :clearable="field.clearable"
+          :class="field.width ? `!w-[${field.width}]` : ''"
+        >
+          <el-option
+            v-for="option in field.options"
+            :key="option.value"
+            :label="option.label"
+            :value="option.value"
+          />
+        </el-select>
+        <datePicker
+          v-else-if="field.type === 'date' || field.type === 'daterange'"
+          v-model="model[field.prop]"
+        />
+      </slot>
     </el-form-item>
     <el-form-item>
       <el-button
@@ -77,9 +84,14 @@ const handleReset = () => {
       >
         {{ t("common.search") }}
       </el-button>
-      <el-button :icon="useRenderIcon(Refresh)" @click="handleReset">
+      <el-button
+        v-if="props.showReset"
+        :icon="useRenderIcon(Refresh)"
+        @click="handleReset"
+      >
         {{ t("common.reset") }}
       </el-button>
+      <slot name="actions" :model="model" />
     </el-form-item>
   </el-form>
 </template>

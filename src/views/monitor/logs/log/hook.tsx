@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import { message } from "@/utils/message";
 import {
   get,
@@ -11,6 +10,8 @@ import { type Ref, computed, reactive, ref, onMounted, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { addDialog } from "@/components/ReDialog";
 import { Code } from "@/views/editor/components";
+import { ReStatusTag } from "@/components/ReStatusTag";
+import { formatDateTime } from "@/utils/date";
 
 export function useLog(tableRef: Ref) {
   const { t } = useI18n();
@@ -65,13 +66,22 @@ export function useLog(tableRef: Ref) {
       prop: "time",
       minWidth: 100,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           size={props.size}
-          style={true}
-          type={row.time <= 100 ? "success" : "warning"}
-        >
-          {row.time + "ms"}
-        </el-tag>
+          value={row.time <= 100}
+          options={[
+            {
+              value: true,
+              label: row.time + "ms",
+              type: "success"
+            },
+            {
+              value: false,
+              label: row.time + "ms",
+              type: "warning"
+            }
+          ]}
+        />
       )
     },
     {
@@ -79,36 +89,44 @@ export function useLog(tableRef: Ref) {
       prop: "logType",
       minWidth: 100,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           size={props.size}
-          style={true}
-          type={row.logType === "INFO" ? "success" : "danger"}
-        >
-          {row.logType}
-        </el-tag>
+          value={row.logType}
+          fallbackLabel={row.logType}
+          options={[
+            {
+              value: "INFO",
+              label: row.logType,
+              type: "success"
+            },
+            {
+              value: "ERROR",
+              label: row.logType,
+              type: "danger"
+            }
+          ]}
+        />
       )
     },
     {
       label: t("common.createTime"),
       prop: "createTime",
       minWidth: 180,
-      formatter: ({ loginTime }) =>
-        dayjs(loginTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ loginTime }) => formatDateTime(loginTime)
     },
     {
       label: t("pages.monitor.log.fields.exceptionDetail"),
       prop: "exceptionDetail",
       minWidth: 180,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           v-show={row.logType === "ERROR"}
           size={props.size}
           type="danger"
           effect="dark"
+          fallbackLabel={t("pages.monitor.log.actions.viewException")}
           onClick={() => onHideFooterClick(row)}
-        >
-          {t("pages.monitor.log.actions.viewException")}
-        </el-tag>
+        />
       )
     }
   ]);

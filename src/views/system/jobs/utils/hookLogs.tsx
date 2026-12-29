@@ -6,6 +6,7 @@ import type { LogsProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { Code } from "@/views/editor/components";
 import { addDialog } from "@/components/ReDialog";
+import { ReStatusTag } from "@/components/ReStatusTag";
 
 export function useDept() {
   const { t } = useI18n();
@@ -68,15 +69,14 @@ export function useDept() {
       prop: "exceptionDetail",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           v-show={!row.isSuccess}
           size={props.size}
           type="danger"
           effect="dark"
+          fallbackLabel={t("pages.system.jobs.logs.viewException")}
           onClick={() => onHideFooterClick(row)}
-        >
-          {t("pages.system.jobs.logs.viewException")}
-        </el-tag>
+        />
       )
     },
     {
@@ -84,13 +84,22 @@ export function useDept() {
       prop: "time",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           size={props.size}
-          style={true}
-          type={row.time <= 100 ? "success" : "warning"}
-        >
-          {row.time + "ms"}
-        </el-tag>
+          value={row.time <= 100}
+          options={[
+            {
+              value: true,
+              label: row.time + "ms",
+              type: "success"
+            },
+            {
+              value: false,
+              label: row.time + "ms",
+              type: "warning"
+            }
+          ]}
+        />
       )
     },
     {
@@ -98,13 +107,22 @@ export function useDept() {
       prop: "isSuccess",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
-        <el-tag
+        <ReStatusTag
           size={props.size}
-          style={true}
-          type={row.isSuccess ? "success" : "danger"}
-        >
-          {row.isSuccess ? t("common.success") : t("common.failed")}
-        </el-tag>
+          value={row.isSuccess}
+          options={[
+            {
+              value: true,
+              label: t("common.success"),
+              type: "success"
+            },
+            {
+              value: false,
+              label: t("common.failed"),
+              type: "danger"
+            }
+          ]}
+        />
       )
     },
     {

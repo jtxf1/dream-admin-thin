@@ -1,4 +1,3 @@
-import dayjs from "dayjs";
 import { message } from "@/utils/message";
 import { CRUD } from "@/api/utils";
 import {
@@ -14,6 +13,7 @@ import { useI18n } from "vue-i18n";
 import type { PaginationProps } from "@pureadmin/table";
 import { isString, isEmpty } from "@pureadmin/utils";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
+import { formatDateTime } from "@/utils/date";
 import {
   useRouter,
   useRoute,
@@ -70,8 +70,7 @@ export function useGenerator() {
       label: t("common.createDate"),
       prop: "createTime",
       minWidth: 180,
-      formatter: ({ createTime }) =>
-        dayjs(createTime).format("YYYY-MM-DD HH:mm:ss")
+      formatter: ({ createTime }) => formatDateTime(createTime)
     },
     {
       label: t("common.operation"),

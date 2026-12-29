@@ -6,28 +6,52 @@ import { addDialog } from "@/components/ReDialog";
 import { computed, reactive, ref, onMounted, h } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
-import { ElMessageBox } from "element-plus";
-import { PageQuery } from "@/utils/http/ApiAbstract";
-import { CRUD, pagination } from "@/api/utils";
+import { CRUD } from "@/api/utils";
+import { useCrudTable } from "@/hooks/useCrudTable";
+import { useCrudDialog } from "@/hooks/useCrudDialog";
 
 export function useDeploy() {
   const { t } = useI18n();
-  //查询条件
-  const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
   const crudURL = "deploy";
   const appURL = "app";
   const serverURL = "serverDeploy";
+  /** 新增编辑弹窗 */
+  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   /** 新增编辑内容渲染 */
   const formRef = ref();
-  /** 表格数据 */
-  const dataList = reactive([]);
   const appList = reactive([]);
   const serverList = reactive([]);
-  /** 表格加载状态 */
-  const loading = ref(true);
-  /** 多选选中的数据 */
-  const multipleSelection = ref([]);
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    handleDelete,
+    deleteAll,
+    exportClick
+  } = useCrudTable<FormQuery, FormItemProps>({
+    url: crudURL,
+    batchConfirm: {
+      content: count =>
+        t("pages.maint.deploy.dialogs.deleteSelectedConfirm", { count }),
+      title: t("common.systemTip"),
+      confirmButtonText: t("common.ok"),
+      cancelButtonText: t("common.cancel")
+    },
+    deleteSuccessText: ({ row }) =>
+      row
+        ? t("pages.maint.deploy.messages.deleted", {
+            name: (row as FormItemProps & { name?: string }).name
+          })
+        : t("pages.maint.deploy.messages.deletedSelected")
+  });
   /**
    * 定义表头和数据格式
    */
@@ -58,36 +82,6 @@ export function useDeploy() {
     }
   ]);
   /**
-   * 重置函数
-   * @param formEl form对象
-   */
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  /**
-   * 加载数据
-   */
-  async function onSearch() {
-    dataList.splice(0, dataList.length);
-    try {
-      const res = await CRUD.get<FormQuery, FormItemProps>(crudURL, {
-        params: formQuery
-      });
-      pagination.total = res.data.totalElements;
-      dataList.push(...res.data.content);
-    } catch (error) {
-      message(t("common.messages.fetchFailed"), {
-        type: "error"
-      });
-      console.error(error.message);
-    } finally {
-      loading.value = false;
-    }
-  }
-  /**
    * 新增修改函数
    * @param mode 模式
    * @param row 数据
@@ -112,70 +106,48 @@ export function useDeploy() {
       mode === "add"
         ? t("pages.maint.deploy.dialogs.addConfirm")
         : t("pages.maint.deploy.dialogs.editConfirm");
-    addDialog({
+    openCrudDialog({
       title,
-      props: {
-        formInline: formInline
-      },
+      formInline,
+      component: editForm,
       width: "40%",
-      draggable: true,
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      popconfirm: { title: confirmTitle },
-      contentRenderer: () =>
-        h(editForm, { ref: formRef, formInline: formInline }),
-      beforeSure: (done, { options }) => {
-        const FormRef = formRef.value.getRef();
-        const curData = options.props.formInline as FormItemProps;
-        function chores() {
-          message(
-            t(
-              mode === "add"
-                ? "pages.maint.deploy.messages.addSuccess"
-                : "pages.maint.deploy.messages.editSuccess",
-              { name: curData?.app?.name }
-            ),
-            {
-              type: "success"
+      confirmTitle,
+      failedText: t(
+        mode === "add"
+          ? "common.messages.addFailed"
+          : "common.messages.editFailed"
+      ),
+      onSubmit: async (curData, formInstance) => {
+        const valid = await formInstance?.validate().catch(() => false);
+        if (!valid) return false;
+        if (mode === "add") {
+          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
+            data: {
+              app: { id: curData.appId },
+              deploys: curData?.deployIds?.map(num => ({ id: num }))
             }
-          );
-          done(); // 关闭弹框
-          onSearch(); // 刷新表格数据
+          });
+        } else if (mode === "edit") {
+          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
+            data: {
+              id: curData.id,
+              app: { id: curData.appId },
+              deploys: curData?.deployIds?.map(num => ({ id: num }))
+            }
+          });
         }
-        FormRef.validate(valid => {
-          if (valid) {
-            // 表单规则校验通过
-            if (mode === "add") {
-              // 实际开发先调用新增接口，再进行下面操作
-              CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-                data: {
-                  app: { id: curData.appId },
-                  deploys: curData?.deployIds?.map(num => ({ id: num }))
-                }
-              })
-                .then(() => chores())
-                .catch(() => {
-                  message(t("common.messages.addFailed"), {
-                    type: "error"
-                  });
-                });
-            } else if (mode === "edit") {
-              CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-                data: {
-                  id: curData.id,
-                  app: { id: curData.appId },
-                  deploys: curData?.deployIds?.map(num => ({ id: num }))
-                }
-              })
-                .then(() => chores())
-                .catch(() => {
-                  message(t("common.messages.editFailed"), {
-                    type: "error"
-                  });
-                });
-            }
+        message(
+          t(
+            mode === "add"
+              ? "pages.maint.deploy.messages.addSuccess"
+              : "pages.maint.deploy.messages.editSuccess",
+            { name: curData?.app?.name }
+          ),
+          {
+            type: "success"
           }
-        });
+        );
+        onSearch();
       }
     });
   }
@@ -246,99 +218,6 @@ export function useDeploy() {
       }
     });
   }
-  /**
-   * 删除函数
-   * @param row 删除的数据
-   */
-  function handleDelete(row) {
-    CRUD.delete(crudURL, {
-      data: [row.id]
-    })
-      .then(() => {
-        message(t("pages.maint.deploy.messages.deleted", { name: row.name }), {
-          type: "success"
-        });
-        onSearch();
-      })
-      .catch(() => {
-        message(t("common.messages.deleteFailed"), {
-          type: "error"
-        });
-      });
-  }
-
-  async function deleteAll() {
-    ElMessageBox.confirm(
-      t("pages.maint.deploy.dialogs.deleteSelectedConfirm", {
-        count: multipleSelection.value.length
-      }),
-      t("common.systemTip"),
-      {
-        confirmButtonText: t("common.ok"),
-        cancelButtonText: t("common.cancel"),
-        type: "warning",
-        dangerouslyUseHTMLString: true,
-        draggable: true
-      }
-    ).then(() => {
-      CRUD.delete(crudURL, {
-        data: multipleSelection.value.map(dept => dept.id)
-      })
-        .then(() => {
-          message(t("pages.maint.deploy.messages.deletedSelected"), {
-            type: "success"
-          });
-          onSearch();
-        })
-        .catch(() => {
-          message(t("common.messages.deleteFailed"), {
-            type: "error"
-          });
-        });
-    });
-  }
-  /**
-   * 下载表格数据
-   */
-  const exportClick = async () => {
-    try {
-      CRUD.download(crudURL);
-      message(t("common.messages.exportSuccess"), {
-        type: "success"
-      });
-    } catch (error) {
-      message(t("common.messages.exportFailed"), {
-        type: "error"
-      });
-      console.error(error.message);
-    }
-  };
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    formQuery.size = pagination.pageSize;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    formQuery.page = pagination.currentPage - 1;
-    onSearch();
-  }
-
-  /**
-   * 多选
-   * @param val 选中的数据
-   */
-  const handleSelectionChange = val => {
-    multipleSelection.value = val;
-  };
   /**
    * 状态查询
    * @param row 要查询的数据
@@ -451,7 +330,6 @@ export function useDeploy() {
   }
   /** 页面初始化完成执行的函数 */
   onMounted(() => {
-    onSearch();
     appList.splice(0, appList.length);
     CRUD.get(appURL)
       .then(res => {

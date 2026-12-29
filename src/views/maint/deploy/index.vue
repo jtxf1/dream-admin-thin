@@ -1,26 +1,20 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDeploy } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
-import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import datePicker from "@/views/components/date-picker.vue";
-
-import Delete from "~icons/ep/delete";
-import EditPen from "~icons/ep/edit-pen";
-import Refresh from "~icons/ep/refresh";
-import AddFill from "~icons/ri/add-circle-line";
-import Search from "~icons/ep/search";
-import Restart from "~icons/ri/restart-fill";
-import Running from "~icons/fa-solid/running";
-import Stop from "~icons/ri/stop-circle-line";
+import { ReSearchForm } from "@/components/ReSearchForm";
+import { ReTableActions } from "@/components/ReTableActions";
+import { ReTableOperation } from "@/components/ReTableOperation";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
   // 定义组件的名称
   name: "MntDeploy"
 });
 const { t } = useI18n();
-const formRef = ref();
 const tableRef = ref();
 const {
   formQuery,
@@ -44,44 +38,161 @@ const {
   formUpload,
   serverReduction
 } = useDeploy();
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.maint.deploy.search.name"),
+    prop: "appName",
+    type: "input",
+    placeholder: t("pages.maint.deploy.search.namePlaceholder"),
+    clearable: true,
+    width: "200px"
+  },
+  {
+    label: t("pages.maint.deploy.search.deployTime"),
+    prop: "createTime",
+    type: "daterange"
+  }
+]);
+
+const tableActions = computed<TableAction[]>(() => [
+  {
+    label: t("common.add"),
+    type: "primary",
+    icon: "ri:add-circle-line",
+    action: "add"
+  },
+  {
+    label: t("common.edit"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "edit",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.maint.deploy.actions.export"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "export"
+  },
+  {
+    label: t("pages.maint.deploy.actions.systemRestore"),
+    type: "success",
+    icon: "ep:edit-pen",
+    action: "restore",
+    disabled: count => count !== 1
+  },
+  {
+    label: t("pages.maint.deploy.actions.statusQuery"),
+    type: "primary",
+    icon: "ri:restart-fill",
+    action: "status",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.maint.deploy.actions.start"),
+    type: "success",
+    icon: "fa-solid:running",
+    action: "start",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.maint.deploy.actions.stop"),
+    type: "danger",
+    icon: "ri:stop-circle-line",
+    action: "stop",
+    disabled: count => count <= 0
+  },
+  {
+    label: t("pages.maint.deploy.actions.oneClickDeploy"),
+    type: "warning",
+    icon: "solar:upload-bold",
+    action: "deploy",
+    disabled: count => count !== 1
+  }
+]);
+
+const rowOperations = computed<TableOperation[]>(() => [
+  {
+    label: t("common.edit"),
+    type: "primary",
+    icon: "ep:edit-pen",
+    action: "edit"
+  },
+  {
+    label: t("common.delete"),
+    type: "danger",
+    icon: "ep:delete",
+    action: "delete",
+    confirm: true,
+    confirmMessage: row =>
+      t("pages.maint.deploy.messages.deleteConfirm", { name: row.name })
+  }
+]);
+
+const handleTableAction = (action: string) => {
+  switch (action) {
+    case "add":
+      openDialog();
+      break;
+    case "edit":
+      openDialog("edit", multipleSelection[0]);
+      break;
+    case "delete":
+      deleteAll();
+      break;
+    case "export":
+      exportClick();
+      break;
+    case "restore":
+      serverReduction(
+        t("pages.maint.deploy.actions.systemRestore"),
+        multipleSelection[0]
+      );
+      break;
+    case "status":
+      serverStatus(multipleSelection[0]);
+      break;
+    case "start":
+      startServer(multipleSelection[0]);
+      break;
+    case "stop":
+      stopServer(multipleSelection[0]);
+      break;
+    case "deploy":
+      formUpload(
+        t("pages.maint.deploy.actions.oneClickDeploy"),
+        multipleSelection[0]
+      );
+      break;
+  }
+};
+
+const handleRowOperation = (action: string, row: any) => {
+  if (action === "edit") {
+    openDialog("edit", row);
+  } else if (action === "delete") {
+    handleDelete(row);
+  }
+};
 </script>
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="formQuery"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
-    >
-      <el-form-item :label="t('pages.maint.deploy.search.name')" prop="appName">
-        <el-input
-          v-model="formQuery.appName"
-          :placeholder="t('pages.maint.deploy.search.namePlaceholder')"
-          clearable
-          class="!w-[200px]"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.maint.deploy.search.deployTime')"
-        prop="createTime"
-      >
-        <datePicker v-model="formQuery.createTime" />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(Search)"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      :loading="loading"
+      @search="onSearch"
+      @reset="resetForm()"
+    />
 
     <PureTableBar
       :title="t('pages.maint.deploy.title')"
@@ -89,86 +200,12 @@ const {
       @refresh="onSearch"
     >
       <template #buttons>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon(AddFill)"
-          @click="openDialog()"
-        >
-          {{ t("common.add") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length !== 1"
-          :icon="useRenderIcon(EditPen)"
-          @click="openDialog('edit', multipleSelection[0])"
-        >
-          {{ t("common.edit") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Delete)"
-          @click="deleteAll()"
-        >
-          {{ t("common.delete") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('solar:upload-bold')"
-          @click="exportClick()"
-        >
-          {{ t("pages.maint.deploy.actions.export") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length !== 1"
-          :icon="useRenderIcon(EditPen)"
-          @click="
-            serverReduction(
-              t('pages.maint.deploy.actions.systemRestore'),
-              multipleSelection[0]
-            )
-          "
-        >
-          {{ t("pages.maint.deploy.actions.systemRestore") }}
-        </el-button>
-        <el-button
-          type="primary"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Restart)"
-          @click="serverStatus(multipleSelection[0])"
-        >
-          {{ t("pages.maint.deploy.actions.statusQuery") }}
-        </el-button>
-        <el-button
-          type="success"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Running)"
-          @click="startServer(multipleSelection[0])"
-        >
-          {{ t("pages.maint.deploy.actions.start") }}
-        </el-button>
-        <el-button
-          type="danger"
-          :disabled="multipleSelection.length <= 0"
-          :icon="useRenderIcon(Stop)"
-          @click="stopServer(multipleSelection[0])"
-        >
-          {{ t("pages.maint.deploy.actions.stop") }}
-        </el-button>
-        <el-button
-          type="warning"
-          :icon="useRenderIcon('solar:upload-bold')"
-          :disabled="multipleSelection.length !== 1"
-          @click="
-            formUpload(
-              t('pages.maint.deploy.actions.oneClickDeploy'),
-              multipleSelection[0]
-            )
-          "
-        >
-          {{ t("pages.maint.deploy.actions.oneClickDeploy") }}
-        </el-button>
+        <ReTableActions
+          :actions="tableActions"
+          :selectedCount="multipleSelection.length"
+          :loading="loading"
+          @action="handleTableAction"
+        />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -196,51 +233,15 @@ const {
           @page-current-change="handleCurrentChange"
         >
           <template #operation="{ row }">
-            <el-button
-              class="reset-margin"
-              link
-              type="primary"
+            <ReTableOperation
+              :row="row"
               :size="size"
-              :icon="useRenderIcon(EditPen)"
-              @click="openDialog('edit', row)"
-            >
-              {{ t("common.edit") }}
-            </el-button>
-            <el-popconfirm
-              :title="
-                t('pages.maint.deploy.messages.deleteConfirm', {
-                  name: row.name
-                })
-              "
-              @confirm="handleDelete(row)"
-            >
-              <template #reference>
-                <el-button
-                  class="reset-margin"
-                  link
-                  type="danger"
-                  :size="size"
-                  :icon="useRenderIcon(Delete)"
-                >
-                  {{ t("common.delete") }}
-                </el-button>
-              </template>
-            </el-popconfirm>
+              :operations="rowOperations"
+              @operation="handleRowOperation"
+            />
           </template>
         </pure-table>
       </template>
     </PureTableBar>
   </div>
 </template>
-
-<style lang="scss" scoped>
-:deep(.el-dropdown-menu__item i) {
-  margin: 0;
-}
-
-.search-form {
-  :deep(.el-form-item) {
-    margin-bottom: 12px;
-  }
-}
-</style>
