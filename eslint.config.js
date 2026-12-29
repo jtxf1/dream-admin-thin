@@ -119,6 +119,27 @@ export default defineConfig([
     }
   },
   {
+    // 业务代码统一走 Logger；日志实现自身与 Node 侧构建插件的终端输出例外
+    files: ["{src,mock,build}/**/*.{ts,tsx,vue,js}"],
+    ignores: ["src/utils/http/modules/logger.ts", "build/info.ts"],
+    rules: {
+      "no-console": "error"
+    }
+  },
+  {
+    // 渐进式类型收紧：已清零 any 的目录先行启用，新增/修改文件不得再引入 any
+    files: [
+      "src/config/**/*.ts",
+      "scripts/**/*.mjs",
+      "build/**/*.ts",
+      "src/utils/performance/**/*.ts",
+      "src/hooks/**/*.ts"
+    ],
+    rules: {
+      "@typescript-eslint/no-explicit-any": "error"
+    }
+  },
+  {
     files: ["**/*.vue"],
     languageOptions: {
       globals: {

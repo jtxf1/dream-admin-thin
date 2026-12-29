@@ -2,6 +2,7 @@ import { http } from "@/utils/http";
 import type { ApiAbstract } from "@/utils/http/ApiAbstract";
 import { baseUrlApi } from "../utils";
 import axios from "axios";
+import { Logger } from "@/utils/http/modules/logger";
 
 /** 图片上传响应 */
 export interface IImg {
@@ -116,7 +117,7 @@ export const uploadPost = async (data: FormData): Promise<IImgReturn> => {
     const response = await axios.request<IImgReturn>(config);
     return response.data;
   } catch (error) {
-    console.error("图片上传失败:", error);
+    Logger.error("图片上传失败:", error);
     throw error;
   }
 };

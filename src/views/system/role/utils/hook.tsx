@@ -10,6 +10,7 @@ import { cloneDeep } from "@pureadmin/utils";
 import { formatDateTime } from "@/utils/date";
 import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
 import { useCrudTable } from "@/hooks/useCrudTable";
+import { Logger } from "@/utils/http/modules/logger";
 
 export function useRole() {
   const { t } = useI18n();
@@ -51,7 +52,7 @@ export function useRole() {
         message(t("pages.system.role.messages.invalidResponse"), {
           type: "error"
         });
-        console.error("返回数据格式错误:", page);
+        Logger.error("返回数据格式错误:", page);
         return {
           ...res,
           data: { content: [], totalElements: 0 }
@@ -212,7 +213,7 @@ export function useRole() {
           type: "error"
         }
       );
-      console.error(
+      Logger.error(
         dialogMode === "add" ? "新增角色失败:" : "编辑角色失败:",
         error
       );
@@ -238,7 +239,7 @@ export function useRole() {
           message(t("pages.system.role.messages.menuConfigFailed"), {
             type: "error"
           });
-          console.error("角色菜单配置失败:", error);
+          Logger.error("角色菜单配置失败:", error);
         });
     }
   }
@@ -261,14 +262,14 @@ export function useRole() {
         message(t("pages.system.role.messages.deptListFetchFailed"), {
           type: "error"
         });
-        console.error("获取部门列表失败:", deptRes);
+        Logger.error("获取部门列表失败:", deptRes);
         deptList.value = [];
       }
     } catch (error) {
       message(t("pages.system.role.messages.initFailed"), {
         type: "error"
       });
-      console.error("初始化数据失败:", error);
+      Logger.error("初始化数据失败:", error);
       deptList.value = [];
     } finally {
       treeLoading.value = false;

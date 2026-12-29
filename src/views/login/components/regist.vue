@@ -13,6 +13,7 @@ import Lock from "~icons/ri/lock-fill";
 import Iphone from "~icons/ep/iphone";
 import User from "~icons/ri/user-3-fill";
 import VerifyCodeButton from "./VerifyCodeButton.vue";
+import { Logger } from "@/utils/http/modules/logger";
 
 const { t } = useI18n();
 const checked = ref(false);
@@ -43,7 +44,7 @@ const onUpdate = async (formEl: FormInstance | undefined) => {
       message(transformI18n($t("login.tickPrivacy")), { type: "warning" });
     }
   } catch (error) {
-    console.error("Register failed:", error);
+    Logger.error("Register failed:", error);
     loading.value = false;
   }
 };

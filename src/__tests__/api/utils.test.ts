@@ -1,12 +1,12 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { IHttpClient } from "@/api/utils";
 
-const { downloadByDataMock } = vi.hoisted(() => ({
-  downloadByDataMock: vi.fn()
+const { downloadBlobMock } = vi.hoisted(() => ({
+  downloadBlobMock: vi.fn()
 }));
 
-vi.mock("@pureadmin/utils", () => ({
-  downloadByData: downloadByDataMock
+vi.mock("@/utils/download", () => ({
+  downloadBlob: downloadBlobMock
 }));
 
 import {
@@ -121,21 +121,22 @@ describe("CRUD 封装", () => {
       null,
       expect.objectContaining({ responseType: "blob" })
     );
-    expect(downloadByDataMock).toHaveBeenCalledWith(
+    expect(downloadBlobMock).toHaveBeenCalledWith(
       blob,
       expect.stringMatching(/^users\d+\.xls$/)
     );
   });
 
-  it("请求失败时向上抛出原始错误", async () => {
+  it("请求失败时原样抛出错误，且不在 CRUD 层重复打印日志", async () => {
     const error = new Error("请求失败");
     httpClient.get.mockRejectedValue(error);
     const consoleErrorSpy = vi
       .spyOn(console, "error")
       .mockImplementation(() => {});
 
-    await expect(CRUD.get("users")).rejects.toThrow("请求失败");
-    expect(consoleErrorSpy).toHaveBeenCalled();
+    await expect(CRUD.get("users")).rejects.toBe(error);
+    // 错误记录与提示由响应拦截器统一处理
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
 
     consoleErrorSpy.mockRestore();
   });

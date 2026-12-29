@@ -18,6 +18,7 @@ import { baseUrlHello } from "@/api/utils";
 
 import ExitFullscreen from "~icons/ri/fullscreen-exit-fill";
 import Fullscreen from "~icons/ri/fullscreen-fill";
+import { Logger } from "@/utils/http/modules/logger";
 
 const errorInfo =
   "The current routing configuration is incorrect, please check the configuration";
@@ -120,7 +121,10 @@ export function useNav() {
   }
 
   function resolvePath(route) {
-    if (!route.children) return console.error(errorInfo);
+    if (!route.children) {
+      Logger.error(errorInfo);
+      return;
+    }
     const httpReg = /^http(s?):\/\//;
     const routeChildPath = route.children[0]?.path;
     if (httpReg.test(routeChildPath)) {

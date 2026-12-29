@@ -1,81 +1,33 @@
 import "./reset.css";
 import editForm from "../form/index.vue";
 import { resolveStatusToggle } from "./status";
-import { ZxcvbnFactory } from "@zxcvbn-ts/core";
-const zxcvbn = new ZxcvbnFactory();
 import { handleTree } from "@/utils/tree";
 import { message } from "@/utils/message";
 import { usePublicHooks } from "@/utils/theme";
 import { addDialog } from "@/components/ReDialog";
-import {
-  hideTextAtIndex,
-  getKeyList,
-  isAllEmpty,
-  cloneDeep
-} from "@pureadmin/utils";
+import { isAllEmpty, cloneDeep } from "@pureadmin/utils";
 import * as User from "@/api/system/user";
 import * as Dept from "@/api/system/dept";
-import { CRUD, baseUrlHello } from "@/api/utils";
+import { CRUD } from "@/api/utils";
 import * as Role from "@/api/system/role";
 import { ElMessageBox } from "element-plus";
-import { h, ref, watch, computed, reactive, onMounted } from "vue";
+import { h, ref, computed, reactive, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
-import ReCropperPreview from "@/components/ReCropperPreview";
-import * as Img from "@/api/tools/img";
-import { ExportUtil } from "@/utils/exportUtil";
-import { formatDateTime } from "@/utils/date";
+import { useBlobExport } from "@/hooks/useBlobExport";
 import { http } from "@/utils/http";
-import { ReStatusTag } from "@/components/ReStatusTag";
 import { useCrudTable } from "@/hooks/useCrudTable";
+import { useUserActions } from "./useUserActions";
+import { Logger } from "@/utils/http/modules/logger";
 
-// 类型定义
-interface TableInstance {
-  setAdaptive?: () => void;
-  getTableRef?: () => any;
-}
-
-interface TableRef {
-  value?: TableInstance & {
-    tableRef?: TableInstance;
-  };
-}
-
-interface SwitchLoadMap {
-  [key: number]: {
-    loading: boolean;
-  };
-}
-
-interface HigherDeptOption {
-  id: number;
-  label: string;
-  children?: HigherDeptOption[];
-  disabled?: boolean;
-  status?: number;
-}
-
-interface UserRow extends User.User {
-  roleOptionsId?: number[];
-  jobOptionsId?: number[];
-  remark?: string;
-}
-
-interface PwdFormData {
-  newPwd: string;
-}
-
-interface CropperResult {
-  blob: Blob;
-}
-
-interface UploadResult {
-  data?: {
-    links?: {
-      url: string;
-    };
-    key: string;
-  };
-}
+import type {
+  TableInstance,
+  TableRef,
+  SwitchLoadMap,
+  HigherDeptOption,
+  UserRow,
+  PwdFormData
+} from "./hookTypes";
+import { createUserColumns } from "./columns";
 
 export function useUser(tableRef: TableRef) {
   const { t } = useI18n();
@@ -171,149 +123,30 @@ export function useUser(tableRef: TableRef) {
   });
   pagination.pageSizes = [10, 20, 50, 100];
   pagination.align = "left";
+  const { handleUpload, handleReset, handleResetBatch } = useUserActions({
+    t,
+    onSearch,
+    multipleSelection,
+    cropperBlob,
+    pwdForm,
+    curScore
+  });
 
-  const exportClick = async (): Promise<void> => {
-    // 定义导出API函数
-    const exportApi = async (params: any, format: string) => {
-      const requestUrl = `/api/users/download?format=${format}`;
-      const config = { responseType: "blob" as const };
-      const blob = await http.get<Blob, null>(requestUrl, null, config);
-      return blob;
-    };
+  // 统一走 useBlobExport + downloadBlob，导出失败提示与全站错误处理一致
+  const { exportClick } = useBlobExport(
+    () =>
+      http.get<Blob, null>("/api/users/download?format=excel", null, {
+        responseType: "blob" as const
+      }),
+    { fileName: () => `users_${new Date().getTime()}.xlsx` }
+  );
 
-    // 使用 ExportUtil 执行导出
-    await ExportUtil.export({
-      api: exportApi,
-      params: formQuery,
-      format: "excel",
-      fileName: `users_${new Date().getTime()}`,
-      onLoading: _loading => {
-        // 这里可以设置加载状态
-      },
-      onSuccess: () => {
-        // 导出成功的额外处理
-      },
-      onError: error => {
-        // 导出失败的额外处理
-        console.error("导出失败:", error);
-      }
-    });
-  };
-
-  const columns = computed<TableColumnList>(() => [
-    {
-      label: t("pages.system.user.fields.selection"), // 如果需要表格多选，此处label必须设置
-      type: "selection",
-      fixed: "left",
-      reserveSelection: true // 数据刷新后保留选项
-    },
-    {
-      label: t("pages.system.user.fields.userId"),
-      prop: "id",
-      width: 90
-    },
-    {
-      label: t("pages.system.user.fields.avatar"),
-      prop: "avatarPath",
-      cellRenderer: ({ row }) => (
-        <el-image
-          fit="cover"
-          preview-teleported={true}
-          src={baseUrlHello(row.avatarPath)}
-          preview-src-list={Array.of(baseUrlHello(row.avatarPath))}
-          class="w-[24px] h-[24px] rounded-full align-middle"
-        >
-          {{
-            error: () => (
-              <el-image src={new URL("/logo.svg", import.meta.url).href} />
-            )
-          }}
-        </el-image>
-      ),
-      width: 90
-    },
-    {
-      label: t("pages.system.user.fields.username"),
-      prop: "username",
-      minWidth: 130
-    },
-    {
-      label: t("pages.system.user.fields.nickName"),
-      prop: "nickName",
-      minWidth: 130
-    },
-    {
-      label: t("pages.system.user.fields.gender"),
-      prop: "gender",
-      minWidth: 90,
-      cellRenderer: ({ row }) => {
-        const genderText =
-          row.gender === "男"
-            ? t("common.male")
-            : row.gender === "女"
-              ? t("common.female")
-              : row.gender;
-        return (
-          <ReStatusTag
-            value={row.gender}
-            fallbackLabel={genderText}
-            type={row.gender === "女" ? "danger" : "success"}
-            options={[
-              { value: "男", label: t("common.male"), type: "success" },
-              { value: "女", label: t("common.female"), type: "danger" }
-            ]}
-          />
-        );
-      }
-    },
-    {
-      label: t("pages.system.user.fields.dept"),
-      prop: "dept.name",
-      minWidth: 90
-    },
-    {
-      label: t("pages.system.user.fields.phone"),
-      prop: "phone",
-      minWidth: 90,
-      formatter: ({ phone }) => hideTextAtIndex(phone, { start: 3, end: 6 })
-    },
-    {
-      label: t("pages.system.user.fields.email"),
-      prop: "email",
-      minWidth: 90
-    },
-    {
-      label: t("common.status"),
-      prop: "enabled",
-      minWidth: 90,
-      cellRenderer: scope => (
-        <el-switch
-          size={scope.props.size === "small" ? "small" : "default"}
-          loading={switchLoadMap.value[scope.index]?.loading}
-          v-model={scope.row.enabled}
-          active-value={true}
-          inactive-value={false}
-          active-text={t("common.active")}
-          inactive-text={t("common.locked")}
-          inline-prompt
-          style={switchStyle.value}
-          onChange={() => onChange(scope as any)}
-        />
-      )
-    },
-    {
-      label: t("common.createTime"),
-      minWidth: 90,
-      prop: "createTime",
-      formatter: ({ createTime }) => formatDateTime(createTime)
-    },
-    {
-      label: t("common.operation"),
-      fixed: "right",
-      minWidth: 200,
-      slot: "operation"
-    }
-  ]);
+  const columns = createUserColumns({
+    t,
+    switchLoadMap,
+    switchStyle,
+    onChange
+  });
 
   onMounted(async () => {
     treeLoading.value = true;
@@ -351,7 +184,7 @@ export function useUser(tableRef: TableRef) {
             type: "error"
           }
         );
-        console.error("获取角色数据失败:", error);
+        Logger.error("获取角色数据失败:", error);
         roleOptions.value = [];
       }
 
@@ -375,7 +208,7 @@ export function useUser(tableRef: TableRef) {
             type: "error"
           }
         );
-        console.error("获取岗位数据失败:", error);
+        Logger.error("获取岗位数据失败:", error);
         jobOptions.value = [];
       }
     } catch (error) {
@@ -387,7 +220,7 @@ export function useUser(tableRef: TableRef) {
           type: "error"
         }
       );
-      console.error("初始化数据失败:", error);
+      Logger.error("初始化数据失败:", error);
       higherDeptOptions.value = [];
       treeData.value = [];
       roleOptions.value = [];
@@ -451,7 +284,7 @@ export function useUser(tableRef: TableRef) {
         message(t("pages.system.user.messages.editUserFailed"), {
           type: "error"
         });
-        console.error("修改用户状态失败:", error);
+        Logger.error("修改用户状态失败:", error);
       } finally {
         switchLoadMap.value[index] = Object.assign(
           {},
@@ -592,7 +425,7 @@ export function useUser(tableRef: TableRef) {
                   message(t("pages.system.user.messages.addUserFailed"), {
                     type: "error"
                   });
-                  console.error("新增用户失败:", error);
+                  Logger.error("新增用户失败:", error);
                 });
             } else {
               // 返回当前选中的行
@@ -608,174 +441,11 @@ export function useUser(tableRef: TableRef) {
                   message(t("pages.system.user.messages.editUserFailed"), {
                     type: "error"
                   });
-                  console.error("编辑用户失败:", error);
+                  Logger.error("编辑用户失败:", error);
                 });
             }
           }
         });
-      }
-    });
-  }
-
-  /** 上传头像 */
-  function handleUpload(row: UserRow) {
-    addDialog({
-      title: t("pages.system.user.dialogs.uploadAvatarTitle"),
-      width: "40%",
-      draggable: true,
-      closeOnClickModal: false,
-      contentRenderer: () =>
-        h(ReCropperPreview, {
-          imgSrc: baseUrlHello(row.avatarPath),
-          onCropper: ({ blob }: CropperResult) => (cropperBlob.value = blob)
-        }),
-      beforeSure: (done: () => void) => {
-        const fd = new FormData();
-        fd.append("file", cropperBlob.value, "test.png");
-        Img.uploadPost(fd)
-          .then((data: UploadResult) => {
-            if (data) {
-              User.updateAvatarByid({
-                id: row.id,
-                avatar: data?.data?.links?.url,
-                key: data?.data?.key
-              })
-                .then(() => {
-                  message(t("pages.system.user.messages.avatarUploadSuccess"), {
-                    type: "success"
-                  });
-                })
-                .catch(error => {
-                  message(
-                    t("pages.system.user.messages.avatarUpdateInfoFailed"),
-                    {
-                      type: "error"
-                    }
-                  );
-                  console.error("更新头像信息失败:", error);
-                });
-            } else {
-              message(t("pages.system.user.messages.avatarUploadFailed"), {
-                type: "error"
-              });
-            }
-          })
-          .catch(error => {
-            message(t("pages.system.user.messages.avatarUploadFailed"), {
-              type: "error"
-            });
-            console.error("上传头像失败:", error);
-          })
-          .finally(() => {
-            done();
-            onSearch();
-          });
-      }
-    });
-  }
-
-  watch(
-    pwdForm,
-    ({ newPwd }: PwdFormData) =>
-      (curScore.value = isAllEmpty(newPwd) ? -1 : zxcvbn.check(newPwd).score)
-  );
-
-  /** 重置密码 */
-  function handleReset(row: UserRow) {
-    addDialog({
-      title: t("pages.system.user.dialogs.resetPasswordTitle", {
-        name: row.username
-      }),
-      width: "300px",
-      draggable: true,
-      closeOnClickModal: false,
-      contentRenderer: () => (
-        <div class="p-4">
-          <p class="text-center mb-4">
-            {t("pages.system.user.dialogs.resetPasswordConfirmPrefix")}
-            <strong class="text-primary">{row.username}</strong>
-            {t("pages.system.user.dialogs.resetPasswordConfirmSuffix")}
-          </p>
-          <p class="text-sm text-gray-500 text-center">
-            {t("pages.system.user.dialogs.resetPasswordTip")}
-          </p>
-        </div>
-      ),
-      beforeSure: (done: () => void) => {
-        User.resetPwd([row.id])
-          .then(() => {
-            message(
-              t("pages.system.user.messages.resetPasswordSuccess", {
-                name: row.username
-              }),
-              {
-                type: "success"
-              }
-            );
-          })
-          .catch(error => {
-            message(t("pages.system.user.messages.resetPasswordFailed"), {
-              type: "error"
-            });
-            console.error("重置密码失败:", error);
-          })
-          .finally(() => {
-            done();
-            onSearch();
-          });
-      }
-    });
-  }
-
-  /** 批量重置密码 */
-  function handleResetBatch() {
-    const curSelected = multipleSelection.value;
-    if (curSelected.length === 0) {
-      message(t("pages.system.user.messages.selectUsersToReset"), {
-        type: "warning"
-      });
-      return;
-    }
-
-    addDialog({
-      title: t("pages.system.user.dialogs.batchResetPasswordTitle"),
-      width: "300px",
-      draggable: true,
-      closeOnClickModal: false,
-      contentRenderer: () => (
-        <div class="p-4">
-          <p class="text-center mb-4">
-            {t("pages.system.user.dialogs.batchResetPasswordConfirmPrefix")}
-            <strong class="text-primary">{curSelected.length}</strong>
-            {t("pages.system.user.dialogs.batchResetPasswordConfirmSuffix")}
-          </p>
-          <p class="text-sm text-gray-500 text-center">
-            {t("pages.system.user.dialogs.resetPasswordTip")}
-          </p>
-        </div>
-      ),
-      beforeSure: (done: () => void) => {
-        User.resetPwd(getKeyList(curSelected, "id"))
-          .then(() => {
-            message(
-              t("pages.system.user.messages.batchResetPasswordSuccess", {
-                count: curSelected.length
-              }),
-              {
-                type: "success"
-              }
-            );
-          })
-          .catch(error => {
-            message(t("pages.system.user.messages.batchResetPasswordFailed"), {
-              type: "error"
-            });
-            console.error("批量重置密码失败:", error);
-          })
-          .finally(() => {
-            done();
-            onSearch();
-          });
       }
     });
   }

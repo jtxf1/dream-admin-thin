@@ -7,7 +7,6 @@ import type {
 import NProgress from "../../progress";
 import { getToken, formatToken } from "@/utils/auth";
 import { handleError } from "@/utils/errorHandling";
-import { Logger } from "./logger";
 
 /**
  * 请求白名单
@@ -68,11 +67,8 @@ export function setupRequestInterceptor(instance: AxiosInstance): void {
       if (!isInWhiteList(config.url || "")) {
         const data = getToken();
         if (data && data.accessToken) {
-          // 使用类型断言来处理headers类型问题
-          (config.headers as any) = {
-            ...config.headers,
-            Authorization: formatToken(data.accessToken)
-          };
+          // 保留 AxiosHeaders 实例方法，避免用普通对象覆盖导致 set/get 丢失
+          config.headers.set("Authorization", formatToken(data.accessToken));
         }
       }
 
@@ -81,9 +77,7 @@ export function setupRequestInterceptor(instance: AxiosInstance): void {
     (error: any): Promise<any> => {
       // 关闭进度条
       NProgress.done();
-      // 记录错误日志
-      Logger.error("请求拦截器错误", error);
-      // 使用全局错误处理系统处理错误
+      // 统一错误处理（含日志记录与提示）
       handleError(error, { showMessage: true }, undefined, "http-request");
       return Promise.reject(error);
     }
@@ -122,13 +116,11 @@ export function setupResponseInterceptor(instance: AxiosInstance): void {
         body: error.config?.data
       };
 
-      // 处理错误
+      // 统一错误处理（含日志记录与提示）
       const errorHandlerConfig =
-        (error.config as any)?.errorHandlerConfig || {};
+        (error.config as PureHttpRequestConfig | undefined)
+          ?.errorHandlerConfig || {};
       handleError(error, errorHandlerConfig, context, "http-response");
-
-      // 记录错误日志
-      Logger.error("响应拦截器错误", error);
 
       // 所有的响应异常 区分来源为取消请求/非取消请求
       return Promise.reject(error);

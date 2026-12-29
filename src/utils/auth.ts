@@ -3,6 +3,7 @@ import { useUserStoreHook } from "@/store/modules/user";
 import { storageLocal, isString, isIncludeAllChildren } from "@pureadmin/utils";
 import { message } from "@/utils/message";
 import { $t, transformI18n } from "@/plugins/i18n";
+import { Logger } from "@/utils/http/modules/logger";
 
 export interface DataInfo<T> {
   /** token */
@@ -43,7 +44,7 @@ export function encryptToken(token: string): string {
     // 使用 btoa 进行简单的 Base64 编码
     return btoa(unescape(encodeURIComponent(token)));
   } catch (error) {
-    console.error("Token 加密失败:", error);
+    Logger.error("Token 加密失败:", error);
     return token;
   }
 }
@@ -58,7 +59,7 @@ export function decryptToken(encryptedToken: string): string {
     // 使用 atob 进行简单的 Base64 解码
     return decodeURIComponent(escape(atob(encryptedToken)));
   } catch (error) {
-    console.error("Token 解密失败:", error);
+    Logger.error("Token 解密失败:", error);
     return encryptedToken;
   }
 }
@@ -81,7 +82,7 @@ export function getToken(): DataInfo<number> {
       }
       return parsedToken;
     } catch (error) {
-      console.error("Token 解析失败:", error);
+      Logger.error("Token 解析失败:", error);
       // 损坏的 cookie 若不清理，每次请求都会重复解析失败并刷提示；
       // 清理后仅提示一次，再按原逻辑降级到 localStorage
       Cookies.remove(TokenKey);

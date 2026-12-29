@@ -5,6 +5,7 @@ import { ReSystemMonitorPanel } from "@/components/ReSystemMonitorPanel";
 import { useMonitorData } from "@/hooks/useMonitorData";
 import { getToken, formatToken } from "@/utils/auth";
 import { useMonitorStream } from "@/hooks/useMonitorStream";
+import { Logger } from "@/utils/http/modules/logger";
 
 defineOptions({
   name: "Server"
@@ -30,7 +31,7 @@ const { connect } = useMonitorStream({
     "http://localhost:8888/auth/sse/objects2?token=" +
     formatToken(getToken().accessToken),
   onData: push,
-  onError: () => console.error("解析 SSE 消息失败")
+  onError: () => Logger.error("解析 SSE 消息失败")
 });
 
 // 组件挂载后建立连接（卸载清理由 hook 自动完成）

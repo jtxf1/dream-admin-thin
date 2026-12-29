@@ -2,7 +2,7 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
-import { useDept } from "./utils/hook";
+import { useJob } from "./utils/hook";
 import editForm from "./form.vue";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import { ReFormDialog } from "@/components/ReFormDialog";
@@ -11,9 +11,10 @@ import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
+// 岗位管理（name / jobSort / enabled），与 system/jobs 的定时任务管理是两个不同模块
 defineOptions({
   // 定义组件的名称
-  name: "Dept"
+  name: "Job"
 });
 const { t } = useI18n();
 const {
@@ -39,7 +40,7 @@ const {
   dialogTitle,
   dialogFormInline,
   handleSave
-} = useDept();
+} = useJob();
 
 const searchFields = computed<SearchFormField[]>(() => [
   {

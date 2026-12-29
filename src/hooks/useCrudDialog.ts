@@ -3,6 +3,7 @@ import { useI18n } from "vue-i18n";
 import type { FormInstance } from "element-plus";
 import { addDialog, closeDialog } from "@/components/ReDialog";
 import { message } from "@/utils/message";
+import { Logger } from "@/utils/http/modules/logger";
 
 export interface IFormComponentRef {
   getRef?: () => FormInstance | undefined;
@@ -78,7 +79,7 @@ export function useCrudDialog<TFormInline extends object>() {
         message(options.failedText ?? t("common.messages.editFailed"), {
           type: "error"
         });
-        console.error(error);
+        Logger.error("操作失败", error);
       };
       if (result instanceof Promise) {
         result.then(finish).catch(fail);
@@ -159,7 +160,7 @@ export function useCrudDialog<TFormInline extends object>() {
                     options.failedText ?? t("common.messages.editFailed"),
                     { type: "error" }
                   );
-                  console.error(error);
+                  Logger.error("操作失败", error);
                 });
               }
             }))

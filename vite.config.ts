@@ -8,6 +8,7 @@ import {
   pathResolve,
   __APP_INFO__
 } from "./build/utils.js";
+import { CHUNK_SIZE_WARNING_LIMIT_KB } from "./build/constants.js";
 
 export default ({ mode }: ConfigEnv): UserConfigExport => {
   const {
@@ -112,8 +113,8 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       // https://cn.vitejs.dev/guide/build.html#browser-compatibility
       target: "es2015",
       sourcemap: false,
-      // 消除打包大小超过500kb警告
-      chunkSizeWarningLimit: 4000,
+      // 保留体积告警的监控意义，超过阈值即在构建日志中提示
+      chunkSizeWarningLimit: CHUNK_SIZE_WARNING_LIMIT_KB,
       // 启用CSS代码分割
       cssCodeSplit: true,
       // 启用terser压缩
@@ -121,8 +122,7 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
       terserOptions: {
         compress: {
           drop_console: true,
-          drop_debugger: true,
-          pure_funcs: ["console.log"]
+          drop_debugger: true
         }
       },
       rollupOptions: {
@@ -134,33 +134,42 @@ export default ({ mode }: ConfigEnv): UserConfigExport => {
           entryFileNames: "static/js/[name]-[hash].js",
           assetFileNames: "static/[ext]/[name]-[hash].[ext]",
 
-          // 代码分割策略 → 改成函数写法，消除TS报错
+          // 代码分割策略：按包名边界判断，避免 "vue" 等子串误匹配
           manualChunks(id: string) {
-            // node_modules里的文件才分割
-            if (!id.includes("node_modules")) return;
+            const modulePath = id.split(/node_modules[\\/]/).pop();
+            if (!modulePath || modulePath === id) return;
+
+            const segments = modulePath.split(/[\\/]/);
+            const packageName = modulePath.startsWith("@")
+              ? segments.slice(0, 2).join("/")
+              : segments[0];
 
             if (
-              id.includes("vue") ||
-              id.includes("vue-router") ||
-              id.includes("pinia") ||
-              id.includes("axios")
+              packageName === "vue" ||
+              packageName === "vue-router" ||
+              packageName === "pinia" ||
+              packageName === "axios" ||
+              packageName.startsWith("@vue/")
             ) {
               return "vendor";
             }
-            if (id.includes("element-plus")) {
+            if (
+              packageName === "element-plus" ||
+              packageName === "@element-plus/icons-vue"
+            ) {
               return "element";
             }
-            if (id.includes("echarts")) {
+            if (packageName === "echarts" || packageName === "zrender") {
               return "echarts";
             }
-            if (id.includes("@wangeditor/editor")) {
+            if (packageName.startsWith("@wangeditor/")) {
               return "editor";
             }
             if (
-              id.includes("@pureadmin/utils") ||
-              id.includes("@vueuse/core") ||
-              id.includes("dayjs") ||
-              id.includes("mitt")
+              packageName === "@pureadmin/utils" ||
+              packageName === "@vueuse/core" ||
+              packageName === "dayjs" ||
+              packageName === "mitt"
             ) {
               return "utils";
             }

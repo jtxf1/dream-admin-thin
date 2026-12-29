@@ -121,26 +121,23 @@ watch(
 
 // --- 监听数据变化 ---
 watch(
-  props,
-  newProps => {
-    // 当数据变化时，调用 setOptions 更新图表
+  () => [props.xData, props.romData, props.cpuData] as const,
+  ([xData, romData, cpuData]) => {
+    // 数据由 useMonitorData 整体替换，浅监听即可捕获，避免深度遍历与重复 setOptions
     setOptions({
       clear: false,
       xAxis: {
-        data: newProps.xData
+        data: xData
       },
       series: [
         {
-          data: newProps.romData
+          data: romData
         },
         {
-          data: newProps.cpuData
+          data: cpuData
         }
       ]
     });
-  },
-  {
-    deep: true // 必须启用深层监听
   }
 );
 </script>

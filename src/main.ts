@@ -69,7 +69,9 @@ getPlatformConfig(app).then(async config => {
   setHttpClient(http);
 
   // 初始化性能监控采集与上报（未配置上报地址时只采集不上报）
-  initPerformanceMonitoring();
+  const disposePerformanceMonitoring = initPerformanceMonitoring();
+  // HMR 重载前释放 Observer 与定时器，避免重复初始化叠加
+  import.meta.hot?.dispose(disposePerformanceMonitoring);
 
   app
     .use(MotionPlugin)

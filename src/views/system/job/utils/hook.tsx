@@ -8,8 +8,9 @@ import { useDictOptions } from "@/hooks/useDictOptions";
 import type { FormItemProps, FormQuery } from "./types";
 import { createIndexMethod } from "@/utils/tableColumns";
 import { useCrudTable } from "@/hooks/useCrudTable";
+import { Logger } from "@/utils/http/modules/logger";
 
-export function useDept() {
+export function useJob() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "job";
@@ -56,7 +57,7 @@ export function useDept() {
         message(t("pages.system.job.messages.invalidResponse"), {
           type: "error"
         });
-        console.error("返回数据格式错误:", res);
+        Logger.error("返回数据格式错误:", res);
         return res;
       }
 

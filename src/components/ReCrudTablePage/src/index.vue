@@ -7,6 +7,7 @@ import { ReBatchActions } from "@/components/ReBatchActions";
 import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { IReCrudTablePageEmits, IReCrudTablePageProps } from "./types";
+import { TABLE_ADAPTIVE_OFFSET_BOTTOM } from "@/config/constants";
 
 defineOptions({
   name: "ReCrudTablePage"
@@ -34,7 +35,7 @@ const tableBindings = computed(() => ({
   tableLayout: "auto" as const,
   stripe: true,
   adaptive: true,
-  adaptiveConfig: { offsetBottom: 108 },
+  adaptiveConfig: { offsetBottom: TABLE_ADAPTIVE_OFFSET_BOTTOM },
   showOverflowTooltip: true,
   // 单元格文本溢出时以省略号截断，悬停由表格气泡展示完整文本；
   // 限制气泡最大宽度并允许换行，避免超长文本在窄屏下横向溢出

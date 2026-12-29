@@ -1,10 +1,11 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { useDept } from "./utils/hookLogs";
+import { useJobLogs } from "./utils/hookLogs";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
+import { TABLE_ADAPTIVE_OFFSET_BOTTOM } from "@/config/constants";
 
 import Refresh from "~icons/ep/refresh";
 
@@ -28,7 +29,7 @@ const {
   handleCurrentChange,
   /** 导出 */
   exportClick
-} = useDept();
+} = useJobLogs();
 
 const searchFields = computed<SearchFormField[]>(() => [
   {
@@ -86,7 +87,7 @@ const searchFields = computed<SearchFormField[]>(() => [
       :loading="loading"
       stripe
       adaptive
-      :adaptiveConfig="{ offsetBottom: 108 }"
+      :adaptiveConfig="{ offsetBottom: TABLE_ADAPTIVE_OFFSET_BOTTOM }"
       :data="dataList"
       :columns="columns"
       :pagination="pagination"

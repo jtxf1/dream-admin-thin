@@ -1,4 +1,13 @@
+/**
+ * 加载能力的职责边界（避免重复造轮子）：
+ * - `withLoading` / `withApiLoading`（本文件）：函数级包装，把任意异步操作纳入加载状态；
+ * - `store/modules/loading`：全局/局部/全屏加载状态的事实来源；
+ * - `ReGlobalLoading`：订阅 store 的全屏遮罩，全局挂载一次；
+ * - `ReLoading`：纯展示组件，用于页面内的局部加载占位。
+ * 需要状态驱动时用前两者，仅需要展示时用 `ReLoading`。
+ */
 import { useLoadingStore } from "@/store/modules/loading";
+import { Logger } from "@/utils/http/modules/logger";
 
 /**
  * 处理异步操作的加载状态
@@ -86,7 +95,7 @@ export async function withApiLoading<T>(
   return withLoading(fn, {
     ...options,
     onError: error => {
-      console.error("API请求失败:", error);
+      Logger.error("API请求失败:", error);
       if (options.onError) {
         options.onError(error);
       }

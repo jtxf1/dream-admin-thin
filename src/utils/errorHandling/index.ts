@@ -6,9 +6,11 @@ import {
   type RequestContext
 } from "./types";
 import { ElMessage } from "element-plus";
+import { transformI18n } from "@/plugins/i18n";
 import router from "@/router";
 import { removeToken } from "@/utils/auth";
 import { reportError } from "./monitor";
+import { Logger } from "@/utils/http/modules/logger";
 
 /**
  * 生成唯一错误ID
@@ -153,20 +155,20 @@ export function logError(error: StandardError): void {
   switch (error.level) {
     case ErrorLevel.DEBUG:
       if (import.meta.env.DEV) {
-        console.debug("[DEBUG Error]:", logData);
+        Logger.info("[DEBUG Error]:", logData);
       }
       break;
     case ErrorLevel.INFO:
       if (import.meta.env.DEV) {
-        console.info("[INFO Error]:", logData);
+        Logger.info("[INFO Error]:", logData);
       }
       break;
     case ErrorLevel.WARNING:
-      console.warn("[WARNING Error]:", logData);
+      Logger.warn("[WARNING Error]:", logData);
       break;
     case ErrorLevel.ERROR:
     case ErrorLevel.CRITICAL:
-      console.error("[ERROR Error]:", logData);
+      Logger.error("[ERROR Error]:", logData);
       break;
   }
 
@@ -182,29 +184,30 @@ export function showErrorMessage(error: StandardError): void {
   let displayMessage = error.message;
 
   if (import.meta.env.PROD) {
+    // 生产环境脱敏文案同样走 i18n，切换语言后提示与全站一致
     switch (error.type) {
       case ErrorType.SERVER_ERROR:
-        displayMessage = "服务器内部错误，请稍后重试";
+        displayMessage = transformI18n("common.messages.serverError");
         break;
       case ErrorType.NETWORK_ERROR:
       case ErrorType.NETWORK_TIMEOUT:
       case ErrorType.NETWORK_OFFLINE:
-        displayMessage = "网络连接失败，请检查网络设置";
+        displayMessage = transformI18n("common.messages.networkFailed");
         break;
       case ErrorType.AUTH_ERROR:
-        displayMessage = "认证失败，请重新登录";
+        displayMessage = transformI18n("common.messages.authFailed");
         break;
       case ErrorType.PERMISSION_ERROR:
-        displayMessage = "权限不足，无法访问该资源";
+        displayMessage = transformI18n("common.messages.permissionDenied");
         break;
       case ErrorType.NOT_FOUND_ERROR:
-        displayMessage = "请求的资源不存在";
+        displayMessage = transformI18n("common.messages.resourceNotFound");
         break;
       case ErrorType.VALIDATION_ERROR:
         // 保留验证错误的具体信息
         break;
       default:
-        displayMessage = "操作失败，请稍后重试";
+        displayMessage = transformI18n("common.messages.operationRetry");
     }
   }
 

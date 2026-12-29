@@ -2,6 +2,12 @@
  * 性能监控工具
  * 提供页面性能指标的采集和分析功能
  */
+import {
+  PERFORMANCE_FINAL_COLLECT_DELAY,
+  PERFORMANCE_OBSERVE_WINDOW,
+  PERFORMANCE_REPORT_INTERVAL
+} from "@/config/constants";
+import { Logger } from "@/utils/http/modules/logger";
 
 // 性能指标类型定义
 export interface PerformanceMetrics {
@@ -101,7 +107,7 @@ export function calculateTTI(): number | null {
 
     return Math.round(tti);
   } catch (error) {
-    console.error("TTI 计算错误:", error);
+    Logger.error("TTI 计算错误:", error);
     return null;
   }
 }
@@ -153,7 +159,7 @@ export function collectPerformanceMetrics(): PerformanceMetrics {
         "largest-contentful-paint"
       );
       if (lcpEntries.length > 0) {
-        const lcpEntry = lcpEntries[lcpEntries.length - 1] as any;
+        const lcpEntry = lcpEntries[lcpEntries.length - 1];
         metrics.lcp = Math.round(lcpEntry.startTime);
       }
     }
@@ -161,7 +167,7 @@ export function collectPerformanceMetrics(): PerformanceMetrics {
     // 注：CLS 和 FID 需要使用 PerformanceObserver 监听
     // 这里仅作为示例，实际实现需要在页面加载过程中监听
   } catch (error) {
-    console.error("性能指标收集错误:", error);
+    Logger.error("性能指标收集错误:", error);
   }
 
   return metrics;
@@ -170,80 +176,123 @@ export function collectPerformanceMetrics(): PerformanceMetrics {
 /**
  * 监听性能指标
  * @param callback 回调函数，接收性能指标
+ * @returns 释放 Observer / 定时器 / 监听器的清理函数
  */
 export function observePerformanceMetrics(
   callback: (metrics: PerformanceMetrics) => void
-): void {
+): () => void {
+  const observers: PerformanceObserver[] = [];
+  const timers: number[] = [];
+  let loadHandler: (() => void) | null = null;
+  let disposed = false;
+
+  const notify = (metrics: PerformanceMetrics) => {
+    if (!disposed) callback(metrics);
+  };
+  const track = (observer: PerformanceObserver) => {
+    observers.push(observer);
+    return observer;
+  };
+  const scheduleFinalCollect = () => {
+    timers.push(
+      window.setTimeout(() => {
+        notify(collectPerformanceMetrics());
+      }, PERFORMANCE_FINAL_COLLECT_DELAY)
+    );
+  };
+
   // 初始收集
-  const initialMetrics = collectPerformanceMetrics();
-  callback(initialMetrics);
+  notify(collectPerformanceMetrics());
 
   // 监听 LCP
   if ("PerformanceObserver" in window) {
     try {
-      const lcpObserver = new PerformanceObserver(entries => {
-        const lcpEntry = entries.getEntries()[entries.getEntries().length - 1];
-        const metrics = collectPerformanceMetrics();
-        metrics.lcp = Math.round(lcpEntry.startTime);
-        callback(metrics);
-      });
+      const lcpObserver = track(
+        new PerformanceObserver(entries => {
+          const lcpEntry =
+            entries.getEntries()[entries.getEntries().length - 1];
+          const metrics = collectPerformanceMetrics();
+          metrics.lcp = Math.round(lcpEntry.startTime);
+          notify(metrics);
+        })
+      );
       lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
     } catch (error) {
-      console.error("LCP 监听错误:", error);
+      Logger.error("LCP 监听错误:", error);
     }
 
     // 监听 CLS
     try {
       let cls = 0;
-      const clsObserver = new PerformanceObserver(entries => {
-        entries.getEntries().forEach(entry => {
-          const layoutShiftEntry = entry as any;
-          if (!layoutShiftEntry.hadRecentInput) {
-            cls += layoutShiftEntry.value;
-            const metrics = collectPerformanceMetrics();
-            metrics.cls = parseFloat(cls.toFixed(4));
-            callback(metrics);
-          }
-        });
-      });
+      const clsObserver = track(
+        new PerformanceObserver(entries => {
+          entries.getEntries().forEach(entry => {
+            const layoutShiftEntry = entry as PerformanceEntry & {
+              hadRecentInput: boolean;
+              value: number;
+            };
+            if (!layoutShiftEntry.hadRecentInput) {
+              cls += layoutShiftEntry.value;
+              const metrics = collectPerformanceMetrics();
+              metrics.cls = parseFloat(cls.toFixed(4));
+              notify(metrics);
+            }
+          });
+        })
+      );
       clsObserver.observe({ type: "layout-shift", buffered: true });
     } catch (error) {
-      console.error("CLS 监听错误:", error);
+      Logger.error("CLS 监听错误:", error);
     }
 
     // 监听 FID
     try {
-      const fidObserver = new PerformanceObserver(entries => {
-        const fidEntry = entries.getEntries()[0] as any;
-        const metrics = collectPerformanceMetrics();
-        metrics.fid = Math.round(fidEntry.processingStart - fidEntry.startTime);
-        callback(metrics);
-      });
+      const fidObserver = track(
+        new PerformanceObserver(entries => {
+          const fidEntry = entries.getEntries()[0] as PerformanceEntry & {
+            processingStart: number;
+          };
+          const metrics = collectPerformanceMetrics();
+          metrics.fid = Math.round(
+            fidEntry.processingStart - fidEntry.startTime
+          );
+          notify(metrics);
+        })
+      );
       fidObserver.observe({ type: "first-input", buffered: true });
     } catch (error) {
-      console.error("FID 监听错误:", error);
+      Logger.error("FID 监听错误:", error);
     }
   }
 
   // 页面加载完成后再次收集
   if (document.readyState === "loading") {
-    window.addEventListener("load", () => {
-      setTimeout(() => {
-        const finalMetrics = collectPerformanceMetrics();
-        callback(finalMetrics);
-      }, 1000);
-    });
+    loadHandler = scheduleFinalCollect;
+    window.addEventListener("load", loadHandler);
   } else {
-    setTimeout(() => {
-      const finalMetrics = collectPerformanceMetrics();
-      callback(finalMetrics);
-    }, 1000);
+    scheduleFinalCollect();
   }
+
+  // 采集窗口结束后断开 Observer，避免整个生命周期常驻
+  timers.push(window.setTimeout(dispose, PERFORMANCE_OBSERVE_WINDOW));
+
+  function dispose(): void {
+    if (disposed) return;
+    disposed = true;
+    observers.forEach(observer => observer.disconnect());
+    observers.length = 0;
+    timers.forEach(timer => clearTimeout(timer));
+    timers.length = 0;
+    if (loadHandler) {
+      window.removeEventListener("load", loadHandler);
+      loadHandler = null;
+    }
+  }
+
+  return dispose;
 }
 
-/** 性能指标上报的最小间隔（毫秒），避免 Observer 多次回调重复上报 */
-const REPORT_INTERVAL = 30000;
-
+/** 性能指标上报的最小间隔由 PERFORMANCE_REPORT_INTERVAL 统一配置 */
 let lastReportAt = 0;
 let pendingMetrics: PerformanceMetrics | null = null;
 let reportTimer: number | null = null;
@@ -266,7 +315,7 @@ export function reportPerformanceMetrics(metrics: PerformanceMetrics): void {
   const url = getPerformanceReportUrl();
   if (!url) {
     if (import.meta.env.DEV) {
-      console.debug("[性能监控] 未配置上报地址，跳过上报:", metrics);
+      Logger.info("[性能监控] 未配置上报地址，跳过上报:", metrics);
     }
     return;
   }
@@ -282,26 +331,32 @@ export function reportPerformanceMetrics(metrics: PerformanceMetrics): void {
     keepalive: true
   }).catch(error => {
     if (import.meta.env.DEV) {
-      console.warn("性能指标上报失败:", error);
+      Logger.warn("性能指标上报失败:", error);
     }
   });
 }
 
+let monitoringDispose: (() => void) | null = null;
+
 /**
  * 初始化性能监控
  * 采集与上报解耦：Observer 的多次回调先合并为最新指标，再按最小间隔上报。
+ * @returns 停止采集与上报的清理函数，可用于 HMR 或测试卸载
  */
-export function initPerformanceMonitoring(): void {
+export function initPerformanceMonitoring(): () => void {
+  // 重复初始化（如 HMR）先释放上一轮，避免 Observer 与定时器叠加
+  monitoringDispose?.();
+
   if (import.meta.env.DEV) {
-    console.debug("[性能监控] 初始化");
+    Logger.info("[性能监控] 初始化");
   }
 
-  observePerformanceMetrics(metrics => {
+  const stopObserve = observePerformanceMetrics(metrics => {
     pendingMetrics = metrics;
     const now = Date.now();
     const elapsed = now - lastReportAt;
 
-    if (elapsed >= REPORT_INTERVAL) {
+    if (elapsed >= PERFORMANCE_REPORT_INTERVAL) {
       lastReportAt = now;
       const current = pendingMetrics;
       pendingMetrics = null;
@@ -315,7 +370,19 @@ export function initPerformanceMonitoring(): void {
           pendingMetrics = null;
           reportPerformanceMetrics(current);
         }
-      }, REPORT_INTERVAL - elapsed);
+      }, PERFORMANCE_REPORT_INTERVAL - elapsed);
     }
   });
+
+  monitoringDispose = () => {
+    stopObserve();
+    if (reportTimer !== null) {
+      clearTimeout(reportTimer);
+      reportTimer = null;
+    }
+    pendingMetrics = null;
+    lastReportAt = 0;
+    monitoringDispose = null;
+  };
+  return monitoringDispose;
 }

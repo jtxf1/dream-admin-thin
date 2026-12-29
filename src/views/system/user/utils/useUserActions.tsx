@@ -1,0 +1,199 @@
+import { h, watch, reactive } from "vue";
+import type { useI18n } from "vue-i18n";
+import { ZxcvbnFactory } from "@zxcvbn-ts/core";
+import { getKeyList, isAllEmpty } from "@pureadmin/utils";
+import { addDialog } from "@/components/ReDialog";
+import { message } from "@/utils/message";
+import { baseUrlHello } from "@/api/utils";
+import * as User from "@/api/system/user";
+import * as Img from "@/api/tools/img";
+import ReCropperPreview from "@/components/ReCropperPreview";
+import { Logger } from "@/utils/http/modules/logger";
+import type {
+  UserRow,
+  PwdFormData,
+  CropperResult,
+  UploadResult
+} from "./hookTypes";
+
+const zxcvbn = new ZxcvbnFactory();
+
+interface IUserActionsDeps {
+  t: ReturnType<typeof useI18n>["t"];
+  onSearch: () => void;
+  multipleSelection: { value: UserRow[] };
+  cropperBlob: { value: Blob | undefined };
+  pwdForm: PwdFormData;
+  curScore: { value: number | undefined };
+}
+
+/** 用户页专属能力：头像上传、密码重置、批量重置与密码强度监听 */
+export function useUserActions(deps: IUserActionsDeps) {
+  const { t, onSearch, multipleSelection, cropperBlob, pwdForm, curScore } =
+    deps;
+
+  watch(
+    reactive(pwdForm),
+    ({ newPwd }: PwdFormData) =>
+      (curScore.value = isAllEmpty(newPwd) ? -1 : zxcvbn.check(newPwd).score)
+  );
+
+  /** 上传头像 */
+  function handleUpload(row: UserRow) {
+    addDialog({
+      title: t("pages.system.user.dialogs.uploadAvatarTitle"),
+      width: "40%",
+      draggable: true,
+      closeOnClickModal: false,
+      contentRenderer: () =>
+        h(ReCropperPreview, {
+          imgSrc: baseUrlHello(row.avatarPath),
+          onCropper: ({ blob }: CropperResult) => (cropperBlob.value = blob)
+        }),
+      beforeSure: (done: () => void) => {
+        const fd = new FormData();
+        fd.append("file", cropperBlob.value, "test.png");
+        Img.uploadPost(fd)
+          .then((data: UploadResult) => {
+            if (data) {
+              User.updateAvatarByid({
+                id: row.id,
+                avatar: data?.data?.links?.url,
+                key: data?.data?.key
+              })
+                .then(() => {
+                  message(t("pages.system.user.messages.avatarUploadSuccess"), {
+                    type: "success"
+                  });
+                })
+                .catch(error => {
+                  message(
+                    t("pages.system.user.messages.avatarUpdateInfoFailed"),
+                    {
+                      type: "error"
+                    }
+                  );
+                  Logger.error("更新头像信息失败:", error);
+                });
+            } else {
+              message(t("pages.system.user.messages.avatarUploadFailed"), {
+                type: "error"
+              });
+            }
+          })
+          .catch(error => {
+            message(t("pages.system.user.messages.avatarUploadFailed"), {
+              type: "error"
+            });
+            Logger.error("上传头像失败:", error);
+          })
+          .finally(() => {
+            done();
+            onSearch();
+          });
+      }
+    });
+  }
+
+  /** 重置密码 */
+  function handleReset(row: UserRow) {
+    addDialog({
+      title: t("pages.system.user.dialogs.resetPasswordTitle", {
+        name: row.username
+      }),
+      width: "300px",
+      draggable: true,
+      closeOnClickModal: false,
+      contentRenderer: () => (
+        <div class="p-4">
+          <p class="text-center mb-4">
+            {t("pages.system.user.dialogs.resetPasswordConfirmPrefix")}
+            <strong class="text-primary">{row.username}</strong>
+            {t("pages.system.user.dialogs.resetPasswordConfirmSuffix")}
+          </p>
+          <p class="text-sm text-gray-500 text-center">
+            {t("pages.system.user.dialogs.resetPasswordTip")}
+          </p>
+        </div>
+      ),
+      beforeSure: (done: () => void) => {
+        User.resetPwd([row.id])
+          .then(() => {
+            message(
+              t("pages.system.user.messages.resetPasswordSuccess", {
+                name: row.username
+              }),
+              {
+                type: "success"
+              }
+            );
+          })
+          .catch(error => {
+            message(t("pages.system.user.messages.resetPasswordFailed"), {
+              type: "error"
+            });
+            Logger.error("重置密码失败:", error);
+          })
+          .finally(() => {
+            done();
+            onSearch();
+          });
+      }
+    });
+  }
+
+  /** 批量重置密码 */
+  function handleResetBatch() {
+    const curSelected = multipleSelection.value;
+    if (curSelected.length === 0) {
+      message(t("pages.system.user.messages.selectUsersToReset"), {
+        type: "warning"
+      });
+      return;
+    }
+
+    addDialog({
+      title: t("pages.system.user.dialogs.batchResetPasswordTitle"),
+      width: "300px",
+      draggable: true,
+      closeOnClickModal: false,
+      contentRenderer: () => (
+        <div class="p-4">
+          <p class="text-center mb-4">
+            {t("pages.system.user.dialogs.batchResetPasswordConfirmPrefix")}
+            <strong class="text-primary">{curSelected.length}</strong>
+            {t("pages.system.user.dialogs.batchResetPasswordConfirmSuffix")}
+          </p>
+          <p class="text-sm text-gray-500 text-center">
+            {t("pages.system.user.dialogs.resetPasswordTip")}
+          </p>
+        </div>
+      ),
+      beforeSure: (done: () => void) => {
+        User.resetPwd(getKeyList(curSelected, "id"))
+          .then(() => {
+            message(
+              t("pages.system.user.messages.batchResetPasswordSuccess", {
+                count: curSelected.length
+              }),
+              {
+                type: "success"
+              }
+            );
+          })
+          .catch(error => {
+            message(t("pages.system.user.messages.batchResetPasswordFailed"), {
+              type: "error"
+            });
+            Logger.error("批量重置密码失败:", error);
+          })
+          .finally(() => {
+            done();
+            onSearch();
+          });
+      }
+    });
+  }
+
+  return { handleUpload, handleReset, handleResetBatch };
+}

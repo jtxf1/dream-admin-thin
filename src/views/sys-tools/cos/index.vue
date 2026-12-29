@@ -13,6 +13,7 @@ import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
+import { TABLE_ADAPTIVE_OFFSET_BOTTOM } from "@/config/constants";
 
 defineOptions({
   // 定义组件的名称
@@ -152,7 +153,7 @@ const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
           :size="size"
           stripe
           adaptive
-          :adaptiveConfig="{ offsetBottom: 108 }"
+          :adaptiveConfig="{ offsetBottom: TABLE_ADAPTIVE_OFFSET_BOTTOM }"
           :data="dataList"
           :columns="dynamicColumns"
           :pagination="pagination"

@@ -7,12 +7,17 @@ import type {
   PureHttpRequestConfig,
   RequestMethods
 } from "@/utils/http/modules/types";
-import { debounce, type DebounceFunction } from "./modules/debounce";
+import {
+  debounce,
+  isDebounceCanceledError,
+  type DebounceFunction
+} from "./modules/debounce";
 import {
   setupRequestInterceptor,
   setupResponseInterceptor
 } from "./modules/interceptors";
 import { Logger } from "./modules/logger";
+import { REQUEST_DEBOUNCE_WAIT } from "@/config/constants";
 
 // 禁用跨域请求时携带凭证
 Axios.defaults.withCredentials = false;
@@ -100,7 +105,7 @@ class PureHttp {
 
   /** 防抖默认配置 */
   private static readonly defaultDebounceConfig: DebounceConfig = {
-    wait: 500,
+    wait: REQUEST_DEBOUNCE_WAIT,
     enabled: true,
     merge: true
   };
@@ -203,17 +208,18 @@ class PureHttp {
         PureHttp.pendingRequests.set(requestKey, resultPromise);
       }
 
+      // 内部观察一次取消错误：被取消时 pendingRequests 中的 Promise 会被 reject，
+      // 避免无消费方的场景产生 unhandledrejection；不改变对调用方的 reject 语义
+      void resultPromise.catch(error => {
+        if (isDebounceCanceledError(error)) return;
+        // 非取消错误由拦截器统一记录、由调用方处理，此处不重复上报
+      });
+
       return resultPromise;
     }
 
-    // 直接执行请求，不使用防抖
+    // 直接执行请求，不使用防抖；错误由响应拦截器统一记录
     const requestPromise = PureHttp.requestWithType<T>(config);
-
-    requestPromise
-      .then(() => {})
-      .catch(error => {
-        Logger.logError(method, url, error);
-      });
 
     Logger.info(`直接执行请求 ${method} ${url}`);
     return requestPromise;
@@ -251,12 +257,9 @@ class PureHttp {
       // 执行实际请求
       const requestPromise = PureHttp.requestWithType<T>(config);
 
-      // 请求完成后处理
-      requestPromise
-        .then(() => {})
-        .catch(error => {
-          Logger.logError(config.method as string, config.url as string, error);
-        })
+      // 请求完成后清理防抖/合并映射表；错误由拦截器统一记录，此处不重复上报
+      void requestPromise
+        .catch(() => {})
         .finally(() => {
           PureHttp.debounceMap.delete(requestKey);
           if (debounceConfig.merge) {
@@ -310,8 +313,8 @@ class PureHttp {
 
   /**
    * 单独抽离的`put`工具函数
-   * @template T - 请求参数类型
-   * @template P - 响应数据类型
+   * @template T - 响应数据类型
+   * @template P - 请求参数类型
    * @param url - 请求URL
    * @param params - 请求参数
    * @param config - 额外的Axios配置
@@ -319,16 +322,16 @@ class PureHttp {
    */
   public put<T, P>(
     url: string,
-    params?: AxiosRequestConfig<T>,
+    params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
-  ): Promise<P> {
-    return this.request<P>("put", url, params, config);
+  ): Promise<T> {
+    return this.request<T>("put", url, params, config);
   }
 
   /**
    * 单独抽离的`delete`工具函数
-   * @template T - 请求参数类型
-   * @template P - 响应数据类型
+   * @template T - 响应数据类型
+   * @template P - 请求参数类型
    * @param url - 请求URL
    * @param params - 请求参数
    * @param config - 额外的Axios配置
@@ -336,10 +339,10 @@ class PureHttp {
    */
   public delete<T, P>(
     url: string,
-    params?: AxiosRequestConfig<T>,
+    params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
-  ): Promise<P> {
-    return this.request<P>("delete", url, params, config);
+  ): Promise<T> {
+    return this.request<T>("delete", url, params, config);
   }
 
   /**

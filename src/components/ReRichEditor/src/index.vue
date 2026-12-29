@@ -4,6 +4,7 @@ import { useI18n } from "vue-i18n";
 import "@wangeditor/editor/dist/css/style.css";
 import { Editor, Toolbar } from "@wangeditor/editor-for-vue";
 import type { IDomEditor } from "@wangeditor/editor";
+import { Logger } from "@/utils/http/modules/logger";
 
 /**
  * 图片上传编辑器组件
@@ -61,10 +62,10 @@ const editorConfig = computed(() => ({
               insertFn(res.data.url);
             }, 2000);
           } else {
-            console.error("图片上传失败：后端未返回图片地址");
+            Logger.error("图片上传失败：后端未返回图片地址");
           }
         } catch (error) {
-          console.error("插入图片失败：", error);
+          Logger.error("插入图片失败：", error);
         }
       }
     }
@@ -107,7 +108,7 @@ onBeforeUnmount(() => {
       editor.destroy();
       editorRef.value = null;
     } catch (error) {
-      console.error("销毁编辑器失败：", error);
+      Logger.error("销毁编辑器失败：", error);
     }
   }
 });

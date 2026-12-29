@@ -8,11 +8,10 @@ report.html
 vite.config.*.timestamp*
 
 yarn.lock
-pnpm-lock.yaml
 npm-debug.log*
 .pnpm-error.log*
 .pnpm-debug.log
-tests/**/coverage/
+coverage/
 
 # Editor directories and files
 .idea
@@ -20,4 +19,4 @@ tests/**/coverage/
 *.ntvs*
 *.njsproj
 *.sln
-tsconfig.tsbuildinfopnpm-lock.yaml
+tsconfig.tsbuildinfo

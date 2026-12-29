@@ -4,6 +4,7 @@ import { cloneDeep, isAllEmpty } from "@pureadmin/utils";
 import { ref, computed, CSSProperties, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import Search from "~icons/ri/search-eye-line";
+import { ICON_SELECT_PAGE_SIZE } from "@/config/constants";
 
 type ParameterCSSProperties = (item?: string) => CSSProperties | undefined;
 
@@ -21,7 +22,7 @@ const currentActiveType = ref("ep:");
 const copyIconList = cloneDeep(iconList.value);
 const totalPage = ref(0);
 // 每页显示35个图标
-const pageSize = ref(35);
+const pageSize = ref(ICON_SELECT_PAGE_SIZE);
 const currentPage = ref(1);
 
 // 搜索条件

@@ -137,15 +137,14 @@ initChartOptions();
 
 // --- 监听 props 变化 ---
 watch(
-  () => props,
-  newProps => {
-    // 当 props 变化时，更新 gaugeData 中对应的值
-    gaugeData.value[0].value = newProps.cpuValue;
-    gaugeData.value[1].value = newProps.romValue;
-    gaugeData.value[2].value = newProps.swapValue;
-  },
-  {
-    deep: true // 必须启用深层监听
+  () => [props.cpuValue, props.romValue, props.swapValue] as const,
+  ([cpuValue, romValue, swapValue]) => {
+    // 只监听实际使用的字段并整体替换数组，浅监听即可捕获
+    const values = [cpuValue, romValue, swapValue];
+    gaugeData.value = gaugeData.value.map((item, index) => ({
+      ...item,
+      value: values[index]
+    }));
   }
 );
 
@@ -153,30 +152,29 @@ watch(
 watch(
   () => locale.value,
   () => {
-    gaugeData.value[1].name = t("pages.welcome.gauge.memory");
-    gaugeData.value[2].name = t("pages.welcome.gauge.swap");
+    gaugeData.value = gaugeData.value.map((item, index) =>
+      index === 1
+        ? { ...item, name: t("pages.welcome.gauge.memory") }
+        : index === 2
+          ? { ...item, name: t("pages.welcome.gauge.swap") }
+          : item
+    );
     initChartOptions();
   }
 );
 
 // --- 监听 gaugeData 变化 ---
-watch(
-  gaugeData,
-  newGaugeData => {
-    // 当 gaugeData 内部任何值改变时，调用 setOptions 更新图表
-    setOptions({
-      clear: false,
-      series: [
-        {
-          data: newGaugeData
-        }
-      ]
-    });
-  },
-  {
-    deep: true // 必须启用深层监听
-  }
-);
+watch(gaugeData, newGaugeData => {
+  // gaugeData 以整体替换方式更新，浅监听即可，避免每次回调深度遍历
+  setOptions({
+    clear: false,
+    series: [
+      {
+        data: newGaugeData
+      }
+    ]
+  });
+});
 </script>
 
 <template>

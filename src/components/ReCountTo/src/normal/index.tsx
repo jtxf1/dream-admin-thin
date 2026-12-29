@@ -22,7 +22,7 @@ export default defineComponent({
       localDuration: number | null;
       startTime: number | null;
       timestamp: number | null;
-      rAF: any;
+      rAF: number | null;
       remaining: number | null;
       color: string;
       fontSize: string;
@@ -59,35 +59,6 @@ export default defineComponent({
       state.color = color;
       state.fontSize = fontSize;
       state.rAF = requestAnimationFrame(count);
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    function pauseResume() {
-      if (state.paused) {
-        resume();
-        state.paused = false;
-      } else {
-        pause();
-        state.paused = true;
-      }
-    }
-
-    function pause() {
-      cancelAnimationFrame(state.rAF);
-    }
-
-    function resume() {
-      state.startTime = null;
-      state.localDuration = +(state.remaining as number);
-      state.localStartVal = +(state.printVal as number);
-      requestAnimationFrame(count);
-    }
-
-    // eslint-disable-next-line @typescript-eslint/no-unused-vars
-    function reset() {
-      state.startTime = null;
-      cancelAnimationFrame(state.rAF);
-      state.displayValue = formatNumber(props.startVal);
     }
 
     function count(timestamp: number) {

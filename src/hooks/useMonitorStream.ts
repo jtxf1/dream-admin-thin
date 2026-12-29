@@ -78,7 +78,8 @@ export function useMonitorStream(options: IUseMonitorStreamOptions) {
   function connectFetchStream(): void {
     const sseStore = useSSEStore();
 
-    // 与原 welcome 行为一致：监听 store 的缓冲数据并按游标轮转取值
+    // 与原 welcome 行为一致：监听 store 的缓冲数据并按游标轮转取值。
+    // updateSSEData 每次整体替换 sseData，浅监听即可捕获，无需对高频缓冲做深度遍历
     stopWatch = watch(
       () => sseStore.sseData,
       newData => {
@@ -89,8 +90,7 @@ export function useMonitorStream(options: IUseMonitorStreamOptions) {
         cursor += 1;
         if (cursor >= list.length) cursor = 0;
         if (latest) options.onData(latest);
-      },
-      { deep: true }
+      }
     );
 
     void connectFetch(options.url, {

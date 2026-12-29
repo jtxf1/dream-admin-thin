@@ -1,11 +1,17 @@
 import { computed, ref } from "vue";
-import { getDictDetail } from "@/api/system/dict";
+import { getDictDetail, type IDictDetail } from "@/api/system/dict";
 
 /** 字典项映射后的标准选项 */
 export interface IDictOption {
   label: string;
   value: string | number | boolean;
 }
+
+/** 兼容新旧字典明细字段（部分接口仍返回 dictLabel / dictValue） */
+export type DictOptionDetail = Partial<Pick<IDictDetail, "label" | "value">> & {
+  dictLabel?: string;
+  dictValue?: string | number | boolean;
+};
 
 export interface IUseDictOptionsOptions {
   /** 加载失败回调，由调用方决定提示方式（保持各页面 i18n key 不变） */
@@ -17,7 +23,7 @@ export interface IUseDictOptionsOptions {
  * 仅收敛加载逻辑，不合并不同页面的数据源；返回原始明细以保持现有行为。
  */
 export function useDictOptions(options: IUseDictOptionsOptions = {}) {
-  const details = ref<any[]>([]);
+  const details = ref<DictOptionDetail[]>([]);
   const loading = ref(false);
 
   const dictOptions = computed<IDictOption[]>(() =>
@@ -27,7 +33,7 @@ export function useDictOptions(options: IUseDictOptionsOptions = {}) {
     }))
   );
 
-  async function load(name: string): Promise<any[]> {
+  async function load(name: string): Promise<DictOptionDetail[]> {
     loading.value = true;
     try {
       const res = await getDictDetail(name);

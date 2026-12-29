@@ -9,6 +9,8 @@ import {
   type Page
 } from "@/utils/http/ApiAbstract";
 import { message } from "@/utils/message";
+import { isDebounceCanceledError } from "@/utils/http/modules/debounce";
+import { Logger } from "@/utils/http/modules/logger";
 
 /** 删除确认配置 */
 export interface IDeleteConfirmOptions {
@@ -79,7 +81,10 @@ export interface IUseCrudTableReturn<
 }
 
 function isCancelError(error: unknown): boolean {
-  return typeof error === "string" && (error === "cancel" || error === "close");
+  return (
+    (typeof error === "string" && (error === "cancel" || error === "close")) ||
+    isDebounceCanceledError(error)
+  );
 }
 
 /**
@@ -134,11 +139,11 @@ export function useCrudTable<
         dataList.push(...page.content);
       }
     } catch (error) {
-      if (seq !== searchSeq) return;
+      if (seq !== searchSeq || isCancelError(error)) return;
       message(options.fetchFailedText ?? t("common.messages.fetchFailed"), {
         type: "error"
       });
-      console.error(error);
+      Logger.error("操作失败", error);
     } finally {
       if (seq === searchSeq) loading.value = false;
     }
@@ -258,10 +263,11 @@ export function useCrudTable<
         type: "success"
       });
     } catch (error) {
+      if (isCancelError(error)) return;
       message(options.exportFailedText ?? t("common.messages.exportFailed"), {
         type: "error"
       });
-      console.error(error);
+      Logger.error("操作失败", error);
     }
   }
 

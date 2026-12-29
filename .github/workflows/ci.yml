@@ -35,8 +35,26 @@ jobs:
       - name: Stylelint
         run: pnpm exec stylelint "**/*.{html,vue,css,scss}" --allow-empty-input
 
-      - name: Unit tests
-        run: pnpm test
+      - name: Locale key consistency
+        run: node scripts/check-locale-keys.mjs
+
+      - name: Unit tests with coverage
+        run: pnpm test:coverage
+
+      - name: Report coverage
+        run: |
+          echo "### 测试覆盖率" >> "$GITHUB_STEP_SUMMARY"
+          node -e '
+            const s = require("./coverage/coverage-summary.json").total;
+            const rows = [["statements", s.statements.pct], ["branches", s.branches.pct], ["functions", s.functions.pct], ["lines", s.lines.pct]];
+            for (const [k, v] of rows) console.log(`- ${k}: ${v.toFixed(2)}%`);
+          ' >> "$GITHUB_STEP_SUMMARY"
 
       - name: Build
         run: pnpm build
+
+      # 体积基线先只上报到 Step Summary，暂不设卡点阈值
+      - name: Report bundle size
+        run: |
+          echo "### 构建产物体积（Brotli，前 10 大）" >> "$GITHUB_STEP_SUMMARY"
+          find dist -name "*.gz.br" -printf "%s %p\n" | sort -nr | head -10 | awk '{printf "- %.1f KB  %s\n", $1/1024, $2}' >> "$GITHUB_STEP_SUMMARY"

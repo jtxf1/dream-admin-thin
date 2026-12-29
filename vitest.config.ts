@@ -15,7 +15,18 @@ export default defineConfig({
     globals: true,
     environment: "jsdom",
     include: ["src/__tests__/**/*.test.ts"],
-    exclude: ["node_modules", "dist"]
+    exclude: ["node_modules", "dist"],
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      // 基线略低于当前实测（62.43 / 54.26 / 65.33 / 63.39），先只防明显退化
+      thresholds: {
+        statements: 60,
+        branches: 50,
+        functions: 60,
+        lines: 60
+      }
+    }
   },
   resolve: {
     alias: {

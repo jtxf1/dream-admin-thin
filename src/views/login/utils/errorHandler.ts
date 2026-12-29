@@ -1,5 +1,6 @@
 import { message } from "@/utils/message";
 import { $t, transformI18n } from "@/plugins/i18n";
+import { Logger } from "@/utils/http/modules/logger";
 
 export enum ErrorType {
   VALIDATION = "validation",
@@ -70,7 +71,7 @@ export const handleError = (error: any): ErrorInfo => {
 };
 
 const logError = (errorInfo: ErrorInfo) => {
-  console.error(
+  Logger.error(
     `[Login Error] ${errorInfo.type}: ${errorInfo.message}`,
     errorInfo.originalError
   );

@@ -40,15 +40,12 @@ export function useMonitorData(options: IUseMonitorDataOptions = {}) {
     romValue.value = rom;
     swapValue.value = swap;
 
-    cpuData.value.push(cpu);
-    romData.value.push(rom);
-    xData.value.push(dayjs().format("HH:mm:ss"));
-
-    if (maxPoints > 0 && xData.value.length > maxPoints) {
-      xData.value.shift();
-      romData.value.shift();
-      cpuData.value.shift();
-    }
+    // 整体替换数组：浅监听即可捕获数据变化，避免对高频折线数据做深度遍历
+    const slice = <T>(list: T[]) =>
+      maxPoints > 0 ? list.slice(-maxPoints) : list;
+    cpuData.value = slice([...cpuData.value, cpu]);
+    romData.value = slice([...romData.value, rom]);
+    xData.value = slice([...xData.value, dayjs().format("HH:mm:ss")]);
   }
 
   function reset(): void {

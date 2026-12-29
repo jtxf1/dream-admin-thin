@@ -74,6 +74,8 @@ declare global {
     VITE_APP_WS_API: string;
     /** 性能指标上报地址，为空时不发起上报 */
     VITE_PERFORMANCE_REPORT_URL: string;
+    /** 错误统计上报地址，为空时不发起上报 */
+    VITE_ERROR_REPORT_URL: string;
   }
 
   /**

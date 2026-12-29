@@ -2,13 +2,14 @@
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
-import { useDept } from "./utils/hook";
+import { useJobs } from "./utils/hook";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
+// 定时任务管理（cronExpression / beanName / jobName），与 system/job 的岗位管理是两个不同模块
 defineOptions({
   // 定义组件的名称
   name: "Jobs"
@@ -33,7 +34,7 @@ const {
   runTask,
   recoverTask,
   openLogsDialog
-} = useDept();
+} = useJobs();
 
 const searchFields = computed<SearchFormField[]>(() => [
   {

@@ -11,6 +11,7 @@ import { ReSystemMonitorPanel } from "@/components/ReSystemMonitorPanel";
 import { useMonitorData } from "@/hooks/useMonitorData";
 import { getToken } from "@/utils/auth";
 import { useMonitorStream } from "@/hooks/useMonitorStream";
+import { Logger } from "@/utils/http/modules/logger";
 
 defineOptions({
   name: "Welcome"
@@ -43,7 +44,7 @@ const { connect } = useMonitorStream({
     body: JSON.stringify({ topic: "news" })
   },
   onData: push,
-  onError: err => console.error("SSE错误", err)
+  onError: err => Logger.error("SSE错误", err)
 });
 
 // 组件挂载后建立连接（卸载清理由 hook 自动完成）

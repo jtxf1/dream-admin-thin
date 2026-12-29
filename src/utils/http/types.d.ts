@@ -7,6 +7,9 @@ import type {
   AxiosResponse,
   AxiosRequestConfig
 } from "axios";
+import type { ErrorHandlerConfig } from "@/utils/errorHandling/types";
+
+export type { ErrorHandlerConfig } from "@/utils/errorHandling/types";
 
 /**
  * 登录结果类型
@@ -80,24 +83,6 @@ export interface PureHttpError extends AxiosError {
    * 错误时间戳
    */
   timestamp?: number;
-}
-
-/**
- * 错误处理配置接口
- */
-export interface ErrorHandlerConfig {
-  /**
-   * 是否显示错误提示
-   */
-  showMessage?: boolean;
-  /**
-   * 是否记录错误日志
-   */
-  logError?: boolean;
-  /**
-   * 自定义错误处理函数
-   */
-  customHandler?: (error: PureHttpError) => void;
 }
 
 /**

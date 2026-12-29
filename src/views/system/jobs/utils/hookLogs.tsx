@@ -6,7 +6,7 @@ import { createIndexMethod } from "@/utils/tableColumns";
 import { useExceptionDetailDialog } from "@/hooks/useExceptionDetailDialog";
 import { useCrudTable } from "@/hooks/useCrudTable";
 
-export function useDept() {
+export function useJobLogs() {
   const { t } = useI18n();
   const { open: openExceptionDetail } = useExceptionDetailDialog<LogsProps>({
     fetchDetail: async row => ({

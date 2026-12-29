@@ -1,7 +1,7 @@
 import type { PureHttpRequestConfig } from "@/utils/http/types";
 import type { AxiosRequestConfig } from "axios";
 import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
-import { downloadByData } from "@pureadmin/utils";
+import { downloadBlob } from "@/utils/download";
 import type { PaginationProps } from "@pureadmin/table";
 
 // 类型定义
@@ -68,13 +68,6 @@ export const removeUrlPrefix = (url: string): string => {
   return url;
 };
 
-// 错误处理工具函数
-const handleError = (error: unknown): never => {
-  console.error("API请求失败:", error);
-  // 可以在这里添加更多错误处理逻辑，如错误日志、错误通知等
-  throw error;
-};
-
 /**
  * CRUD操作接口
  */
@@ -89,12 +82,12 @@ export interface ICrud {
     params?: AxiosRequestConfig<P>,
     options?: ICrudOptions
   ): Promise<ApiAbstract<T>>;
-  put<P, T = unknown>(
+  put<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
     options?: ICrudOptions
   ): Promise<ApiAbstract<T>>;
-  delete<P = number[], T = string>(
+  delete<T = string, P = number[]>(
     url: string,
     params?: AxiosRequestConfig<P>,
     options?: ICrudOptions
@@ -118,14 +111,14 @@ export interface IHttpClient {
   ): Promise<T>;
   put<T, P = unknown>(
     url: string,
-    params?: AxiosRequestConfig<T>,
+    params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
-  ): Promise<P>;
+  ): Promise<T>;
   delete<T, P = unknown>(
     url: string,
-    params?: AxiosRequestConfig<T>,
+    params?: AxiosRequestConfig<P>,
     config?: PureHttpRequestConfig
-  ): Promise<P>;
+  ): Promise<T>;
 }
 
 /** HTTP客户端接口（兼容旧命名） */
@@ -133,6 +126,8 @@ export type HttpClient = IHttpClient;
 
 /**
  * CRUD工具类
+ * 统一错误处理（标准化、日志、提示、重定向）由响应拦截器负责，
+ * 本类只发起请求并把异常原样向上抛给调用方，不重复打印错误日志。
  */
 export class Crud implements ICrud {
   private static httpClient: IHttpClient | null = null;
@@ -181,19 +176,6 @@ export class Crud implements ICrud {
   }
 
   /**
-   * 执行请求并处理错误
-   * @param request 请求函数
-   * @returns 请求结果
-   */
-  private async executeRequest<T>(request: () => Promise<T>): Promise<T> {
-    try {
-      return await request();
-    } catch (error) {
-      return handleError(error);
-    }
-  }
-
-  /**
    * GET请求
    * @param url 请求地址（相对路径）
    * @param params 请求参数
@@ -212,9 +194,7 @@ export class Crud implements ICrud {
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
-    return this.executeRequest(() =>
-      httpClient.get<ApiAbstract<Page<T>>, P>(requestUrl, params, config)
-    );
+    return httpClient.get<ApiAbstract<Page<T>>, P>(requestUrl, params, config);
   }
 
   /**
@@ -236,9 +216,7 @@ export class Crud implements ICrud {
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
-    return this.executeRequest(() =>
-      httpClient.post<ApiAbstract<T>, P>(requestUrl, params, config)
-    );
+    return httpClient.post<ApiAbstract<T>, P>(requestUrl, params, config);
   }
 
   /**
@@ -249,9 +227,9 @@ export class Crud implements ICrud {
    * @returns 返回API响应
    * @example
    * // 更新用户
-   * CRUD.put<UpdateUserDto, User>('user/update/1', { data: { name: 'John Doe' } })
+   * CRUD.put<User, UpdateUserDto>('user/update/1', { data: { name: 'John Doe' } })
    */
-  public put<P, T = unknown>(
+  public put<T, P = unknown>(
     url: string,
     params?: AxiosRequestConfig<P>,
     options?: ICrudOptions
@@ -260,9 +238,7 @@ export class Crud implements ICrud {
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
-    return this.executeRequest(() =>
-      httpClient.put<P, ApiAbstract<T>>(requestUrl, params, config)
-    );
+    return httpClient.put<ApiAbstract<T>, P>(requestUrl, params, config);
   }
 
   /**
@@ -273,9 +249,9 @@ export class Crud implements ICrud {
    * @returns 返回API响应
    * @example
    * // 删除用户
-   * CRUD.delete<number[], string>('user/delete', { data: [1, 2, 3] })
+   * CRUD.delete<string, number[]>('user/delete', { data: [1, 2, 3] })
    */
-  public delete<P = number[], T = string>(
+  public delete<T = string, P = number[]>(
     url: string,
     params?: AxiosRequestConfig<P>,
     options?: ICrudOptions
@@ -284,9 +260,7 @@ export class Crud implements ICrud {
     const requestUrl = this.buildUrl(url, options);
     const config = this.getRequestConfig(options);
 
-    return this.executeRequest(() =>
-      httpClient.delete<P, ApiAbstract<T>>(requestUrl, params, config)
-    );
+    return httpClient.delete<ApiAbstract<T>, P>(requestUrl, params, config);
   }
 
   /**
@@ -303,11 +277,11 @@ export class Crud implements ICrud {
     const requestUrl = this.buildUrl(url + "/download", options);
     const config = this.getRequestConfig({ ...options, responseType: "blob" });
 
-    const blob = await this.executeRequest(() =>
-      httpClient.get<Blob, null>(requestUrl, null, config)
-    );
+    const blob = await httpClient.get<Blob, null>(requestUrl, null, config);
 
-    downloadByData(blob, url + Date.now() + ".xls");
+    // 文件名不再拼接含斜杠的 URL，保留原有 .xls 默认格式以兼容现有下载结果
+    const fileName = `${url.split("/").pop() ?? "export"}${Date.now()}.xls`;
+    downloadBlob(blob, fileName);
   }
 }
 

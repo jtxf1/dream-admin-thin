@@ -10,16 +10,17 @@
 
 - 框架：Vue `3.5.48`、TypeScript `6.0.3`、Vite `8.4.4`、Vue Router `5.7.6`、Pinia `4.1.1`、Element Plus `2.14.10`、Tailwind CSS `4.3.5`。
 - 主要依赖：axios `1.22.0`、dayjs `1.11.23`、echarts `6.1.0`、@pureadmin/table、@pureadmin/descriptions、@pureadmin/utils、@vueuse/core、@vueuse/motion、js-cookie、jsencrypt、wangeditor、codemirror、@zxcvbn-ts/core、vue-i18n、localforage、mitt、nprogress、pinyin-pro、qrcode、sortablejs、animate.css、vue-tippy、typeit、responsive-storage、vitest `5.1.2`。
-- `package.json` 中多数依赖写 `latest`，`@wangeditor/editor-for-vue` 固定为 `next`（Vue 3 版 5.1.x，禁止改回 `latest`），`typescript` 为 `^6.0.3`。实际版本一律以 `pnpm-lock.yaml` 为准。
+- `package.json` 中所有依赖已固定为 `^x.y.z`（不再使用 `latest`），`@wangeditor/editor-for-vue` 固定为 `next`（Vue 3 版 5.1.x，禁止改回 `latest`），`typescript` 为 `^6.0.3`。实际版本一律以 `pnpm-lock.yaml` 为准，且锁文件已纳入版本控制。
 - 包管理器：仅允许 pnpm（`preinstall` 执行 `npx only-allow pnpm`）；`engines` 要求 node `^20.9.0 || >=25.14.0`、pnpm `>=11`；`.nvmrc` 为 `v26.14.0`。
 
 ### 1.2 环境变量与代理
 
 - `.env`：`VITE_PORT=8848`、`VITE_HIDE_HOME=false`。
 - `.env.development`：`ENV=development`、`VITE_PORT=8848`、`VITE_APP_BASE_API=http://localhost:8888/`、`VITE_APP_WS_API=ws://localhost:8888/`、`VITE_PUBLIC_PATH=/`、`VITE_ROUTER_HISTORY=hash`、`VUE_CLI_BABEL_TRANSPILE_MODULES=true`。
-- 仓库当前没有 `.env.production` / `.env.staging` 文件；未配置的变量由 `build/utils.ts` 的 `wrapperEnv()` 提供默认值：`VITE_PORT=8848`、`VITE_PUBLIC_PATH=""`、`VITE_ROUTER_HISTORY=""`、`VITE_CDN=false`、`VITE_HIDE_HOME="false"`、`VITE_COMPRESSION="both-clear"`、`VITE_APP_BASE_API="http://localhost:8888/"`、`VITE_APP_WS_API="ws://localhost:8888/"`、`VITE_PERFORMANCE_REPORT_URL=""`。
-- `ViteEnv` 字段（`types/global.d.ts`）：`VITE_PORT`、`VITE_PUBLIC_PATH`、`VITE_ROUTER_HISTORY`、`VITE_CDN`、`VITE_HIDE_HOME`、`VITE_COMPRESSION`、`VITE_APP_BASE_API`、`VITE_APP_WS_API`、`VITE_PERFORMANCE_REPORT_URL`。新增环境变量需同时更新 `ViteEnv` 与 `wrapperEnv()` 默认值。
-- `VITE_PERFORMANCE_REPORT_URL`：性能指标上报地址，默认空（不发起请求）；配置后 `src/utils/performance` 会以 POST 上报 `PerformanceMetrics`（附 `url`、`timestamp`），并按 30 秒最小间隔合并 Observer 多次回调；`src/main.ts` 挂载 `initPerformanceMonitoring()`。
+- 仓库当前没有 `.env.production` / `.env.staging` 文件；未配置的变量由 `build/utils.ts` 的 `wrapperEnv()` 提供默认值：`VITE_PORT=8848`、`VITE_PUBLIC_PATH=""`、`VITE_ROUTER_HISTORY=""`、`VITE_CDN=false`、`VITE_HIDE_HOME="false"`、`VITE_COMPRESSION="both-clear"`、`VITE_APP_BASE_API="http://localhost:8888/"`、`VITE_APP_WS_API="ws://localhost:8888/"`、`VITE_PERFORMANCE_REPORT_URL=""`、`VITE_ERROR_REPORT_URL=""`。
+- `ViteEnv` 字段（`types/global.d.ts`）：`VITE_PORT`、`VITE_PUBLIC_PATH`、`VITE_ROUTER_HISTORY`、`VITE_CDN`、`VITE_HIDE_HOME`、`VITE_COMPRESSION`、`VITE_APP_BASE_API`、`VITE_APP_WS_API`、`VITE_PERFORMANCE_REPORT_URL`、`VITE_ERROR_REPORT_URL`。新增环境变量需同时更新 `ViteEnv` 与 `wrapperEnv()` 默认值。
+- `VITE_PERFORMANCE_REPORT_URL`：性能指标上报地址，默认空（不发起请求）；配置后 `src/utils/performance` 会以 POST 上报 `PerformanceMetrics`（附 `url`、`timestamp`），并按 30 秒最小间隔合并 Observer 多次回调；`src/main.ts` 挂载 `initPerformanceMonitoring()`，其返回的 `dispose` 在 HMR 时释放 Observer / 定时器 / 监听器，采集窗口结束后也会自动断开 Observer。
+- `VITE_ERROR_REPORT_URL`：错误统计上报地址，默认空（不发起请求）；配置后 `src/utils/errorHandling/monitor.ts` 的 `ErrorMonitor.flush()` 每 60 秒以 POST 上报按 `type:code` 聚合的统计（附 `url`、`timestamp`），仅上报成功后清理已上报数据，失败保留并按指数退避重试；未配置时不假装上报、开发环境打印后丢弃以免内存增长。
 - 别名：`@` → `src`，`@build` → `build`。
 - 开发代理（`vite.config.ts`，target 基于 `VITE_APP_BASE_API`）：
   - `/api` → `${VITE_APP_BASE_API}api`，去掉 `/api` 前缀；
@@ -67,14 +68,14 @@ dream-admin-thin/
 ### 2.2 目录与命名约定
 
 - 接口：`src/api/<domain>/<entity>.ts`。当前实际目录为 `system`、`monitor`、`maint`、`generator`、`tools`（仅 `img.ts`），以及 `tests`（当前为空目录）；`sys-tools` 没有独立 api 目录，页面直接使用 `CRUD`；根级文件为 `login.ts`、`routes.ts`、`utils.ts`。不要假设存在未创建的 api 目录。
-- 页面：`src/views/<模块>/<页面>/index.vue`；表单为同级 `form.vue` 或 `form/index.vue`；逻辑抽到 `utils/hook.tsx` 或 `utils/hook.ts`；类型放 `utils/types.ts`；校验规则放 `utils/rule.ts`。当前视图模块包括 `about`、`components`、`editor`、`error`、`form-validation-demo`、`loading-demo`、`login`、`maint`、`monitor`、`sys-tools`、`system`、`welcome`。
+- 页面：`src/views/<模块>/<页面>/index.vue`；表单为同级 `form.vue` 或 `form/index.vue`；逻辑抽到 `utils/hook.tsx` 或 `utils/hook.ts`；类型放 `utils/types.ts`；校验规则放 `utils/rule.ts`。当前视图模块包括 `about`、`error`、`login`、`maint`、`monitor`、`sys-tools`、`system`、`welcome`。演示/试验页统一放在 `src/demos/`（`form-validation-demo`、`loading-demo`、`editor`、`code-editor`、`sse.tsx`），不进入 `views` 与动态路由候选集；其路由由 `src/router/modules/utools.ts` 的 `import.meta.env.DEV` 分支注册，生产构建会静态消除该分支。
 - 公共组件：`src/components/ReXxx/`，目录内 `index.ts` 与 `src/index.vue|tsx`。**导出方式并不统一**：部分组件使用 `withInstall`（如 ReDialog、RePureTableBar 等），部分直接导出组件对象（如 ReTableActions、ReBatchActions、ReExport、ReFormDialog、ReSearchForm、ReCrudTablePage、ReDatePicker、ReCodeEditor、ReRichEditor、ReSystemMonitorPanel 等）；`ReFormItem` 没有 `index.ts`，必须从 `@/components/ReFormItem/src/index.vue` 引入；`ReError`、`ReGlobalLoading`、`ReLoading`、`ReSkeleton`、`ReSplitPane` 同样无 `index.ts`。`views/editor/components`、`views/components/editor/components`、`views/components/date-picker.vue` 的兼容 re-export 已按目录约定删除，统一使用 `@/components/ReCodeEditor`、`@/components/ReRichEditor`、`@/components/ReDatePicker`。新增组件时遵循所在目录现有导出方式，不要想当然套用 `withInstall`。
-- 全局组件（`src/main.ts`）：`IconifyIconOffline`、`IconifyIconOnline`、`FontIcon`、`Auth`、`Perms`。Element Plus 由 `src/plugins/elementPlus.ts` 全量注册；`@pureadmin/table`、`@pureadmin/descriptions`、VueTippy、Motion、ECharts 在 `main.ts` 注册。业务组件需显式导入。
+- 全局组件（`src/main.ts`）：`IconifyIconOffline`、`IconifyIconOnline`、`FontIcon`、`Auth`、`Perms`。Element Plus 由 `src/plugins/elementPlus.ts` 按模板标签白名单注册（完整清单保留在文件末尾注释，新增 `el-xxx` 标签时需加入白名单）；`IconSelect` 由 `ReIcon/index.ts` 以 `defineAsyncComponent` 异步加载，避免图标大数据进入首屏。`@pureadmin/table`、`@pureadmin/descriptions`、VueTippy、Motion、ECharts 在 `main.ts` 注册。业务组件需显式导入。
 - 组合式逻辑：`src/hooks/index.ts` 统一导出 `useCrudTable`、`useCrudDialog`、`useDialogForm`、`useCrudFormDialog`、`useExceptionDetailDialog`、`useTableActionHandlers`、`useBlobExport`、`useMonitorData`、`useMonitorStream`、`useChartTheme`、`useDictOptions`；页面内通用逻辑也可放在 `src/views/<模块>/<页面>/utils/hook.tsx`。
 - Store：`src/store/modules/*.ts`，实际 id 为 `pure-app`、`pure-epTheme`、`loading`、`pure-multiTags`、`pure-permission`、`pure-setting`、`sse`、`pure-user`；各模块导出 `useXxxStoreHook()`，底层通过 `src/store/utils.ts` 的 `store` 创建，全局实例在 `src/store/index.ts` 注册。新增模块通常沿用 `pure-xxx` 命名与 `useXxxStoreHook` 导出（现有 `loading`、`sse` 为例外）。
 - 路由：`src/router/modules/*.ts` 由 `import.meta.glob(["./modules/**/*.ts", "!./modules/**/remaining.ts"])` 自动收集；`remaining.ts` 不参与菜单；`src/router/enums.ts` 提供 `RouteRank`。
 - 指令：`src/directives/` 自动注册 `v-auth`、`v-perms`、`v-copy`、`v-longpress`、`v-optimize`、`v-ripple`。
-- 工具：`src/utils/` 含 `http/`（Axios 封装与拦截器）、`errorHandling/`、`auth.ts`、`tree.ts`、`theme.ts`、`message.ts`、`date.ts`（含 `getPickerShortcuts`）、`download.ts`（`downloadBlob`）、`formRules.ts`（`requiredRule`、`lengthRule`）、`tableColumns.tsx`（`createIndexMethod`、`createSelectionColumn`、`createOperationColumn`）、`exportUtil.ts`、`exportErrorHandler.ts`、`rsaEncrypt.ts`、`formValidator.ts`、`validators/`、`tableHeightOptimizer.ts`、`performance/`（`initPerformanceMonitoring`、`reportPerformanceMetrics`）、`progress/` 等。
+- 工具：`src/utils/` 含 `http/`（Axios 封装与拦截器）、`errorHandling/`、`auth.ts`、`tree.ts`、`theme.ts`、`message.ts`、`date.ts`（含 `getPickerShortcuts`）、`download.ts`（`downloadBlob`）、`formRules.ts`（`requiredRule`、`lengthRule`）、`tableColumns.tsx`（`createIndexMethod`、`createSelectionColumn`、`createOperationColumn`）、`rsaEncrypt.ts`、`tableHeightOptimizer.ts`、`performance/`（`initPerformanceMonitoring` 返回 `dispose`、`reportPerformanceMetrics`）、`progress/` 等。导出统一走 `src/hooks/useBlobExport.ts` + `downloadBlob`；`src/config/constants.ts` 集中存放表格偏移、防抖、上报间隔等可调常量；`build/constants.ts` 存放构建侧阈值。
 - 国际化：`locales/zh-CN.yaml`、`locales/en.yaml`，新增菜单/按钮/提示文案必须同步两份文件。
 - 全局类型：`types/*.d.ts`（`global.d.ts`、`router.d.ts`、`global-components.d.ts`、`directives.d.ts`、`index.d.ts`、`shims-tsx.d.ts`、`shims-vue.d.ts`），无需手动 import。
 - Mock：仅 `mock/asyncRoutes.ts`，`defineFakeRoute` 返回 `{ success: true, data: [] }`，不要假设存在完整业务 mock 数据。
@@ -85,7 +86,7 @@ dream-admin-thin/
 
 - 静态模块：`home.ts`、`about.ts`、`utools.ts`、`userInfo.ts`、`remaining.ts`；`system`、`monitor`、`maint`、`sys-tools` 等业务菜单由后端动态路由驱动。
 - 动态路由开关：`CachingAsyncRoutes` 来自 `public/platform-config.json`（当前为 `true`）。为 `true` 时 `initRouter()` 调用 `Menu.menusBuild()`（`GET /api/menus/build`）；为 `false` 时调用 `getAsyncRoutes()`（`GET /get-async-routes`，mock 返回空数组）。
-- 动态组件匹配：`src/router/utils.ts` 通过 `import.meta.glob("/src/views/**/*.{vue,tsx}")` 按后端 `component`（缺省用 `path`）匹配文件；新增页面路径必须与后端 `component` 或 `path` 一致。
+- 动态组件匹配：`src/router/utils/`（按职责拆分为 `cache.ts`、`sort.ts`、`util.ts`、`filter.ts`、`transform.ts`、`auth.ts`、`bootstrap.ts`，`index.ts` 保持原有导出名）通过 `import.meta.glob("/src/views/**/*.{vue,tsx}")` 按后端 `component`（缺省用 `path`）匹配文件；新增页面路径必须与后端 `component` 或 `path` 一致。`system/job`（岗位管理）与 `system/jobs`（定时任务）是两个不同业务模块，不是重复目录，勿合并。
 - 路由 `name` 必须唯一，建议与页面 `defineOptions({ name })` 一致，以支持 keep-alive 与标签页。
 - 三级及以上路由会被扁平化为两级；`meta.keepAlive` 仅二级路由生效。
 - 新增静态路由写法：使用 `satisfies RouteConfigsTable`，布局组件 `Layout = () => import("@/layout/index.vue")`，标题用 `$t("...")` 并补两份 locale，排序用 `RouteRank`。
@@ -142,10 +143,10 @@ dream-admin-thin/
 - `src/api/utils.ts` 导出 `CRUD` 与默认分页配置 `pagination`（`total: 0`、`pageSize: 10`、`pageSizes: [10, 20, 50]`、`currentPage: 1`、`background: true`）；`main.ts` 启动时调用 `setHttpClient(http)` 注入实例。
 - `CRUD` 方法（默认拼接 `baseUrlApi(url)`，可通过 `options.baseUrl` 覆盖）：
   - `get<T, P>(url, params?, options?)` 返回 `Promise<ApiAbstract<Page<T>>>`；
-  - `post<T, P>(url, params?, options?)`、`put<P, T>(url, params?, options?)`、`delete<P, T>(url, params?, options?)` 返回 `Promise<ApiAbstract<T>>`（`params` 为 Axios 请求配置，如 `{ data }`）；
-  - `download(url, options?)` 请求 `${url}/download`（`responseType: "blob"`）并保存为 `.xls`。
+  - `post<T, P>(url, params?, options?)`、`put<T, P>(url, params?, options?)`、`delete<T, P>(url, params?, options?)` 返回 `Promise<ApiAbstract<T>>`（`T` 为响应数据类型、`P` 为请求参数类型，`params` 为 Axios 请求配置，如 `{ data }`）；`IHttpClient` 的四个方法同样统一为 `<T, P>` = `<响应, 请求>`；
+  - `download(url, options?)` 请求 `${url}/download`（`responseType: "blob"`）并经 `downloadBlob` 保存为 `${url 末段}${Date.now()}.xls`。
 - API 模块按现有风格导出 `get`、`add`、`del`、`edit`、`download` 及业务专用函数。现有示例：`system/menu.ts` 的 `menusBuild`、`menuTree`；`system/dept.ts` 的 `getDepts`、`getDeptTree`、`getDeptSuperior`；`system/dict.ts` 的 `getAllDepts`、`getDictDetail`；`monitor/log.ts` 的 `get`、`download`、`queryErrorLogDetail`、`delInfo`、`getShowSql`；`maint/database.ts` 的 `formUpload`；`generator/generator.ts` 的 `sync`、`generate`、`getColumns`、`generateConfig`、`pugGenerateConfig`。新增接口先对照同域已有模块的参数与返回值写法。
-- 密码/敏感字段在提交前使用 `rsaEncrypt.encrypt()`；表单校验可使用 `@pureadmin/utils` 的 `isPhone`、`isEmail` 或 `@/utils/validators`、`@/utils/formValidator`。
+- 密码/敏感字段在提交前使用 `rsaEncrypt.encrypt()`；表单校验可使用 `@pureadmin/utils` 的 `isPhone`、`isEmail` 或 `@/utils/formRules` 的规则工厂（演示页专用的校验工厂已内聚到 `src/demos/form-validation-demo/formValidator.ts`）。
 - 分页查询、删除、导出优先使用 `useCrudTable`，不要重复手写 `loading / pagination / selection / confirm` 样板。
 
 ## 5. 页面、组件与复用模式
@@ -212,13 +213,13 @@ dream-admin-thin/
 ### 5.5 表单与校验
 
 - 表单结构：`el-form` + `ReCol`（`:value="12" :xs="24" :sm="24"`；`ReCol` 的 `value` 默认 24，attrs 可覆盖 `xs/sm/md/lg/xl`）。
-- 校验规则放 `utils/rule.ts`：使用 `FormRules` 与 `@pureadmin/utils` 的 `isPhone`、`isEmail`，或 `@/utils/validators`、`@/utils/formValidator`；i18n 文案放两份 locale。标准必填/长度规则优先使用 `@/utils/formRules` 的 `requiredRule(message, trigger?)`、`lengthRule(min, max, message, trigger?)`；复杂自定义 validator（如 `login/utils/rule.ts`、`system/user/utils/rule.ts` 中的手机号/密码正则）保留原写法。
+- 校验规则放 `utils/rule.ts`：使用 `FormRules` 与 `@pureadmin/utils` 的 `isPhone`、`isEmail`；i18n 文案放两份 locale（修改后需通过 `node scripts/check-locale-keys.mjs` 的双语 key 一致性检查）。标准必填/长度规则优先使用 `@/utils/formRules` 的 `requiredRule(message, trigger?)`、`lengthRule(min, max, message, trigger?)`；复杂自定义 validator（如 `login/utils/rule.ts`、`system/user/utils/rule.ts` 中的手机号/密码正则）保留原写法。
 - 校验项统一复用 `ReFormItem`（`import ReFormItem from "@/components/ReFormItem/src/index.vue"`）：
   - 支持 `prop`、`label`、`rules`、`error`、`validateEvent`、`size`、`required`、`forId`、`showMessage`、`inlineMessage`、`ariaLabel`；支持 `#label` 插槽；
   - 自定义 `#error` 插槽会优先展示 Element Plus 内部校验错误，其次展示外部传入的 `error`；
   - 已迁移的业务表单采用「每个校验项通过 `:rules="formRules.xxx"` 传入规则，`el-form` 不再绑定整表 `:rules`」的写法；`sys-tools/storage/upload.vue` 已改为使用 `ReUploadForm`，未迁移的复杂表单（如 `sys-tools/email/send.vue`、`monitor/generator/preview.vue`）仍使用表单级 `:rules`，新增或改造表单时按实际场景保持风格一致，未校验字段可继续用 `el-form-item`。
 - 上传表单：`ReUploadForm`（`@/components/ReUploadForm`）props `formInline`、`uploadUrl: string | ((form) => string)`、`showNameField?`、`nameLabel?`、`namePlaceholder?`、`tip?`；emits `success`；expose `getRef`。内部完成附件校验、`createFormData`、`formUpload`、成功/失败提示与重置，已替换 `maint/database/upload.vue`、`maint/deploy/upload.vue`、`sys-tools/storage/upload.vue`。
-- 示例表单：`maint/app`、`maint/server`、`maint/database`、`maint/deploy`、`sys-tools/storage`、`sys-tools/cos`、`sys-tools/email`、`system/job`、`system/dict`、`system/jobs`、`system/menu`、`system/dept`、`system/role`、`system/user`；演示页 `src/views/form-validation-demo/index.vue`。
+- 示例表单：`maint/app`、`maint/server`、`maint/database`、`maint/deploy`、`sys-tools/storage`、`sys-tools/cos`、`sys-tools/email`、`system/job`、`system/dict`、`system/jobs`、`system/menu`、`system/dept`、`system/role`、`system/user`；演示页 `src/demos/form-validation-demo/index.vue`。
 - 表单提交：校验通过后调用 API，`message` 提示成功/失败，关闭弹窗并刷新列表；失败时统一提示，避免拦截器与页面重复弹窗（传 `errorHandlerConfig: { showMessage: false }` 或只在一处提示）。
 
 ### 5.6 样式、图标与反馈
@@ -239,18 +240,18 @@ dream-admin-thin/
 ## 6. 代码风格与关键约束
 
 - Prettier（`.prettierrc.js`）：双引号、分号、2 空格、无尾逗号、`arrowParens: "avoid"`、`printWidth: 80`、`endOfLine: "lf"`。
-- ESLint（`eslint.config.js`）：`prettier/prettier` 为 error；未使用变量报错但 `_` 开头忽略；TS 强制 `consistent-type-imports`；`no-explicit-any`、`no-non-null-assertion`、`ban-ts-comment` 关闭；Vue 要求 `html-self-closing` 全部自闭合，`multi-word-component-names`、`require-default-prop`、`require-explicit-emits`、`no-v-html` 关闭；`lint:eslint` 带 `--max-warnings 0`。
+- ESLint（`eslint.config.js`）：`prettier/prettier` 为 error；未使用变量报错但 `_` 开头忽略；TS 强制 `consistent-type-imports`；`no-explicit-any` 全局关闭，但对已清零目录（`src/config`、`scripts`、`build`、`src/utils/performance`、`src/hooks`）启用 error，新增/修改这些目录的代码不得引入 `any`；`no-console` 为 error，仅 `src/utils/http/modules/logger.ts`（日志实现）与 `build/info.ts`（Node 侧终端输出）例外，业务代码统一使用 `Logger.debug/info/warn/error`；`no-non-null-assertion`、`ban-ts-comment` 关闭；Vue 要求 `html-self-closing` 全部自闭合，`multi-word-component-names`、`require-default-prop`、`require-explicit-emits`、`no-v-html` 关闭；`lint:eslint` 带 `--max-warnings 0`。
 - Stylelint（`stylelint.config.js`）：standard + html/vue + recess-order + standard-scss；关闭 `selector-class-pattern`、`no-descending-specificity`；允许 `:deep`、`:global`；集成 prettier。
 - TypeScript（`tsconfig.json`）：`strict: false`、`strictFunctionTypes: false`、`noImplicitThis: true`、`skipLibCheck: true`、`allowJs: false`、`moduleResolution: "bundler"`；`types` 含 `vitest/globals`、`unplugin-icons/types/vue`。
 - Vue Router 5 的 `RouteMeta` 继承 `Record<PropertyKey, unknown>`，访问自定义 meta 或转 `ToRouteType` 可能需 `as unknown as ToRouteType`。
 - `@zxcvbn-ts/core` 使用 `new ZxcvbnFactory().check()`，不是直接导出 `zxcvbn`；`@wangeditor/editor-for-vue` 必须保持 `next`。
 - 构建配置（`vite.config.ts` / `build/`）：
-  - `target: "es2015"`、`sourcemap: false`、`chunkSizeWarningLimit: 4000`、`cssCodeSplit: true`、`minify: "terser"`，terser 去除 `console`、`debugger` 并 `pure_funcs: ["console.log"]`；
-  - 分包：`vendor`（vue/vue-router/pinia/axios）、`element`、`echarts`、`editor`（@wangeditor/editor）、`utils`（@pureadmin/utils、@vueuse/core、dayjs、mitt）；
+  - `target: "es2015"`、`sourcemap: false`、`chunkSizeWarningLimit` 取自 `build/constants.ts`（默认 1000 KB，保留体积告警）、`cssCodeSplit: true`、`minify: "terser"`，terser 去除 `console`、`debugger`（`drop_console: true` 已覆盖，无需冗余的 `pure_funcs`）；
+  - 分包：`manualChunks` 按包名边界判断（不再用 `"vue"` 子串误匹配）：`vendor`（vue/vue-router/pinia/axios/@vue/_）、`element`（element-plus、@element-plus/icons-vue）、`echarts`（echarts、zrender）、`editor`（@wangeditor/_）、`utils`（@pureadmin/utils、@vueuse/core、dayjs、mitt）；
   - 插件：Tailwind CSS v4、Vue、Vue JSX、Vue I18n（仅扫描 `locales/**`）、codeInspector、buildInfo、removeNoMatch、fake-server（`enableProd: true`，开发和生产均启用）、svgLoader、unplugin-icons、CDN、compression、removeConsole（排除 `src/assets/iconfont/iconfont.js`）、visualizer（`report` 生命周期）；
   - `define` 注入 `__APP_INFO__` 与 `__INTLIFY_PROD_DEVTOOLS__: false`。
 - 提交规范：Conventional Commits（`feat/fix/perf/style/docs/test/refactor/build/ci/chore/revert/wip/workflow/types/release`）；lint-staged 对暂存文件执行 prettier、eslint、stylelint；提交前确保类型检查与测试通过。
-- CI（`.github/workflows/ci.yml`）：push / PR 到 `dev`、`main`、`master` 时，按 `.nvmrc`（v26.14.0）与 pnpm 11 安装依赖后依次执行 `typecheck`、ESLint（`--max-warnings 0`，不带 `--fix`）、Stylelint、`test`、`build`；与本地 `pnpm lint` 的 `--fix`/`--write` 不同，CI 只做检查不改写文件。
+- CI（`.github/workflows/ci.yml`）：push / PR 到 `dev`、`main`、`master` 时，按 `.nvmrc`（v26.14.0）与 pnpm 11、以 `pnpm install --frozen-lockfile` 安装依赖后依次执行 `typecheck`、ESLint（`--max-warnings 0`，不带 `--fix`）、Stylelint、双语 locale key 一致性检查（`scripts/check-locale-keys.mjs`）、`test:coverage`（`vitest.config.ts` 中覆盖率阈值 statements/branches/functions/lines = 60/50/60/60，低于当前基线，仅防明显退化）、`build`，并在构建前把覆盖率、构建后把前 10 大 Brotli 产物体积上报到 Step Summary（体积暂不设卡点阈值）；与本地 `pnpm lint` 的 `--fix`/`--write` 不同，CI 只做检查不改写文件。`package.json` 中所有依赖已固定为 `^x.y.z`（不再使用 `latest`），且 `pnpm-lock.yaml` 已纳入版本控制（`.gitignore` 不再忽略它），保证 `--frozen-lockfile` 可复现。
 
 ## 7. 命令与测试
 
@@ -279,7 +280,7 @@ dream-admin-thin/
 ### 7.2 测试配置与范围
 
 - `vitest.config.ts`：`environment: "jsdom"`、`globals: true`、别名 `@`；`include` 仅匹配 `src/__tests__/**/*.test.ts`；已加载 `@vitejs/plugin-vue` 与 `@intlify/unplugin-vue-i18n/vite`（`include` 指向 `locales/**`），以便测试引入依赖 i18n 的工具时能解析 YAML。
-- 当前 22 个测试文件位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`utils/performance.test.ts`、`utils/auth.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`。
+- 当前 25 个测试文件（92 个用例）位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/errorMonitor.test.ts`、`utils/debounce.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`utils/performance.test.ts`、`utils/auth.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`、`utils/tableHeightOptimizer.test.ts`。
 - 新增测试放 `src/__tests__/` 对应子目录；修改 hooks、组件 props/emits、工具函数时同步补充或更新单测。
 - 自动化测试流程由 `.github/workflows/ci.yml` 承担：`pnpm test` 与类型检查、lint、构建在 push / PR 时统一执行，不依赖本地手动触发。
 

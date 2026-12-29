@@ -1,5 +1,6 @@
 import { ref, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { debounce } from "@pureadmin/utils";
+import { Logger } from "@/utils/http/modules/logger";
 
 /**
  * 表格高度优化器
@@ -116,7 +117,7 @@ export class TableHeightOptimizer {
           });
         }
       } catch (error) {
-        console.error("表格高度计算失败:", error);
+        Logger.error("表格高度计算失败:", error);
       } finally {
         this.isCalculating = false;
       }

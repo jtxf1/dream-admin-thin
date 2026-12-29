@@ -10,7 +10,7 @@ import { CRUD } from "@/api/utils";
 import { createIndexMethod } from "@/utils/tableColumns";
 import { useCrudTable } from "@/hooks/useCrudTable";
 
-export function useDept() {
+export function useJobs() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "jobs";

@@ -1,6 +1,7 @@
 import { useI18n } from "vue-i18n";
 import { downloadBlob } from "@/utils/download";
 import { message } from "@/utils/message";
+import { Logger } from "@/utils/http/modules/logger";
 
 export interface IUseBlobExportOptions {
   /** 下载文件名，可传函数根据导出参数生成 */
@@ -38,7 +39,7 @@ export function useBlobExport(
           ? options.failedText(error)
           : (options.failedText ?? t("common.messages.exportFailed"));
       message(failedText, { type: "error" });
-      console.error(error);
+      Logger.error("导出失败", error);
     }
   }
 

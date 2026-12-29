@@ -1,4 +1,7 @@
 import type { AxiosRequestConfig, AxiosError } from "axios";
+import type { ErrorHandlerConfig } from "@/utils/errorHandling/types";
+
+export type { ErrorHandlerConfig } from "@/utils/errorHandling/types";
 
 /**
  * HTTP请求方法类型
@@ -37,23 +40,11 @@ export interface BusinessError {
 }
 
 /**
- * 错误处理配置接口
- */
-export interface ErrorHandlerConfig {
-  /** 是否显示错误消息 */
-  showMessage?: boolean;
-  /** 自定义错误处理函数 */
-  customHandler?: (error: PureHttpError) => void;
-}
-
-/**
  * 自定义HTTP错误对象
  */
 export interface PureHttpError extends AxiosError {
   /** 错误类型 */
   errorType?: ErrorType;
-  /** 增强错误类型 */
-  enhancedErrorType?: unknown;
   /** 业务错误码对象 */
   businessError?: BusinessError;
   /** 是否为取消请求 */

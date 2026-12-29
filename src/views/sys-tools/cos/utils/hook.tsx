@@ -7,6 +7,7 @@ import type { FormItemProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { createIndexMethod } from "@/utils/tableColumns";
 import { useCrudTable } from "@/hooks/useCrudTable";
+import { Logger } from "@/utils/http/modules/logger";
 
 export function useCosBucket() {
   const { t } = useI18n();
@@ -186,7 +187,7 @@ export function useCosBucket() {
                   message(t("pages.sysTools.cos.messages.addFailed"), {
                     type: "error"
                   });
-                  console.error("新增数据失败:", error);
+                  Logger.error("新增数据失败:", error);
                 });
             } else if (mode === "edit") {
               CRUD.put<FormItemProps, FormItemProps>(crudURL, {
@@ -197,7 +198,7 @@ export function useCosBucket() {
                   message(t("pages.sysTools.cos.messages.editFailed"), {
                     type: "error"
                   });
-                  console.error("编辑数据失败:", error);
+                  Logger.error("编辑数据失败:", error);
                 });
             }
           }
