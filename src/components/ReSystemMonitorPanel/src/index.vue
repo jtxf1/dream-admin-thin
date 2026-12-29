@@ -2,8 +2,7 @@
 import { fadeUpMotion } from "@/utils/motion";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
-import Gauge from "@/views/components/echarts/gauge.vue";
-import Line from "@/views/components/echarts/line.vue";
+import { ReMonitorGauge, ReMonitorLine } from "@/components/ReCharts";
 import type { IReSystemMonitorPanelProps } from "./types";
 
 defineOptions({
@@ -38,7 +37,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
               {{ props.sectionTitles.gauge }}
             </span>
           </div>
-          <Gauge
+          <ReMonitorGauge
             :cpu-value="props.cpuValue"
             :rom-value="props.romValue"
             :swap-value="props.swapValue"
@@ -133,7 +132,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
             </span>
           </div>
           <div class="flex justify-between items-start mt-3">
-            <Line
+            <ReMonitorLine
               :cpu-data="props.cpuData"
               :rom-data="props.romData"
               :x-data="props.xData"

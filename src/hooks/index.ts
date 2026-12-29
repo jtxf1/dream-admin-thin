@@ -8,3 +8,4 @@ export * from "./useBlobExport";
 export * from "./useMonitorData";
 export * from "./useChartTheme";
 export * from "./useDictOptions";
+export * from "./useMonitorStream";

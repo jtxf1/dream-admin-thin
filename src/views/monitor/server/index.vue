@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { onMounted, onBeforeUnmount } from "vue";
+import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import { ReSystemMonitorPanel } from "@/components/ReSystemMonitorPanel";
 import { useMonitorData } from "@/hooks/useMonitorData";
 import { getToken, formatToken } from "@/utils/auth";
-import { type Monitor } from "@/api/monitor/monitor";
+import { useMonitorStream } from "@/hooks/useMonitorStream";
 
 defineOptions({
   name: "Server"
@@ -23,41 +23,18 @@ const {
   push
 } = useMonitorData({ swapField: "usageRate" });
 
-let eventSource: EventSource | null = null;
-
-// 组件挂载后启动定时器
-onMounted(() => {
-  const data = getToken();
-  // 连接 SSE 服务端
-  eventSource = new EventSource(
+const { connect } = useMonitorStream({
+  mode: "event-source",
+  // 保留原有端点与协议（GET + token 查询参数），仅统一连接入口
+  url:
     "http://localhost:8888/auth/sse/objects2?token=" +
-      formatToken(data.accessToken)
-  );
-
-  // 默认的 message 事件
-  eventSource.onmessage = (e: MessageEvent) => {
-    try {
-      const data: Monitor = JSON.parse(e.data) as Monitor; // 如果后端传 JSON，就解析
-      push(data);
-    } catch {
-      console.error("解析 SSE 消息失败：", e.data);
-    }
-  };
-
-  // 如果服务端定义了 event: error
-  eventSource.addEventListener("error", e => {
-    eventSource.close();
-    eventSource = null;
-  });
+    formatToken(getToken().accessToken),
+  onData: push,
+  onError: () => console.error("解析 SSE 消息失败")
 });
 
-// 组件卸载前清理定时器
-onBeforeUnmount(() => {
-  if (eventSource) {
-    eventSource.close();
-    eventSource = null;
-  }
-});
+// 组件挂载后建立连接（卸载清理由 hook 自动完成）
+onMounted(connect);
 </script>
 
 <template>

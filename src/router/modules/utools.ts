@@ -30,7 +30,7 @@ export default {
     {
       path: "/line",
       name: "LineViewer",
-      component: () => import("@/views/components/echarts/line.vue"),
+      component: () => import("@/components/ReCharts/src/ReMonitorLine.vue"),
       meta: {
         title: $t("menus.line")
       }
@@ -54,7 +54,7 @@ export default {
     {
       path: "/components/echarts/gauge",
       name: "gauge",
-      component: () => import("@/views/components/echarts/gauge.vue"),
+      component: () => import("@/components/ReCharts/src/ReMonitorGauge.vue"),
       meta: {
         title: $t("menus.gauge")
       }

@@ -1,18 +1,16 @@
 <script setup lang="ts">
 import { fadeUpMotion } from "@/utils/motion";
-import { ref, onMounted, watch } from "vue";
+import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { useDark } from "./utils";
 import { ReNormalCountTo } from "@/components/ReCountTo";
-import { lineChart, roundChart } from "./components/chart";
+import { ReSparkLine, ReRoundChart } from "@/components/ReCharts";
 import { chartData } from "./data";
 import { ReSystemMonitorPanel } from "@/components/ReSystemMonitorPanel";
 import { useMonitorData } from "@/hooks/useMonitorData";
-import { type Monitor } from "@/api/monitor/monitor";
-import { useEventSource } from "@/utils/sse";
 import { getToken } from "@/utils/auth";
-import { useSSEStore } from "@/store/modules/sse";
+import { useMonitorStream } from "@/hooks/useMonitorStream";
 
 defineOptions({
   name: "Welcome"
@@ -20,9 +18,6 @@ defineOptions({
 
 const { t } = useI18n();
 const { isDark } = useDark();
-
-// 获取 SSE store 实例
-const sseStore = useSSEStore();
 
 const {
   monitor,
@@ -35,44 +30,24 @@ const {
   push
 } = useMonitorData();
 
-const { connect } = useEventSource();
-
-const indexSSE = ref(0);
-// 组件挂载后启动定时器
-onMounted(() => {
-  connect("/auth/sse/objects", {
+const { connect } = useMonitorStream({
+  mode: "fetch-stream",
+  url: "/auth/sse/objects",
+  // 与原实现一致：连接状态写入 useSSEStore
+  syncStoreStatus: true,
+  request: {
     method: "POST",
     headers: {
       Authorization: getToken().accessToken
     },
-    body: JSON.stringify({ topic: "news" }),
-    onOpen: () => {
-      sseStore.setConnectionStatus(true);
-    },
-    onError: err => console.error("SSE错误", err)
-  });
-
-  // 监听 SSE 数据变化
-  watch(
-    () => sseStore.sseData,
-    newData => {
-      if (newData) {
-        // 将解析后的数据赋值给 monitorCPU
-        if (newData.parsedData.length > 0) {
-          const latestData = newData.parsedData[indexSSE.value] as Monitor;
-          indexSSE.value += 1;
-          if (indexSSE.value >= newData.parsedData.length) {
-            indexSSE.value = 0;
-          }
-          if (latestData) {
-            push(latestData);
-          }
-        }
-      }
-    },
-    { deep: true }
-  );
+    body: JSON.stringify({ topic: "news" })
+  },
+  onData: push,
+  onError: err => console.error("SSE错误", err)
 });
+
+// 组件挂载后建立连接（卸载清理由 hook 自动完成）
+onMounted(connect);
 </script>
 
 <template>
@@ -124,13 +99,13 @@ onMounted(() => {
               />
               <p class="font-medium text-green-500">{{ item.percent }}</p>
             </div>
-            <lineChart
+            <ReSparkLine
               v-if="item.data.length > 1"
               class="w-1/2!"
               :color="item.color"
               :data="item.data"
             />
-            <roundChart v-else class="w-1/2!" />
+            <ReRoundChart v-else class="w-1/2!" />
           </div>
         </el-card>
       </re-col>
