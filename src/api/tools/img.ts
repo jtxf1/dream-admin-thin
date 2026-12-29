@@ -19,17 +19,11 @@ export interface IImgData {
   tokens: IImgToken[];
 }
 
-/** 图片令牌数据（兼容旧命名） */
-export type ImgData = IImgData;
-
 /** 图片令牌 */
 export interface IImgToken {
   token: string;
   expired_at: string;
 }
-
-/** 图片令牌（兼容旧命名） */
-export type ImgToken = IImgToken;
 
 /** 图片上传返回结果 */
 export interface IImgReturn {
@@ -37,9 +31,6 @@ export interface IImgReturn {
   message: string;
   data: IImgName;
 }
-
-/** 图片上传返回结果（兼容旧命名） */
-export type ImgReturn = IImgReturn;
 
 /** 图片名称信息 */
 export interface IImgName {
@@ -55,9 +46,6 @@ export interface IImgName {
   links: ILinks;
 }
 
-/** 图片名称信息（兼容旧命名） */
-export type ImgName = IImgName;
-
 /** 图片链接信息 */
 export interface ILinks {
   url: string;
@@ -71,17 +59,6 @@ export interface ILinks {
 
 /** 图片链接信息（兼容旧命名） */
 export type Links = ILinks;
-
-/** 删除图片 */
-export const deleteImages = (key: string): Promise<ApiAbstract<unknown>> => {
-  return http.request<ApiAbstract<unknown>>(
-    "delete",
-    baseUrlApi("helloimg/deleteImages"),
-    {
-      data: key
-    }
-  );
-};
 
 /** 获取上传令牌 */
 export const imageTokens = (): Promise<ApiAbstract<IImgData>> => {

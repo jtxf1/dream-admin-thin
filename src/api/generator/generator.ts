@@ -24,9 +24,6 @@ export interface IGeneratorColumn {
   dictName?: string;
 }
 
-/** 生成器字段配置（兼容旧命名） */
-export type GeneratorColumn = IGeneratorColumn;
-
 /** 获取生成器代码 */
 export const get = (
   tableName: string | string[],

@@ -13,7 +13,3 @@ export const useCachedRenderIcon = (icon: any): any => {
 
   return iconCache.get(key);
 };
-
-export const clearIconCache = () => {
-  iconCache.clear();
-};

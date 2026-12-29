@@ -1,5 +1,8 @@
 <script setup lang="ts">
-import { useStandardTableActions } from "@/utils/crudActions";
+import {
+  useStandardTableActions,
+  useStandardRowOperations
+} from "@/utils/crudActions";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
@@ -100,23 +103,9 @@ const batchActions = computed<BatchAction[]>(() => [
   }
 ]);
 
-const rowOperations = computed<TableOperation[]>(() => [
-  {
-    label: t("common.edit"),
-    type: "primary",
-    icon: "ep:edit-pen",
-    action: "edit"
-  },
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    confirm: true,
-    confirmMessage: row =>
-      t("pages.maint.deploy.messages.deleteConfirm", { name: row.name })
-  }
-]);
+const rowOperations = useStandardRowOperations(
+  "pages.maint.deploy.messages.deleteConfirm"
+);
 
 const { handleAction: handleTableAction } = useTableActionHandlers({
   add: () => openDialog(),

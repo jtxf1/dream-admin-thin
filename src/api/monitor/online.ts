@@ -14,18 +14,12 @@ export interface IOnline {
   loginTime: Date;
 }
 
-/** 在线用户信息（兼容旧命名） */
-export type Online = IOnline;
-
 /** 在线用户查询条件 */
 export interface IOnlineQueryCriteria extends PageQuery {
   blurry?: string;
   logType?: string;
   username?: string;
 }
-
-/** 在线用户查询条件（兼容旧命名） */
-export type OnlineQueryCriteria = IOnlineQueryCriteria;
 
 /** 获取在线用户列表 */
 export const get = (

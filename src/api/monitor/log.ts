@@ -78,9 +78,6 @@ export interface ILog {
   exceptionDetail?: Uint8Array;
 }
 
-/** 日志信息（兼容旧命名） */
-export type Log = ILog;
-
 /** 日志查询条件 */
 export interface ILogQueryCriteria extends PageQuery {
   blurry?: string;
@@ -105,9 +102,6 @@ export interface IShowSql {
   threadId?: number; //12
   startTime?: Date | string;
 }
-
-/** 慢 SQL 信息（兼容旧命名） */
-export type ShowSql = IShowSql;
 
 /** 获取日志列表 */
 export const get = (

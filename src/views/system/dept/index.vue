@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStandardRowOperations } from "@/utils/crudActions";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
@@ -9,7 +10,6 @@ import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
-import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
   name: "Dept"
@@ -88,23 +88,9 @@ const batchActions = computed<BatchAction[]>(() => [
   }
 ]);
 
-const rowOperations = computed<TableOperation[]>(() => [
-  {
-    label: t("common.edit"),
-    type: "primary",
-    icon: "ep:edit-pen",
-    action: "edit"
-  },
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    confirm: true,
-    confirmMessage: row =>
-      t("pages.system.dept.messages.deleteConfirm", { name: row.name })
-  }
-]);
+const rowOperations = useStandardRowOperations(
+  "pages.system.dept.messages.deleteConfirm"
+);
 
 const { handleAction: handleTableAction } = useTableActionHandlers({
   add: () => openDialog(),

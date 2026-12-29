@@ -32,10 +32,6 @@ export type RouteConfigs = {
   name?: string;
 };
 
-export type multiTagsType = {
-  tags: Array<RouteConfigs>;
-};
-
 export type tagsViewsType = {
   icon: string | FunctionalComponent;
   text: string;
@@ -85,9 +81,3 @@ export type themeColorsType = {
   color: string;
   themeColor: string;
 };
-
-export interface scrollbarDomType extends HTMLElement {
-  wrap?: {
-    offsetWidth: number;
-  };
-}

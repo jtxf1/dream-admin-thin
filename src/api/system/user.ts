@@ -105,18 +105,6 @@ export interface IUpdateAvatarParams {
   key: string;
 }
 
-/** 更新头像参数（兼容旧命名） */
-export type UpdateAvatarParams = IUpdateAvatarParams;
-
-/** 更新密码参数 */
-export interface IUpdatePassParams {
-  oldPass: string;
-  newPass: string;
-}
-
-/** 更新密码参数（兼容旧命名） */
-export type UpdatePassParams = IUpdatePassParams;
-
 /** 更新邮箱参数 */
 export interface IUpdateEmailParams {
   pass: string;
@@ -124,18 +112,12 @@ export interface IUpdateEmailParams {
   code: string;
 }
 
-/** 更新邮箱参数（兼容旧命名） */
-export type UpdateEmailParams = IUpdateEmailParams;
-
 /** 用户日志查询参数 */
 export interface ILogQueryParams {
   page: number;
   size: number;
   sort?: string;
 }
-
-/** 用户日志查询参数（兼容旧命名） */
-export type LogQueryParams = ILogQueryParams;
 
 /** 获取用户列表 */
 export const get = (
@@ -192,24 +174,6 @@ export const updateAvatarByid = (
     }
   );
 };
-
-/** 更新密码 */
-export function updatePass(
-  params: IUpdatePassParams
-): Promise<ApiAbstract<unknown>> {
-  const { oldPass, newPass } = params;
-  const data = {
-    oldPass: encrypt(oldPass),
-    newPass: encrypt(newPass)
-  };
-  return http.request<ApiAbstract<unknown>>(
-    "post",
-    baseUrlApi("users/updatePass"),
-    {
-      data
-    }
-  );
-}
 
 /** 重置邮箱 */
 export function resetEmail(email: string): Promise<ApiAbstract<unknown>> {

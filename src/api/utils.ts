@@ -5,25 +5,10 @@ import { downloadBlob } from "@/utils/download";
 import type { PaginationProps } from "@pureadmin/table";
 
 // 类型定义
-export type HttpMethod = "GET" | "POST" | "PUT" | "DELETE" | "PATCH";
-
-/** API 错误信息 */
-export interface IApiError {
-  code: number;
-  message: string;
-  details?: unknown;
-}
-
-/** API 错误信息（兼容旧命名） */
-export type ApiError = IApiError;
-
 /** CRUD 请求配置 */
 export interface ICrudOptions extends PureHttpRequestConfig {
   baseUrl?: string;
 }
-
-/** CRUD 请求配置（兼容旧命名） */
-export type CrudOptions = ICrudOptions;
 
 // 常量定义
 export const pagination: PaginationProps = {
@@ -120,9 +105,6 @@ export interface IHttpClient {
     config?: PureHttpRequestConfig
   ): Promise<T>;
 }
-
-/** HTTP客户端接口（兼容旧命名） */
-export type HttpClient = IHttpClient;
 
 /**
  * CRUD工具类

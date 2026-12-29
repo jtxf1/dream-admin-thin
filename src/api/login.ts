@@ -55,17 +55,11 @@ export interface IAuthority {
   authority: string;
 }
 
-/** 权限信息（兼容旧命名） */
-export type Authority = IAuthority;
-
 /** 数据范围信息 */
 export interface IDataScope {
   scopeName: string;
   scopeType: string;
 }
-
-/** 数据范围信息（兼容旧命名） */
-export type DataScope = IDataScope;
 
 /** 验证码响应数据 */
 export interface IVerifyCodeData {
@@ -100,9 +94,6 @@ export interface IUserDetail {
   username?: string;
 }
 
-/** 用户详情（兼容旧命名） */
-export type UserUser = IUserDetail;
-
 /** 登录用户信息 */
 export interface IUser {
   authorities?: IAuthority[];
@@ -122,9 +113,6 @@ export interface ILoginResponse {
   roles: Array<string>;
 }
 
-/** 登录响应数据（兼容旧命名） */
-export type LoginResponse = ILoginResponse;
-
 /** 登录响应 */
 export class UserLogResult extends ApiAbstract {
   declare data: ILoginResponse;
@@ -138,18 +126,12 @@ export interface ILoginRequest {
   uuid: string;
 }
 
-/** 登录请求参数（兼容旧命名） */
-export type LoginRequest = ILoginRequest;
-
 /** 用户信息响应数据 */
 export interface IUserInfoResponse {
   user: IUserDetail;
   roles: IRole[];
   permissions: string[];
 }
-
-/** 用户信息响应数据（兼容旧命名） */
-export type UserInfoResponse = IUserInfoResponse;
 
 /** 用户信息响应 */
 export class UserInfoResult extends ApiAbstract {

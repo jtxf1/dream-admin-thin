@@ -1,7 +1,8 @@
 <script setup lang="ts">
 import {
   useStandardBatchActions,
-  useStandardTableActions
+  useStandardTableActions,
+  useStandardRowOperations
 } from "@/utils/crudActions";
 import { computed, reactive } from "vue";
 import { useI18n } from "vue-i18n";
@@ -93,23 +94,9 @@ const detailTableActions = computed<TableAction[]>(() => [
   }
 ]);
 
-const rowOperations = computed<TableOperation[]>(() => [
-  {
-    label: t("common.edit"),
-    type: "primary",
-    icon: "ep:edit-pen",
-    action: "edit"
-  },
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    confirm: true,
-    confirmMessage: row =>
-      t("pages.system.dict.messages.deleteConfirm", { name: row.name })
-  }
-]);
+const rowOperations = useStandardRowOperations(
+  "pages.system.dict.messages.deleteConfirm"
+);
 
 const detailRowOperations = computed<TableOperation[]>(() => [
   {

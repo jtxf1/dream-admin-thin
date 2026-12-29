@@ -1,7 +1,3 @@
-import { http } from "@/utils/http";
-import type { ApiAbstract } from "@/utils/http/ApiAbstract";
-import { baseUrlApi } from "../utils";
-
 /** CPU 信息 */
 export interface ICpuInfo {
   name: string;
@@ -63,8 +59,3 @@ export interface IMonitor {
 
 /** 服务器监控信息（兼容旧命名） */
 export type Monitor = IMonitor;
-
-/** 获取服务器监控信息 */
-export const getMonitor = (): Promise<ApiAbstract<IMonitor>> => {
-  return http.request<ApiAbstract<IMonitor>>("get", baseUrlApi("monitor"));
-};

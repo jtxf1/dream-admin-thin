@@ -52,20 +52,6 @@ export const getDeptTree = (
   });
 };
 
-/** 获取上级部门 */
-export const getDeptSuperior = (
-  ids: number | number[]
-): Promise<ApiAbstract<IDept[]>> => {
-  const data = Array.isArray(ids) ? ids : [ids];
-  return http.request<ApiAbstract<IDept[]>>(
-    "post",
-    baseUrlApi("dept/superior"),
-    {
-      data
-    }
-  );
-};
-
 /** 添加部门 */
 export const add = (data: Partial<IDept>): Promise<ApiAbstract<IDept>> => {
   return http.request<ApiAbstract<IDept>>("post", baseUrlApi("dept"), {

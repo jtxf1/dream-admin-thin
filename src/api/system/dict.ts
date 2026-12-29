@@ -25,16 +25,10 @@ export interface IDictDetail {
   dictSort: number;
 }
 
-/** 字典详情（兼容旧命名） */
-export type DictDetail = IDictDetail;
-
 /** 字典精简信息 */
 export interface IDictSmallDto {
   id: number;
 }
-
-/** 字典精简信息（兼容旧命名） */
-export type DictSmallDto = IDictSmallDto;
 
 /** 获取所有字典 */
 export const getAllDepts = (): Promise<ApiAbstract<IDict[]>> => {

@@ -1,4 +1,4 @@
-import { ref, nextTick, onMounted, onBeforeUnmount } from "vue";
+import { nextTick } from "vue";
 import { debounce } from "@pureadmin/utils";
 import { Logger } from "@/utils/http/modules/logger";
 
@@ -139,26 +139,3 @@ export class TableHeightOptimizer {
  * @param adaptiveConfig 自适应配置
  * @returns 优化器实例和方法
  */
-export function useTableHeightOptimizer(
-  tableRef: any,
-  adaptiveConfig: any = {}
-) {
-  const optimizer = ref<TableHeightOptimizer | null>(null);
-
-  onMounted(() => {
-    optimizer.value = new TableHeightOptimizer(tableRef, adaptiveConfig);
-    optimizer.value.init();
-  });
-
-  onBeforeUnmount(() => {
-    if (optimizer.value) {
-      optimizer.value.destroy();
-    }
-  });
-
-  return {
-    optimizer,
-    calculateHeight: () => optimizer.value?.calculateHeight(),
-    forceUpdate: () => optimizer.value?.forceUpdate()
-  };
-}

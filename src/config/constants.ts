@@ -5,10 +5,6 @@
 
 /** 表格自适应与高度优化（单位：px / ms） */
 export const TABLE_ADAPTIVE_OFFSET_BOTTOM = 108;
-export const TABLE_HEIGHT_SAFE_MARGIN = 20;
-export const TABLE_HEIGHT_MIN = 200;
-export const TABLE_HEIGHT_CHANGE_THRESHOLD = 10;
-export const TABLE_HEIGHT_RESIZE_DEBOUNCE = 100;
 
 /** 图标选择器分页 */
 export const ICON_SELECT_PAGE_SIZE = 35;

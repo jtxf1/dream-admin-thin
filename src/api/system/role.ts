@@ -77,24 +77,6 @@ export interface IEditMenuParams {
   menus: IMenu[];
 }
 
-/** 菜单编辑参数（兼容旧命名） */
-export type EditMenuParams = IEditMenuParams;
-
-/** 角色级别响应 */
-export interface ILevelResponse {
-  level: number;
-}
-
-/** 角色级别响应（兼容旧命名） */
-export type LevelResponse = ILevelResponse;
-
-/** 获取所有角色 */
-export const getAll = (data: Partial<IRoleQueryCriteria>): Promise<IRole[]> => {
-  return http.request<IRole[]>("get", baseUrlApi("roles/all"), {
-    data
-  });
-};
-
 /** 获取角色列表 */
 export const get = (
   params?: number | Partial<IRoleQueryCriteria>
@@ -102,14 +84,6 @@ export const get = (
   return http.request<ApiAbstract<Page<IRole>>>("get", baseUrlApi("roles"), {
     params
   });
-};
-
-/** 获取角色级别 */
-export const getLevel = (): Promise<ApiAbstract<ILevelResponse>> => {
-  return http.request<ApiAbstract<ILevelResponse>>(
-    "get",
-    baseUrlApi("roles/level")
-  );
 };
 
 /** 编辑角色菜单 */
