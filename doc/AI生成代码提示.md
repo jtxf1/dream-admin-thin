@@ -1,7 +1,7 @@
 # AI 生成代码提示
 
 > 适用范围：`dream-admin-thin`（Vue 3 + TypeScript 后台管理系统，基于 vue-pure-admin 精简版 i18n 分支扩展）
-> 核对基准：当前仓库工作区代码（2026-12-29）
+> 核对基准：当前仓库工作区代码（2026-12-29，基准提交 `c98090d`）
 > 使用原则：以下内容均以仓库实际代码为准；依赖版本以 `pnpm-lock.yaml` 为准；生成代码前先核对相关文件，禁止虚构目录、接口、组件或依赖。
 
 ## 1. 技术栈与环境
@@ -175,11 +175,12 @@ dream-admin-thin/
 ### 5.3 通用 hooks
 
 - `useCrudTable`（`src/hooks/useCrudTable.ts`）：
-  - 选项：`url`（CRUD 资源地址）、`createQuery?`（默认 `new PageQuery()`）、`fetcher?`（默认 `CRUD.get(url, { params: formQuery })`）、`deleter?`（默认 `CRUD.delete(url, { data: ids })`）、`buildParams?(formQuery, pagination)`、`onSelectionChange?(rows)`、`immediate?`（默认 `true`）、`confirm?`（`{ content, title?, confirmButtonText?, cancelButtonText? }`；`content` 可传函数按数量生成）、`deleteConfirm?`、`batchConfirm?`（传 `false` 可关闭，默认回退到 `confirm`）、`fetchFailedText?`、`deleteFailedText?`、`batchDeleteFailedText?`、`exportFailedText?`、`deleteSuccessText?`。
+  - 选项：`url`（CRUD 资源地址）、`createQuery?`（默认 `new PageQuery()`）、`fetcher?`（默认 `CRUD.get(url, { params: formQuery })`）、`deleter?`（默认 `CRUD.delete(url, { data: ids })`）、`buildParams?(formQuery, pagination)`、`onSelectionChange?(rows)`、`immediate?`（默认 `true`）、`confirm?`（`{ content, title?, confirmButtonText?, cancelButtonText? }`；`content` 可传函数按数量生成）、`deleteConfirm?`、`batchConfirm?`（传 `false` 可关闭，默认回退到 `confirm`）、`fetchFailedText?`、`deleteFailedText?`、`batchDeleteFailedText?`、`exportFailedText?`、`deleteSuccessText?`（`string | ((context: { row?, count }) => string)`，默认 `common.success`）。
   - 返回：`formQuery`、`dataList`、`loading`、`pagination`、`multipleSelection`、`onSearch`、`resetForm(formEl?)`、`handleSizeChange`、`handleCurrentChange`、`handleSelectionChange`、`handleDelete(row)`、`deleteAll()`、`exportClick()`。
-  - 已用于 `maint/app`、`maint/server`、`maint/database`、`maint/deploy`、`maint/history`、`sys-tools/storage`、`sys-tools/cos`；其他列表页仍为手写 hook，新增标准 CRUD 列表优先使用该 hook。
+  - `onSearch` 内置 latest-wins 并发保护：仅最后一次查询的响应可写入 `dataList`/`pagination`/`loading`，过期请求（含失败）一律跳过，避免重复触发查询导致数据叠加；`handleDelete`、`deleteAll`、`exportClick` 均等待接口完成后再提示或刷新。
+  - 已用于 19 个列表 hook：`maint/{app,server,database,deploy,history}`、`sys-tools/{storage,cos}`、`system/{user,role,dept,dict,job,jobs,menu}`（`jobs` 下 `utils/hook.tsx` 与 `utils/hookLogs.tsx` 两处）、`monitor/{logs/log,online,show-sql,generator}`；新增标准 CRUD 列表优先使用该 hook。
 - `useTableActionHandlers`（`src/hooks/useTableActionHandlers.ts`）：`useTableActionHandlers(handlers)` 返回 `{ handleAction(action, payload?) }`，用于替换页面 `handleTableAction`/`handleBatchAction`/`handleRowOperation` 中的 `switch`；已用于 16 个列表页。
-- `useBlobExport`（`src/hooks/useBlobExport.ts`）：`useBlobExport(downloadFn, { fileName?, successText?, failedText? })` 返回 `{ exportClick(fileName?) }`，统一 Blob 下载与提示；已用于 `system/{role,dept}`、`system/menu`、`monitor/logs/log`、`monitor/generator`。
+- `useBlobExport`（`src/hooks/useBlobExport.ts`）：`useBlobExport(downloadFn, { fileName?, successText?, failedText? })` 返回 `{ exportClick(fileName?) }`，统一 Blob 下载与提示；已用于自定义导出的 `system/menu`、`monitor/logs/log`、`monitor/generator`，标准 CRUD 页（如 `system/{role,dept}`）统一使用 `useCrudTable().exportClick`。
 - `useMonitorData`（`src/hooks/useMonitorData.ts`）：`useMonitorData({ maxPoints?, swapField? })` 返回 `{ monitor, cpuValue, romValue, swapValue, cpuData, romData, xData, push(raw), reset() }`，统一 CPU/内存/Swap 归一化与滚动窗口；已用于 `welcome` 与 `monitor/server`（连接入口统一为 `useMonitorStream`，底层协议保持原状）。
 - `useMonitorStream`（`src/hooks/useMonitorStream.ts`）：`useMonitorStream({ mode, url, request?, onData, onOpen?, onError?, syncStoreStatus?, parseMessage? })` 返回 `{ connect(), close(), status }`。`mode: "event-source" | "fetch-stream"` 分别对应原生 `EventSource` GET 与 `useEventSource` fetch 流；**端点、请求参数与消息格式由调用方按原值传入**，hook 只统一生命周期、状态与数据出口，不替换后端协议。`fetch-stream` 模式内部监听 `useSSEStore.sseData` 并按游标轮转取值，`syncStoreStatus` 控制连接状态回写；组件卸载时自动清理。已用于 `welcome`（fetch-stream，POST `/auth/sse/objects`）与 `monitor/server`（event-source，原硬编码地址）。
 - `useChartTheme`（`src/hooks/useChartTheme.ts`）：`useChartTheme("light" | "default"?)` 返回 `{ isDark, theme }`，统一 ECharts 明暗主题；welcome 图表用 `light`，监控图表用 `default`（默认）。已用于 `@/components/ReCharts` 下的 4 个图表组件（sparkline/圆环比用 `light`，监控 Gauge/折线用 `default`）。
@@ -275,7 +276,7 @@ dream-admin-thin/
 ### 7.2 测试配置与范围
 
 - `vitest.config.ts`：`environment: "jsdom"`、`globals: true`、别名 `@`；`include` 仅匹配 `src/__tests__/**/*.test.ts`；已加载 `@vitejs/plugin-vue` 与 `@intlify/unplugin-vue-i18n/vite`（`include` 指向 `locales/**`），以便测试引入依赖 i18n 的工具时能解析 YAML。
-- 当前测试位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`。
+- 当前 20 个测试文件位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`。
 - 新增测试放 `src/__tests__/` 对应子目录；修改 hooks、组件 props/emits、工具函数时同步补充或更新单测。
 
 ## 8. 命令操作规范（含文档维护标准流程）
