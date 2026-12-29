@@ -18,21 +18,7 @@ export function useJobs() {
   const formRef = ref();
   /** 字典列表 */
   const dictsDetails = ref([]);
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     createQuery: () => ({ sort: "id,asc" }) as FormQuery,
     fetchFailedText: t("pages.system.jobs.messages.fetchFailed", {
@@ -61,6 +47,7 @@ export function useJobs() {
           })
         : t("pages.system.jobs.messages.deleteSelectedSuccess")
   });
+  const { pagination, onSearch } = crudTable;
   /** 表格索引 */
   const indexMethod = createIndexMethod(pagination);
   /**
@@ -335,31 +322,11 @@ export function useJobs() {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
     dictsDetails,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
     openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     runTask,
     recoverTask,
     openLogsDialog

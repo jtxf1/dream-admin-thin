@@ -15,21 +15,7 @@ export function useDatabase() {
   const crudURL = "database";
   /** 新增编辑内容渲染 */
   const formRef = ref();
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     batchConfirm: {
       content: count =>
@@ -43,6 +29,7 @@ export function useDatabase() {
         ? t("pages.maint.database.messages.deleted", { name: row.name })
         : t("pages.maint.database.messages.deletedSelected")
   });
+  const { onSearch } = crudTable;
   /**
    * 定义表头和数据格式
    */
@@ -149,30 +136,10 @@ export function useDatabase() {
     });
   }
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
     openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     formUpload
   };
 }

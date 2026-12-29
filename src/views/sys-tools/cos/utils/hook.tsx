@@ -15,21 +15,7 @@ export function useCosBucket() {
   const crudURL = "cos/bucket";
   /** 新增编辑内容渲染 */
   const formRef = ref();
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleDelete,
-    deleteAll,
-    exportClick,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     fetchFailedText: t("common.messages.loadFailed"),
     deleteSuccessText: ({ row, count }) =>
@@ -46,6 +32,7 @@ export function useCosBucket() {
     },
     exportFailedText: t("pages.sysTools.cos.messages.exportFailed")
   });
+  const { pagination, onSearch } = crudTable;
   /** 表格索引 */
   const indexMethod = createIndexMethod(pagination);
   /**
@@ -207,29 +194,9 @@ export function useCosBucket() {
     });
   }
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
-    openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick
+    openDialog
   };
 }

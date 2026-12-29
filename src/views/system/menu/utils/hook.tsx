@@ -50,20 +50,7 @@ export function useMenu() {
     }
   ]);
 
-  const {
-    formQuery,
-    loading,
-    dataList,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleDelete,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    deleteAll
-  } = useCrudTable<MenuQueryCriteria, IMenu>({
+  const crudTable = useCrudTable<MenuQueryCriteria, IMenu>({
     url: "menus",
     createQuery: () => ({
       title: ""
@@ -99,6 +86,7 @@ export function useMenu() {
       error: t("common.messages.unknownError")
     })
   });
+  const { formQuery, dataList, onSearch } = crudTable;
 
   const { exportClick } = useBlobExport(() => download(formQuery), {
     successText: t("pages.system.menu.messages.exportSuccess"),
@@ -316,28 +304,10 @@ export function useMenu() {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、修改菜单 */
     openDialog,
-    /** 删除菜单 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
     /** 导出 */
     exportClick
   };

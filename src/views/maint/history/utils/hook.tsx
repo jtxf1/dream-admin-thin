@@ -5,21 +5,7 @@ import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useHistory(formInline) {
   const { t } = useI18n();
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: "deployHistory",
     batchConfirm: {
       content: count =>
@@ -72,26 +58,7 @@ export function useHistory(formInline) {
     }
   ]);
   return {
-    formQuery,
-    loading,
-    columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    exportClick
+    ...crudTable,
+    columns
   };
 }

@@ -2,6 +2,10 @@
 import { TableOperationProps, TableOperationEmits } from "./types";
 import { useI18n } from "vue-i18n";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import {
+  isActionDisabled as checkActionDisabled,
+  resolveConfirmMessage
+} from "@/utils/actionHelpers";
 
 // size 属性保留以兼容调用方，行操作按钮统一使用 default 尺寸，
 // 避免表格密度或不同页面传入不同 size 导致按钮大小不一致
@@ -23,19 +27,11 @@ const isVisible = (operation: any) => {
   return true;
 };
 
-const isDisabled = (operation: any) => {
-  if (typeof operation.disabled === "function") {
-    return operation.disabled(props.row);
-  }
-  return false;
-};
+const isDisabled = (operation: any) =>
+  checkActionDisabled(operation, props.row);
 
-const getConfirmMessage = (operation: any) => {
-  if (typeof operation.confirmMessage === "function") {
-    return operation.confirmMessage(props.row);
-  }
-  return t("common.confirmAction", { action: operation.label });
-};
+const getConfirmMessage = (operation: any) =>
+  resolveConfirmMessage(operation, props.row, t);
 </script>
 
 <template>

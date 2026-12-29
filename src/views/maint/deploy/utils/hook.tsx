@@ -20,21 +20,7 @@ export function useDeploy() {
   const formRef = ref();
   const appList = reactive([]);
   const serverList = reactive([]);
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     batchConfirm: {
       content: count =>
@@ -50,6 +36,7 @@ export function useDeploy() {
           })
         : t("pages.maint.deploy.messages.deletedSelected")
   });
+  const { onSearch } = crudTable;
   /**
    * 定义表头和数据格式
    */
@@ -315,30 +302,10 @@ export function useDeploy() {
   });
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
     openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     serverStatus,
     startServer,
     stopServer,

@@ -11,21 +11,7 @@ export function useStorage() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "localStorage";
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     fetchFailedText: t("common.messages.loadFailed"),
     batchConfirm: {
@@ -42,6 +28,7 @@ export function useStorage() {
           })
         : t("pages.sysTools.storage.messages.batchDeleteSuccess")
   });
+  const { onSearch } = crudTable;
 
   /**
    * 定义表头和数据格式
@@ -158,30 +145,10 @@ export function useStorage() {
     });
   }
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
     openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     formUpload
   };
 }

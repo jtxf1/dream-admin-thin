@@ -35,21 +35,7 @@ export function useDept() {
     return result;
   }
 
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<Dept.DeptQueryCriteria, Dept.IDept>({
+  const crudTable = useCrudTable<Dept.DeptQueryCriteria, Dept.IDept>({
     url: "dept",
     createQuery: () => new Dept.DeptQueryCriteria(),
     buildParams: formQuery => {
@@ -102,6 +88,7 @@ export function useDept() {
     }),
     exportFailedText: t("common.messages.exportFailed")
   });
+  const { onSearch } = crudTable;
 
   /** 表格索引 */
   const indexMethod = createIndexMethod();
@@ -360,31 +347,11 @@ export function useDept() {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
     deptCascader,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑部门 */
     openDialog,
-    /** 删除部门 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     formRef,
     dialogVisible,
     dialogLoading,

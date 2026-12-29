@@ -2,6 +2,10 @@
 import { BatchActionsProps, BatchActionsEmits } from "./types";
 import { useI18n } from "vue-i18n";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import {
+  isActionDisabled as checkActionDisabled,
+  resolveConfirmMessage
+} from "@/utils/actionHelpers";
 
 const props = defineProps<BatchActionsProps>();
 const emit = defineEmits<BatchActionsEmits>();
@@ -11,19 +15,11 @@ const handleBatchAction = (action: string) => {
   emit("batchAction", action);
 };
 
-const isDisabled = (action: any) => {
-  if (typeof action.disabled === "function") {
-    return action.disabled(props.selectedCount);
-  }
-  return false;
-};
+const isDisabled = (action: any) =>
+  checkActionDisabled(action, props.selectedCount);
 
-const getConfirmMessage = (action: any) => {
-  if (typeof action.confirmMessage === "function") {
-    return action.confirmMessage(props.selectedCount);
-  }
-  return t("common.confirmAction", { action: action.label });
-};
+const getConfirmMessage = (action: any) =>
+  resolveConfirmMessage(action, props.selectedCount, t);
 </script>
 
 <template>

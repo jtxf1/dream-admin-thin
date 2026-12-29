@@ -21,16 +21,7 @@ export function useLog() {
     fetchDetail: row => queryErrorLogDetail(row.id as number),
     title: row => row.description
   });
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange
-  } = useCrudTable<LogQueryCriteria, ILog>({
+  const crudTable = useCrudTable<LogQueryCriteria, ILog>({
     url: "logs",
     createQuery: () => ({
       blurry: "",
@@ -41,6 +32,7 @@ export function useLog() {
     }),
     fetcher: params => get(toRaw(params.params))
   });
+  const { onSearch } = crudTable;
   const { exportClick } = useBlobExport(() => download(null));
 
   const columns = computed<TableColumnList>(() => [
@@ -147,19 +139,8 @@ export function useLog() {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
     /** 清空日志 */
     clearAll,
     /** 导出 */

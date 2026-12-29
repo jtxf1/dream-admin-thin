@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { TableActionsProps, TableActionsEmits } from "./types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import { isActionDisabled as checkActionDisabled } from "@/utils/actionHelpers";
 
 const props = withDefaults(defineProps<TableActionsProps>(), {
   loading: false
@@ -12,12 +13,8 @@ const handleAction = (action: string) => {
   emit("action", action);
 };
 
-const isDisabled = (action: any) => {
-  if (typeof action.disabled === "function") {
-    return action.disabled(props.selectedCount);
-  }
-  return false;
-};
+const isDisabled = (action: any) =>
+  checkActionDisabled(action, props.selectedCount);
 </script>
 
 <template>

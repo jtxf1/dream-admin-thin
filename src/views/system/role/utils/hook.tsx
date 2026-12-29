@@ -22,21 +22,7 @@ export function useRole() {
   const parentId = ref<number>();
   const nenus = ref<ApiAbstract<Menu.Menu>>();
 
-  const {
-    formQuery,
-    loading,
-    dataList,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleDelete,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    deleteAll,
-    exportClick
-  } = useCrudTable<Role.RoleQueryCriteria, Role.IRole>({
+  const crudTable = useCrudTable<Role.RoleQueryCriteria, Role.IRole>({
     url: "roles",
     createQuery: () => ({
       page: 0,
@@ -86,6 +72,7 @@ export function useRole() {
     deleteFailedText: t("pages.system.role.messages.deleteFailed"),
     immediate: false
   });
+  const { onSearch } = crudTable;
 
   const columns = computed<TableColumnList>(() => [
     {
@@ -278,30 +265,17 @@ export function useRole() {
   });
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
     deptList,
-    pagination,
     treeData,
     treeLoading,
     currentRow,
     parentId,
     // buttonClass,
     onTreeSelect,
-    onSearch,
-    resetForm,
     openDialog,
-    handleDelete,
-    // handleDatabase,
-    handleSizeChange,
-    handleCurrentChange,
     handleCurrentChange1,
-    handleSelectionChange,
-    deleteAll,
-    exportClick,
     formRef,
     dialogVisible,
     dialogLoading,

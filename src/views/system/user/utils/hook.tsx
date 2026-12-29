@@ -58,20 +58,7 @@ export function useUser(tableRef: TableRef) {
     return instance.tableRef ?? instance;
   }
 
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll: deleteSelected
-  } = useCrudTable<User.UserQueryCriteria, UserRow>({
+  const crudTable = useCrudTable<User.UserQueryCriteria, UserRow>({
     url: "users",
     immediate: false,
     createQuery: () => new User.UserQueryCriteria(),
@@ -121,6 +108,13 @@ export function useUser(tableRef: TableRef) {
       userEdit.user = rows.length === 1 ? rows[0] : ({} as Partial<UserRow>);
     }
   });
+  const {
+    formQuery,
+    pagination,
+    multipleSelection,
+    onSearch,
+    deleteAll: deleteSelected
+  } = crudTable;
   pagination.pageSizes = [10, 20, 50, 100];
   pagination.align = "left";
   const { handleUpload, handleReset, handleResetBatch } = useUserActions({
@@ -451,28 +445,18 @@ export function useUser(tableRef: TableRef) {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
     treeData,
     treeLoading,
-    pagination,
     buttonClass,
     userEdit,
-    onSearch,
-    resetForm,
     deleteAll,
     openDialog,
     onTreeSelect,
-    handleDelete,
     handleUpload,
     handleReset,
-    handleSizeChange,
     onSelectionCancel,
-    handleCurrentChange,
-    handleSelectionChange,
     handleResetBatch,
     exportClick
   };

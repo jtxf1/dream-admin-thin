@@ -28,21 +28,7 @@ export function useJob() {
       );
     }
   });
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    handleDelete,
-    deleteAll,
-    exportClick
-  } = useCrudTable<FormQuery, FormItemProps>({
+  const crudTable = useCrudTable<FormQuery, FormItemProps>({
     url: crudURL,
     fetcher: async ({ params }) => {
       // 先获取字典数据
@@ -97,6 +83,7 @@ export function useJob() {
         ? t("pages.system.job.messages.deleteSuccess", { name: row.name })
         : t("pages.system.job.messages.deleteSelectedSuccess")
   });
+  const { pagination, onSearch } = crudTable;
   /** 表格索引 */
   const indexMethod = createIndexMethod(pagination);
   /**
@@ -271,31 +258,11 @@ export function useJob() {
   }
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
     dictsDetails,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 新增、编辑岗位 */
     openDialog,
-    /** 删除岗位 */
-    handleDelete,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
-    /** 删除 */
-    deleteAll,
-    /** 导出 */
-    exportClick,
     formRef,
     dialogVisible,
     dialogLoading,

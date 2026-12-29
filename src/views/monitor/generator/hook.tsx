@@ -42,17 +42,7 @@ export function useGenerator() {
   const { t } = useI18n();
   const dictsAll = ref([]);
   const changeList = ref<string[]>([]);
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange
-  } = useCrudTable<GeneratorQuery, GeneratorTable>({
+  const crudTable = useCrudTable<GeneratorQuery, GeneratorTable>({
     url: "generator/tables",
     createQuery: () => ({
       username: "",
@@ -77,6 +67,7 @@ export function useGenerator() {
       changeList.value = rows.map(person => person.tableName);
     }
   });
+  const { onSearch } = crudTable;
   const columns = computed<TableColumnList>(() => [
     {
       type: "selection",
@@ -293,22 +284,14 @@ export function useGenerator() {
     });
   }
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    pagination,
     changeList,
     columns1,
     dataList1,
     onAdd,
     onDel,
-    onSearch,
-    resetForm,
     handleOffline,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
     downloadCode,
     syncCode,
     saveCode,

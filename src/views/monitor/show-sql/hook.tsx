@@ -15,16 +15,7 @@ type ShowSqlRow = IShowSql & {
 
 export function useSql() {
   const { t } = useI18n();
-  const {
-    formQuery,
-    loading,
-    dataList,
-    pagination,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange
-  } = useCrudTable<PageQuery, ShowSqlRow>({
+  const crudTable = useCrudTable<PageQuery, ShowSqlRow>({
     url: "generator/slowLog",
     createQuery: () => ({ sort: "id,asc" }),
     fetcher: params => getShowSql(params.params)
@@ -123,18 +114,7 @@ export function useSql() {
   }
 
   return {
-    formQuery,
-    loading,
-    columns,
-    dataList,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange
+    ...crudTable,
+    columns
   };
 }

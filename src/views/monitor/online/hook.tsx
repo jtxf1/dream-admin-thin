@@ -14,19 +14,7 @@ type OnlineRow = IOnline & { id?: number | string };
 
 export function useOnline() {
   const { t } = useI18n();
-  const {
-    formQuery,
-    dataList,
-    loading,
-    pagination,
-    multipleSelection,
-    onSearch,
-    resetForm,
-    handleSizeChange,
-    handleCurrentChange,
-    handleSelectionChange,
-    exportClick
-  } = useCrudTable<IOnlineQueryCriteria, OnlineRow>({
+  const crudTable = useCrudTable<IOnlineQueryCriteria, OnlineRow>({
     url: "auth/online",
     createQuery: () => ({
       page: 0,
@@ -35,6 +23,7 @@ export function useOnline() {
     }),
     fetcher: params => get({ username: params.params.username })
   });
+  const { multipleSelection, onSearch } = crudTable;
 
   async function handleOffline(row: OnlineRow) {
     try {
@@ -119,27 +108,11 @@ export function useOnline() {
   ]);
 
   return {
-    formQuery,
-    loading,
+    ...crudTable,
     columns,
-    dataList,
-    multipleSelection,
-    pagination,
-    /** 搜索 */
-    onSearch,
-    /** 重置 */
-    resetForm,
     /** 强制下线 */
     handleDelete: handleOffline,
-    /** 分页大小 */
-    handleSizeChange,
-    /** 第几页 */
-    handleCurrentChange,
-    /** 多选 */
-    handleSelectionChange,
     /** 批量强制下线 */
-    deleteAll: handleOfflineAll,
-    /** 导出 */
-    exportClick
+    deleteAll: handleOfflineAll
   };
 }
