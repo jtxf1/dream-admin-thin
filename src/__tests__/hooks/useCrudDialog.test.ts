@@ -124,4 +124,32 @@ describe("useCrudDialog", () => {
       })
     );
   });
+
+  it("配置 extraButtons 时渲染取消/确认/额外按钮并触发回调", async () => {
+    const extraClick = vi.fn().mockResolvedValue(undefined);
+    const dialogOptions = openWith(() => true, {
+      confirmTitle: "确认保存？",
+      extraButtons: [
+        { label: "测试连接", type: "warning", onClick: extraClick }
+      ]
+    });
+    const footerButtons = dialogOptions.footerButtons;
+
+    expect(footerButtons).toHaveLength(3);
+    expect(footerButtons[0].label).toBe("common.cancel");
+    expect(footerButtons[1].label).toBe("common.confirm");
+    expect(footerButtons[1].popconfirm).toEqual({ title: "确认保存？" });
+    expect(footerButtons[2].label).toBe("测试连接");
+
+    footerButtons[2].btnClick({
+      dialog: { options: dialogOptions, index: 0 }
+    });
+
+    await vi.waitFor(() =>
+      expect(extraClick).toHaveBeenCalledWith({
+        formInline: { id: 1, name: "app" },
+        formRef: undefined
+      })
+    );
+  });
 });

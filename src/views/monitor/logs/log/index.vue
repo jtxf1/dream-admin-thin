@@ -5,13 +5,14 @@ import { useLog } from "./hook";
 import { getPickerShortcuts } from "../../utils";
 import { message } from "@/utils/message";
 import { PureTableBar } from "@/components/RePureTableBar";
+import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
+import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import { download } from "@/api/monitor/log";
 
 import Delete from "~icons/ep/delete";
-import Refresh from "~icons/ep/refresh";
 
 defineOptions({
   name: "LoginLog"
@@ -35,7 +36,6 @@ const exportClick = async () => {
   });
 };
 
-const formRef = ref();
 const tableRef = ref();
 
 const {
@@ -47,11 +47,38 @@ const {
   selectedNum,
   onSearch,
   clearAll,
-  resetForm,
   handleSizeChange,
   handleCurrentChange,
   handleSelectionChange
 } = useLog(tableRef);
+
+const searchFields = computed<SearchFormField[]>(() => [
+  {
+    label: t("pages.monitor.log.fields.username"),
+    prop: "blurry",
+    type: "input",
+    placeholder: t("pages.monitor.log.search.usernamePlaceholder"),
+    clearable: true,
+    width: "150px"
+  },
+  {
+    label: t("pages.monitor.log.fields.logType"),
+    prop: "logType",
+    type: "select",
+    placeholder: t("common.selectPlaceholder"),
+    clearable: true,
+    width: "150px",
+    options: [
+      { label: t("common.success"), value: "INFO" },
+      { label: t("common.failed"), value: "ERROR" }
+    ]
+  },
+  {
+    label: t("pages.monitor.log.fields.operationTime"),
+    prop: "createTime",
+    type: "custom"
+  }
+]);
 
 const tableActions = computed<TableAction[]>(() => [
   {
@@ -71,43 +98,16 @@ const handleTableAction = (action: string) => {
 
 <template>
   <div class="main">
-    <el-form
-      ref="formRef"
-      :inline="true"
+    <ReSearchForm
+      :fields="searchFields"
       :model="form"
-      class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
+      :loading="loading"
+      @search="onSearch"
+      @reset="onSearch"
     >
-      <el-form-item
-        :label="t('pages.monitor.log.fields.username')"
-        prop="blurry"
-      >
-        <el-input
-          v-model="form.blurry"
-          :placeholder="t('pages.monitor.log.search.usernamePlaceholder')"
-          clearable
-          class="!w-[150px]"
-        />
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.monitor.log.fields.logType')"
-        prop="logType"
-      >
-        <el-select
-          v-model="form.logType"
-          :placeholder="t('common.selectPlaceholder')"
-          clearable
-          class="!w-[150px]"
-        >
-          <el-option :label="t('common.success')" value="INFO" />
-          <el-option :label="t('common.failed')" value="ERROR" />
-        </el-select>
-      </el-form-item>
-      <el-form-item
-        :label="t('pages.monitor.log.fields.operationTime')"
-        prop="createTime"
-      >
+      <template #field-createTime="{ model }">
         <el-date-picker
-          v-model="form.createTime"
+          v-model="model.createTime"
           :shortcuts="getPickerShortcuts()"
           type="datetimerange"
           :range-separator="t('pages.monitor.log.search.to')"
@@ -116,21 +116,8 @@ const handleTableAction = (action: string) => {
           "
           :end-placeholder="t('pages.monitor.log.search.endTimePlaceholder')"
         />
-      </el-form-item>
-      <el-form-item>
-        <el-button
-          type="primary"
-          :icon="useRenderIcon('ri:search-line')"
-          :loading="loading"
-          @click="onSearch"
-        >
-          {{ t("common.search") }}
-        </el-button>
-        <el-button :icon="useRenderIcon(Refresh)" @click="resetForm(formRef)">
-          {{ t("common.reset") }}
-        </el-button>
-      </el-form-item>
-    </el-form>
+      </template>
+    </ReSearchForm>
 
     <PureTableBar
       :title="t('pages.monitor.log.title')"

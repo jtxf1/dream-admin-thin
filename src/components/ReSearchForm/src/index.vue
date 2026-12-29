@@ -35,7 +35,7 @@ const handleReset = () => {
     ref="formRef"
     :inline="inline"
     :model="model"
-    class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px]"
+    class="search-form bg-bg_color w-[99/100] pl-8 pt-3"
   >
     <el-form-item
       v-for="field in fields"
@@ -43,11 +43,7 @@ const handleReset = () => {
       :label="field.label"
       :prop="field.prop"
     >
-      <slot
-        :name="`field-${field.prop}`"
-        :field="field"
-        :model="model"
-      >
+      <slot :name="`field-${field.prop}`" :field="field" :model="model">
         <el-input
           v-if="field.type === 'input'"
           v-model="model[field.prop]"
