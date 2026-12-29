@@ -151,7 +151,7 @@ const handleTableAction = (action: string) => {
               :preview-src-list="dataList.map(v => v.path)"
               :initial-index="index"
               fit="cover"
-              class="w-[100px] h-[100px]"
+              class="w-25 h-25"
             />
             <el-avatar
               v-if="row?.type !== '图像' && row?.type !== '图片'"

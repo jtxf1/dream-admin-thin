@@ -81,7 +81,7 @@ defineExpose({ getRef });
           <el-date-picker
             v-model="newFormInline.createTime"
             type="date"
-            class="!w-[160px]"
+            class="w-40!"
             :placeholder="t('pages.sysTools.cos.placeholders.createTime')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{
@@ -107,7 +107,7 @@ defineExpose({ getRef });
           <el-date-picker
             v-model="newFormInline.updateTime"
             type="date"
-            class="!w-[160px]"
+            class="w-40!"
             :placeholder="t('pages.sysTools.cos.placeholders.updateTime')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{
@@ -148,7 +148,7 @@ defineExpose({ getRef });
           <el-date-picker
             v-model="newFormInline.creationDate"
             type="date"
-            class="!w-[160px]"
+            class="w-40!"
             :placeholder="t('pages.sysTools.cos.placeholders.creationDate')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{

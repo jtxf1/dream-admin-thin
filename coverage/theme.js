@@ -99,7 +99,12 @@ function storedTheme() {
     stored = document.cookie.match(cookiePattern)?.[1];
   } else {
     try {
-      stored = localStorage.getItem(storageKey);
+      stored = () => {
+        if (typeof window !== "undefined") {
+          return localStorage.getItem(storageKey);
+        }
+        return null;
+      };
     } catch {
       // storage may be unavailable
     }
@@ -116,7 +121,9 @@ function storeTheme(theme) {
   }
 
   try {
-    localStorage.setItem(storageKey, theme);
+    if (typeof window !== "undefined") {
+      localStorage.setItem(storageKey, theme);
+    }
   } catch {
     // the theme still applies to the current page
   }

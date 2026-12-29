@@ -200,7 +200,7 @@ const handleSearch = () => {
   <div class="flex justify-between">
     <ReDeptTree
       ref="treeRef"
-      class="min-w-[200px] mr-2"
+      class="min-w-50 mr-2"
       :visible="false"
       :treeData="treeData"
       :treeLoading="treeLoading"
