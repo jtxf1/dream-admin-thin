@@ -4,10 +4,11 @@ import { useI18n } from "vue-i18n";
 import { useOnline } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
@@ -41,18 +42,12 @@ const searchFields = computed<SearchFormField[]>(() => [
   }
 ]);
 
-const tableActions = computed<TableAction[]>(() => [
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("pages.monitor.online.actions.forceOffline"),
     type: "success",
     icon: "ri:plane-line",
     action: "forceOffline"
-  },
-  {
-    label: t("pages.monitor.online.actions.export"),
-    type: "warning",
-    icon: "solar:upload-bold",
-    action: "export"
   }
 ]);
 
@@ -70,11 +65,9 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
+const handleBatchAction = (action: string) => {
   if (action === "forceOffline") {
     handleOfflineAll();
-  } else if (action === "export") {
-    exportClick();
   }
 };
 
@@ -101,12 +94,12 @@ const handleRowOperation = (action: string, row: any) => {
       @refresh="onSearch"
     >
       <template #buttons>
-        <ReTableActions
-          :actions="tableActions"
+        <ReBatchActions
+          :actions="batchActions"
           :selectedCount="0"
-          :loading="loading"
-          @action="handleTableAction"
+          @batchAction="handleBatchAction"
         />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

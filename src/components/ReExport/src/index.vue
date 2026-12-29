@@ -5,11 +5,7 @@ import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 
 const props = withDefaults(defineProps<ExportProps>(), {
   loading: false,
-  formats: () => [
-    { label: "Excel", value: "excel" },
-    { label: "CSV", value: "csv" },
-    { label: "PDF", value: "pdf" }
-  ],
+  formats: () => [{ label: "Excel", value: "xls" }],
   errorHandlerConfig: () => ({})
 });
 

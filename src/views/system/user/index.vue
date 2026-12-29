@@ -5,10 +5,13 @@ import { useUser } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import { ReDeptTree } from "@/components/ReDeptTree";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
@@ -87,20 +90,16 @@ const tableActions = computed<TableAction[]>(() => [
     icon: "ep:edit-pen",
     action: "edit",
     disabled: count => count !== 1
-  },
+  }
+]);
+
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("pages.system.user.actions.deleteUser"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
-  },
-  {
-    label: t("common.export"),
-    type: "info",
-    icon: "solar:upload-bold",
-    action: "export",
-    disabled: () => false
   },
   {
     label: t("pages.system.user.actions.resetPassword"),
@@ -228,6 +227,12 @@ const handleSearch = () => {
             :loading="loading"
             @action="handleTableAction"
           />
+          <ReBatchActions
+            :actions="batchActions"
+            :selectedCount="selectedNum"
+            @batchAction="handleTableAction"
+          />
+          <ReExport :loading="loading" @export="exportClick" />
         </template>
         <template v-slot="{ size, dynamicColumns }">
           <pure-table

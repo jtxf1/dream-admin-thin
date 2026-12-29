@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { message } from "@/utils/message";
 import { CRUD } from "@/api/utils";
 import { formRules } from "./utils/rule";
@@ -53,42 +54,40 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="102px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="102px">
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           label-width="auto"
           :label="t('pages.sysTools.email.fields.fromUser')"
           prop="fromUser"
+          :rules="formRules.fromUser"
         >
           <el-input
             v-model="newFormInline.fromUser"
             clearable
             :placeholder="t('pages.sysTools.email.placeholders.fromUser')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.sysTools.email.fields.user')"
           prop="user"
+          :rules="formRules.user"
         >
           <el-input
             v-model="newFormInline.user"
             clearable
             :placeholder="t('pages.sysTools.email.placeholders.user')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.sysTools.email.fields.pass')"
           prop="pass"
+          :rules="formRules.pass"
         >
           <el-input
             v-model="newFormInline.pass"
@@ -96,31 +95,33 @@ defineExpose({ getRef });
             show-password
             :placeholder="t('pages.sysTools.email.placeholders.pass')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.sysTools.email.fields.host')"
           prop="host"
+          :rules="formRules.host"
         >
           <el-input
             v-model="newFormInline.host"
             clearable
             :placeholder="t('pages.sysTools.email.placeholders.host')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.sysTools.email.fields.port')"
           prop="port"
+          :rules="formRules.port"
         >
           <el-input
             v-model="newFormInline.port"
             clearable
             :placeholder="t('pages.sysTools.email.placeholders.port')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <el-col :value="22" :xs="24" :sm="24">
         <el-form-item>

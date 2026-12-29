@@ -1,11 +1,9 @@
-import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import * as Dept from "@/api/system/dept";
-import { addDialog } from "@/components/ReDialog";
-import { computed, reactive, ref, onMounted, h } from "vue";
+import { computed, reactive, ref, onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
-import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
+import { cloneDeep, isAllEmpty } from "@pureadmin/utils";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox, type CascaderProps } from "element-plus";
 import { formatDateTime } from "@/utils/date";
@@ -187,93 +185,84 @@ export function useDept() {
         });
     }
   };
+  const dialogVisible = ref(false);
+  const dialogLoading = ref(false);
+  const dialogTitle = ref("");
+  const dialogFormInline = ref<FormItemProps>({} as FormItemProps);
+  let dialogMode: "add" | "edit" = "add";
+
   function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    addDialog({
-      title:
-        mode === "add"
-          ? t("pages.system.dept.actions.addDept")
-          : t("pages.system.dept.actions.editDept"),
-      props: {
-        formInline: {
-          higherDeptOptions2: higherDeptOptions2,
-          deptCascader: copyFields(deptCascader.value, row?.id),
-          parentId: row?.parentId ?? 0,
-          id: row?.id ?? 0,
-          pid: row?.pid ?? 0,
-          name: row?.name ?? "",
-          deptSort: row?.deptSort ?? 0,
-          principal: row?.principal ?? "",
-          phone: row?.phone ?? "",
-          email: row?.email ?? "",
-          sort: row?.sort ?? 0,
-          enabled: row?.enabled ?? false,
-          remark: row?.remark ?? ""
-        }
-      },
-      width: "40%",
-      draggable: true,
-      fullscreen: deviceDetection(),
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      contentRenderer: ({ options }) =>
-        h(editForm, { ref: formRef, formInline: options.props.formInline }),
-      beforeSure: async (done, { options }) => {
-        const FormRef = formRef.value.getRef();
-        const curData = options.props.formInline as FormItemProps;
-        try {
-          const valid = await new Promise(resolve => {
-            FormRef.validate(valid => resolve(valid));
-          });
-          if (valid) {
-            // 表单规则校验通过
-            if (mode === "add") {
-              await Dept.add({
-                name: curData.name,
-                pid:
-                  curData.pid === 0
-                    ? null
-                    : curData.pid[curData.pid.length - 1],
-                deptSort: curData.deptSort,
-                enabled: curData.enabled
-              });
-            } else if (mode === "edit") {
-              await Dept.edit({
-                id: curData.id,
-                name: curData.name,
-                pid:
-                  curData.pid === 0
-                    ? null
-                    : curData.pid[curData.pid.length - 1],
-                deptSort: curData.deptSort,
-                enabled: curData.enabled
-              });
-            }
-            message(
-              t(
-                mode === "add"
-                  ? "pages.system.dept.messages.addSuccess"
-                  : "pages.system.dept.messages.editSuccess",
-                { name: curData.name }
-              ),
-              {
-                type: "success"
-              }
-            );
-            done(); // 关闭弹框
-            onSearch(); // 刷新表格数据
-          }
-        } catch (error) {
-          message(
-            t("common.messages.operationFailed", {
-              error: error.message || t("common.messages.unknownError")
-            }),
-            {
-              type: "error"
-            }
-          );
-        }
+    dialogMode = mode;
+    dialogTitle.value =
+      mode === "add"
+        ? t("pages.system.dept.actions.addDept")
+        : t("pages.system.dept.actions.editDept");
+    dialogFormInline.value = {
+      higherDeptOptions2: higherDeptOptions2,
+      deptCascader: copyFields(deptCascader.value, row?.id),
+      parentId: row?.parentId ?? 0,
+      id: row?.id ?? 0,
+      pid: row?.pid ?? 0,
+      name: row?.name ?? "",
+      deptSort: row?.deptSort ?? 0,
+      principal: row?.principal ?? "",
+      phone: row?.phone ?? "",
+      email: row?.email ?? "",
+      sort: row?.sort ?? 0,
+      enabled: row?.enabled ?? false,
+      remark: row?.remark ?? ""
+    } as FormItemProps;
+    dialogVisible.value = true;
+  }
+
+  async function handleSave() {
+    const FormRef = formRef.value?.getRef();
+    const curData = dialogFormInline.value;
+    try {
+      const valid = await FormRef?.validate().catch(() => false);
+      if (!valid) return;
+      dialogLoading.value = true;
+      if (dialogMode === "add") {
+        await Dept.add({
+          name: curData.name,
+          pid: curData.pid === 0 ? null : curData.pid[curData.pid.length - 1],
+          deptSort: curData.deptSort,
+          enabled: curData.enabled
+        });
+      } else if (dialogMode === "edit") {
+        await Dept.edit({
+          id: curData.id,
+          name: curData.name,
+          pid: curData.pid === 0 ? null : curData.pid[curData.pid.length - 1],
+          deptSort: curData.deptSort,
+          enabled: curData.enabled
+        });
       }
-    });
+      message(
+        t(
+          dialogMode === "add"
+            ? "pages.system.dept.messages.addSuccess"
+            : "pages.system.dept.messages.editSuccess",
+          { name: curData.name }
+        ),
+        {
+          type: "success"
+        }
+      );
+      dialogVisible.value = false;
+      onSearch();
+    } catch (error) {
+      message(
+        t("common.messages.operationFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
+    } finally {
+      dialogLoading.value = false;
+    }
   }
 
   async function handleDelete(row) {
@@ -384,6 +373,12 @@ export function useDept() {
     /** 新增、编辑部门 */
     openDialog,
     /** 删除部门 */
-    handleDelete
+    handleDelete,
+    formRef,
+    dialogVisible,
+    dialogLoading,
+    dialogTitle,
+    dialogFormInline,
+    handleSave
   };
 }

@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
@@ -26,55 +27,61 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item :label="t('common.name')" prop="name">
+        <ReFormItem
+          :label="t('common.name')"
+          prop="name"
+          :rules="formRules.name"
+        >
           <el-input
             v-model="newFormInline.name"
             clearable
             :placeholder="t('pages.maint.database.fields.namePlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.maint.database.fields.jdbcUrl')"
           prop="jdbcUrl"
+          :rules="formRules.jdbcUrl"
         >
           <el-input
             v-model="newFormInline.jdbcUrl"
             clearable
             :placeholder="t('pages.maint.database.fields.jdbcUrlPlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.maint.database.fields.userName')"
           prop="userName"
+          :rules="formRules.userName"
         >
           <el-input
             v-model="newFormInline.userName"
             clearable
             :placeholder="t('pages.maint.database.fields.userNamePlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item :label="t('pages.maint.database.fields.pwd')" prop="pwd">
+        <ReFormItem
+          :label="t('pages.maint.database.fields.pwd')"
+          prop="pwd"
+          :rules="formRules.pwd"
+        >
           <el-input
             v-model="newFormInline.pwd"
             clearable
             show-password
             type="password"
             :placeholder="t('pages.maint.database.fields.pwdPlaceholder')"
-        /></el-form-item>
+          />
+        </ReFormItem>
       </re-col>
     </el-row>
   </el-form>

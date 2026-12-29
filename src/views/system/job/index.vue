@@ -2,12 +2,17 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useDept } from "./utils/hook";
+import editForm from "./form.vue";
+import { ReFormDialog } from "@/components/ReFormDialog";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
@@ -31,7 +36,13 @@ const {
   handleCurrentChange,
   handleSelectionChange,
   deleteAll,
-  exportClick
+  exportClick,
+  formRef,
+  dialogVisible,
+  dialogLoading,
+  dialogTitle,
+  dialogFormInline,
+  handleSave
 } = useDept();
 
 const searchFields = computed<SearchFormField[]>(() => [
@@ -75,19 +86,16 @@ const tableActions = computed<TableAction[]>(() => [
     icon: "ep:edit-pen",
     action: "edit",
     disabled: count => count !== 1
-  },
+  }
+]);
+
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
-  },
-  {
-    label: t("pages.system.job.actions.export"),
-    type: "warning",
-    icon: "solar:upload-bold",
-    action: "export"
   }
 ]);
 
@@ -157,6 +165,12 @@ const handleRowOperation = (action: string, row: any) => {
           :loading="loading"
           @action="handleTableAction"
         />
+        <ReBatchActions
+          :actions="batchActions"
+          :selectedCount="multipleSelection.length"
+          @batchAction="handleTableAction"
+        />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table
@@ -194,6 +208,17 @@ const handleRowOperation = (action: string, row: any) => {
         </pure-table>
       </template>
     </PureTableBar>
+
+    <ReFormDialog
+      v-model:visible="dialogVisible"
+      :title="dialogTitle"
+      :loading="dialogLoading"
+      width="40%"
+      :destroy-on-close="true"
+      @save="handleSave"
+    >
+      <editForm ref="formRef" :formInline="dialogFormInline" />
+    </ReFormDialog>
   </div>
 </template>
 

@@ -2,6 +2,7 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "../utils/rule";
 import { FormProps } from "../utils/types";
 import { usePublicHooks } from "@/utils/theme";
@@ -50,36 +51,33 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.nickName')"
           prop="nickName"
+          :rules="formRules.nickName"
         >
           <el-input
             v-model="newFormInline.nickName"
             clearable
             :placeholder="t('pages.system.user.placeholders.nickName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.username')"
           prop="username"
+          :rules="formRules.username"
         >
           <el-input
             v-model="newFormInline.username"
             clearable
             :placeholder="t('pages.system.user.placeholders.username')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
 
       <re-col
@@ -88,38 +86,44 @@ defineExpose({ getRef });
         :xs="24"
         :sm="24"
       >
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.password')"
           prop="password"
+          :rules="formRules.password"
         >
           <el-input
             v-model="newFormInline.password"
             clearable
             :placeholder="t('pages.system.user.placeholders.password')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.phoneLabel')"
           prop="phone"
+          :rules="formRules.phone"
         >
           <el-input
             v-model="newFormInline.phone"
             clearable
             :placeholder="t('pages.system.user.placeholders.phone')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item :label="t('pages.system.user.fields.email')" prop="email">
+        <ReFormItem
+          :label="t('pages.system.user.fields.email')"
+          prop="email"
+          :rules="formRules.email"
+        >
           <el-input
             v-model="newFormInline.email"
             clearable
             :placeholder="t('pages.system.user.placeholders.email')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item :label="t('pages.system.user.fields.userGender')">
@@ -138,9 +142,10 @@ defineExpose({ getRef });
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.belongDept')"
           prop="parentId"
+          :rules="formRules.parentId"
         >
           <el-cascader
             v-model="newFormInline.parentId"
@@ -161,7 +166,7 @@ defineExpose({ getRef });
               <span v-if="!node.isLeaf"> ({{ data.children.length }}) </span>
             </template>
           </el-cascader>
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item :label="t('pages.system.user.fields.userStatus')">
@@ -177,9 +182,10 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.role')"
           prop="roleOptionsId"
+          :rules="formRules.roleOptionsId"
         >
           <el-select
             v-model="newFormInline.roleOptionsId"
@@ -197,12 +203,13 @@ defineExpose({ getRef });
               {{ item.name }}
             </el-option>
           </el-select>
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.user.fields.job')"
           prop="jobOptionsId"
+          :rules="formRules.jobOptionsId"
         >
           <el-select
             v-model="newFormInline.jobOptionsId"
@@ -220,7 +227,7 @@ defineExpose({ getRef });
               {{ item.name }}
             </el-option>
           </el-select>
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col>
         <el-form-item :label="t('common.remark')">

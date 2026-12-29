@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { ref, watch } from "vue";
 import { useI18n } from "vue-i18n";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { handleTree } from "@/utils/tree";
@@ -45,21 +46,20 @@ defineExpose({ getRef, newFormInline });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row>
       <el-col>
-        <el-form-item :label="t('pages.system.role.fields.name')" prop="name">
+        <ReFormItem
+          :label="t('pages.system.role.fields.name')"
+          prop="name"
+          :rules="formRules.name"
+        >
           <el-input
             v-model="newFormInline.name"
             clearable
             :placeholder="t('pages.system.role.placeholders.name')"
           />
-        </el-form-item>
+        </ReFormItem>
       </el-col>
       <el-col :span="12">
         <el-form-item :label="t('pages.system.role.fields.level')" prop="level">

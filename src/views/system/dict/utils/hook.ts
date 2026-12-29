@@ -1,9 +1,6 @@
-import editForm from "../form.vue";
-import editForm1 from "../formDictDetail.vue";
 import { message } from "@/utils/message";
-import { addDialog } from "@/components/ReDialog";
 import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, h, computed } from "vue";
+import { reactive, ref, onMounted, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type {
   FormItemProps,
@@ -190,70 +187,69 @@ export function useDept() {
    * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
+  const dialogVisible = ref(false);
+  const dialogLoading = ref(false);
+  const dialogTitle = ref("");
+  const dialogFormInline = ref<FormItemProps>({});
+  let dialogMode: "add" | "edit" = "add";
+
   function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const isEdit = mode === "edit";
-    addDialog({
-      title: isEdit
+    dialogMode = mode;
+    dialogTitle.value =
+      mode === "edit"
         ? t("pages.system.dict.dialogs.editTitle")
-        : t("pages.system.dict.dialogs.addTitle"),
-      props: {
-        formInline: {
-          id: row?.id,
-          name: row?.name,
-          description: row?.description
-        }
-      },
-      width: "40%",
-      draggable: true,
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      contentRenderer: ({ options }) =>
-        h(editForm, { ref: formRef, formInline: options.props.formInline }),
-      beforeSure: async (done, { options }) => {
-        const FormRef = formRef.value.getRef();
-        const curData = options.props.formInline as FormItemProps;
-        try {
-          const valid = await new Promise(resolve => {
-            FormRef.validate(valid => resolve(valid));
-          });
-          if (valid) {
-            // 表单规则校验通过
-            if (!isEdit) {
-              await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-                data: curData
-              });
-            } else {
-              await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-                data: curData
-              });
-            }
-            message(
-              isEdit
-                ? t("pages.system.dict.messages.editSuccess", {
-                    name: curData.name
-                  })
-                : t("pages.system.dict.messages.addSuccess", {
-                    name: curData.name
-                  }),
-              {
-                type: "success"
-              }
-            );
-            done(); // 关闭弹框
-            onSearch(); // 刷新表格数据
-          }
-        } catch (error) {
-          message(
-            t("common.messages.operationFailed", {
-              error: error.message || t("common.messages.unknownError")
-            }),
-            {
-              type: "error"
-            }
-          );
-        }
+        : t("pages.system.dict.dialogs.addTitle");
+    dialogFormInline.value = {
+      id: row?.id,
+      name: row?.name,
+      description: row?.description
+    };
+    dialogVisible.value = true;
+  }
+
+  async function handleSave() {
+    const FormRef = formRef.value?.getRef();
+    const curData = dialogFormInline.value;
+    const isEdit = dialogMode === "edit";
+    try {
+      const valid = await FormRef?.validate().catch(() => false);
+      if (!valid) return;
+      dialogLoading.value = true;
+      if (!isEdit) {
+        await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
+          data: curData
+        });
+      } else {
+        await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
+          data: curData
+        });
       }
-    });
+      message(
+        isEdit
+          ? t("pages.system.dict.messages.editSuccess", {
+              name: curData.name
+            })
+          : t("pages.system.dict.messages.addSuccess", {
+              name: curData.name
+            }),
+        {
+          type: "success"
+        }
+      );
+      dialogVisible.value = false;
+      onSearch();
+    } catch (error) {
+      message(
+        t("common.messages.operationFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
+    } finally {
+      dialogLoading.value = false;
+    }
   }
   /**
    * 删除函数
@@ -286,82 +282,76 @@ export function useDept() {
    * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
+  const detailFormRef = ref();
+  const detailDialogVisible = ref(false);
+  const detailDialogLoading = ref(false);
+  const detailDialogTitle = ref("");
+  const detailDialogFormInline = ref<DictDetailProps>({});
+  let detailDialogMode: "add" | "edit" = "add";
+
   function openDialog1(mode: "add" | "edit" = "add", row?: DictDetailProps) {
-    const isEdit = mode === "edit";
-    addDialog({
-      title: isEdit
+    detailDialogMode = mode;
+    detailDialogTitle.value =
+      mode === "edit"
         ? t("pages.system.dict.dialogs.editDetailTitle")
-        : t("pages.system.dict.dialogs.addDetailTitle"),
-      props: {
-        formInline: {
-          id: row?.id,
-          blurry: row?.blurry,
-          dict: row?.dict,
-          label: row?.label,
-          value: row?.value,
-          dictSort: row?.dictSort ?? 0,
-          description: row?.description,
-          version: row?.version
-        }
-      },
-      width: "40%",
-      draggable: true,
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      contentRenderer: ({ options }) =>
-        h(editForm1, { ref: formRef, formInline: options.props.formInline }),
-      beforeSure: async (done, { options }) => {
-        const FormRef = formRef.value.getRef();
-        const curData = options.props.formInline as DictDetailProps;
-        try {
-          const valid = await new Promise(resolve => {
-            FormRef.validate(valid => resolve(valid));
-          });
-          if (valid) {
-            curData.dict = { id: formQuery1.id };
-            // 表单规则校验通过
-            if (!isEdit) {
-              await CRUD.post<DictDetailProps, FormItemProps>(
-                crudDictDetailURL,
-                {
-                  data: curData
-                }
-              );
-            } else {
-              await CRUD.put<DictDetailProps, FormItemProps>(
-                crudDictDetailURL,
-                {
-                  data: curData
-                }
-              );
-            }
-            message(
-              isEdit
-                ? t("pages.system.dict.messages.editDetailSuccess", {
-                    name: curData.description
-                  })
-                : t("pages.system.dict.messages.addDetailSuccess", {
-                    name: curData.description
-                  }),
-              {
-                type: "success"
-              }
-            );
-            done(); // 关闭弹框
-            onSearchDictDetail(); // 刷新表格数据
-          }
-        } catch (error) {
-          message(
-            t("common.messages.operationFailed", {
-              error: error.message || t("common.messages.unknownError")
-            }),
-            {
-              type: "error"
-            }
-          );
-        }
+        : t("pages.system.dict.dialogs.addDetailTitle");
+    detailDialogFormInline.value = {
+      id: row?.id,
+      blurry: row?.blurry,
+      dict: row?.dict,
+      label: row?.label,
+      value: row?.value,
+      dictSort: row?.dictSort ?? 0,
+      description: row?.description,
+      version: row?.version
+    };
+    detailDialogVisible.value = true;
+  }
+
+  async function handleSaveDetail() {
+    const FormRef = detailFormRef.value?.getRef();
+    const curData = detailDialogFormInline.value;
+    const isEdit = detailDialogMode === "edit";
+    try {
+      const valid = await FormRef?.validate().catch(() => false);
+      if (!valid) return;
+      detailDialogLoading.value = true;
+      curData.dict = { id: formQuery1.id };
+      if (!isEdit) {
+        await CRUD.post<DictDetailProps, FormItemProps>(crudDictDetailURL, {
+          data: curData
+        });
+      } else {
+        await CRUD.put<DictDetailProps, FormItemProps>(crudDictDetailURL, {
+          data: curData
+        });
       }
-    });
+      message(
+        isEdit
+          ? t("pages.system.dict.messages.editDetailSuccess", {
+              name: curData.description
+            })
+          : t("pages.system.dict.messages.addDetailSuccess", {
+              name: curData.description
+            }),
+        {
+          type: "success"
+        }
+      );
+      detailDialogVisible.value = false;
+      onSearchDictDetail();
+    } catch (error) {
+      message(
+        t("common.messages.operationFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
+    } finally {
+      detailDialogLoading.value = false;
+    }
   }
   /**
    * 删除函数
@@ -556,6 +546,18 @@ export function useDept() {
     handleSizeChange1,
     handleCurrentChange1,
     openDialog1,
-    handleDelete1
+    handleDelete1,
+    formRef,
+    dialogVisible,
+    dialogLoading,
+    dialogTitle,
+    dialogFormInline,
+    handleSave,
+    detailFormRef,
+    detailDialogVisible,
+    detailDialogLoading,
+    detailDialogTitle,
+    detailDialogFormInline,
+    handleSaveDetail
   };
 }

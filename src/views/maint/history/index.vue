@@ -5,10 +5,11 @@ import { useHistory } from "./utils/hook";
 import type { FormProps } from "./utils/types";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 const props = withDefaults(defineProps<FormProps>(), {
@@ -50,19 +51,13 @@ const searchFields = computed<SearchFormField[]>(() => [
   }
 ]);
 
-const tableActions = computed<TableAction[]>(() => [
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
-  },
-  {
-    label: t("pages.maint.history.actions.export"),
-    type: "warning",
-    icon: "solar:upload-bold",
-    action: "export"
   }
 ]);
 
@@ -78,11 +73,9 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
+const handleBatchAction = (action: string) => {
   if (action === "delete") {
     deleteAll();
-  } else if (action === "export") {
-    exportClick();
   }
 };
 
@@ -118,12 +111,12 @@ defineExpose({ getRef });
     >
       <template #buttons>
         <div v-if="formInline?.id === null || formInline?.id === ''">
-          <ReTableActions
-            :actions="tableActions"
+          <ReBatchActions
+            :actions="batchActions"
             :selectedCount="multipleSelection.length"
-            :loading="loading"
-            @action="handleTableAction"
+            @batchAction="handleBatchAction"
           />
+          <ReExport :loading="loading" @export="exportClick" />
         </div>
       </template>
       <template v-slot="{ size, dynamicColumns }">

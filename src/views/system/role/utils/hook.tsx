@@ -1,11 +1,9 @@
-import editForm from "../form.vue";
 import { message } from "@/utils/message";
 import * as Role from "@/api/system/role";
 import * as Dept from "@/api/system/dept";
-import { addDialog } from "@/components/ReDialog";
 import type { FormItemProps } from "../utils/types";
 import type { PaginationProps } from "@pureadmin/table";
-import { computed, reactive, ref, onMounted, h, toRaw } from "vue";
+import { computed, reactive, ref, onMounted, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { handleTree } from "@/utils/tree";
 import * as Menu from "@/api/system/menu";
@@ -167,100 +165,94 @@ export function useRole() {
   function isFiniteNumber(value: any): value is number {
     return typeof value === "number" && isFinite(value);
   }
+  const dialogVisible = ref(false);
+  const dialogLoading = ref(false);
+  const dialogTitle = ref("");
+  const dialogFormInline = ref<FormItemProps>({} as FormItemProps);
+  let dialogMode: "add" | "edit" = "add";
+
   function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    addDialog({
-      title:
-        mode === "add"
-          ? t("pages.system.role.actions.addRole")
-          : t("pages.system.role.actions.editRole"),
-      props: {
-        formInline: {
-          id: row?.id ?? 0,
-          name: row?.name ?? "",
-          description: row?.description ?? "",
-          level: row?.level ?? 0,
-          dataScope: row?.dataScope ?? "全部",
-          dataIds: row?.deptIds ?? [],
-          deptIds: row?.depts.map(person => person.id) ?? [],
-          depts: cloneDeep(deptList.value)
-        }
-      },
-      width: "40%",
-      draggable: true,
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      contentRenderer: ({ options }) =>
-        h(editForm, { ref: formRef, formInline: options.props.formInline }),
-      beforeSure: done => {
-        const FormRef = formRef.value.getRef();
-        // 获取表单组件中的实际数据
-        const formComponent = formRef.value;
-        const curData = formComponent.newFormInline;
-        function chores() {
-          message(
-            t(
-              mode === "add"
-                ? "pages.system.role.messages.addSuccess"
-                : "pages.system.role.messages.editSuccess",
-              { name: curData.name }
-            ),
-            {
-              type: "success"
+    dialogMode = mode;
+    dialogTitle.value =
+      mode === "add"
+        ? t("pages.system.role.actions.addRole")
+        : t("pages.system.role.actions.editRole");
+    dialogFormInline.value = {
+      id: row?.id ?? 0,
+      name: row?.name ?? "",
+      description: row?.description ?? "",
+      level: row?.level ?? 0,
+      dataScope: row?.dataScope ?? "全部",
+      deptIds: row?.depts?.map(person => person.id) ?? [],
+      depts: cloneDeep(deptList.value)
+    } as FormItemProps;
+    dialogVisible.value = true;
+  }
+
+  async function handleSave() {
+    const FormRef = formRef.value?.getRef();
+    const curData =
+      (formRef.value?.newFormInline as FormItemProps) ?? dialogFormInline.value;
+    try {
+      const valid = await FormRef?.validate().catch(() => false);
+      if (!valid) return;
+      dialogLoading.value = true;
+      if (dialogMode === "add") {
+        const obj = {
+          ...curData,
+          depts: curData.deptIds.map(person => ({
+            id: Object.values(person)[Object.values(person).length - 1]
+          }))
+        };
+        delete (obj as Partial<FormItemProps>).id;
+        await Role.add(obj);
+      } else if (dialogMode === "edit") {
+        const roleOne = {
+          ...curData,
+          depts: curData.deptIds.map(person => {
+            let idValue: string | number;
+            if (isFiniteNumber(person)) {
+              idValue = person;
+            } else {
+              const values = Object.values(person);
+              idValue = values[values.length - 1] as string | number;
             }
-          );
-          done(); // 关闭弹框
-          onSearch(); // 刷新表格数据
-        }
-        FormRef.validate(valid => {
-          if (valid) {
-            // 表单规则校验通过
-            if (mode === "add") {
-              const obj = {
-                ...curData,
-                depts: curData.deptIds.map(person => ({
-                  id: Object.values(person)[Object.values(person).length - 1]
-                }))
-              };
-              delete obj.id;
-              Role.add(obj)
-                .then(() => {
-                  chores();
-                })
-                .catch(error => {
-                  message(t("pages.system.role.messages.addFailed"), {
-                    type: "error"
-                  });
-                  console.error("新增角色失败:", error);
-                });
-            } else if (mode === "edit") {
-              const roleOne = {
-                ...curData,
-                depts: curData.deptIds.map(person => {
-                  let idValue: string | number;
-                  if (isFiniteNumber(person)) {
-                    idValue = person;
-                  } else {
-                    const values = Object.values(person);
-                    idValue = values[values.length - 1] as string | number;
-                  }
-                  return { id: idValue };
-                })
-              };
-              Role.edit(roleOne)
-                .then(() => {
-                  chores();
-                })
-                .catch(error => {
-                  message(t("pages.system.role.messages.editFailed"), {
-                    type: "error"
-                  });
-                  console.error("编辑角色失败:", error);
-                });
-            }
-          }
-        });
+            return { id: idValue };
+          })
+        };
+        await Role.edit(roleOne);
       }
-    });
+      message(
+        t(
+          dialogMode === "add"
+            ? "pages.system.role.messages.addSuccess"
+            : "pages.system.role.messages.editSuccess",
+          { name: curData.name }
+        ),
+        {
+          type: "success"
+        }
+      );
+      dialogVisible.value = false;
+      onSearch();
+    } catch (error) {
+      message(
+        t(
+          dialogMode === "add"
+            ? "pages.system.role.messages.addFailed"
+            : "pages.system.role.messages.editFailed"
+        ),
+        {
+          type: "error"
+        }
+      );
+      console.error(
+        dialogMode === "add" ? "新增角色失败:" : "编辑角色失败:",
+        error
+      );
+    } finally {
+      dialogLoading.value = false;
+    }
   }
   function onTreeSelect({ id, menuIds }) {
     if (id !== null && id !== undefined && id === parentId.value) {
@@ -338,6 +330,12 @@ export function useRole() {
     // handleDatabase,
     handleSizeChange,
     handleCurrentChange,
-    handleCurrentChange1
+    handleCurrentChange1,
+    formRef,
+    dialogVisible,
+    dialogLoading,
+    dialogTitle,
+    dialogFormInline,
+    handleSave
   };
 }

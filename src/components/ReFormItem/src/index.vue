@@ -19,10 +19,16 @@
     <template #label>
       <slot name="label">{{ label }}</slot>
     </template>
-    <template #error>
-      <div v-if="error" class="re-form-item__error" :aria-live="'polite'">
+    <template #error="{ error: validateError }">
+      <div
+        v-if="validateError || error"
+        class="re-form-item__error"
+        aria-live="polite"
+      >
         <el-icon class="re-form-item__error-icon"><WarningFilled /></el-icon>
-        <span class="re-form-item__error-message">{{ error }}</span>
+        <span class="re-form-item__error-message">
+          {{ validateError || error }}
+        </span>
       </div>
     </template>
   </el-form-item>

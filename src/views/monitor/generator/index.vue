@@ -4,10 +4,10 @@ import { useI18n } from "vue-i18n";
 import { useGenerator, useDetail } from "./hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
@@ -43,7 +43,7 @@ const searchFields = computed<SearchFormField[]>(() => [
   }
 ]);
 
-const tableActions = computed<TableAction[]>(() => [
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("pages.monitor.generator.actions.sync"),
     type: "success",
@@ -53,7 +53,7 @@ const tableActions = computed<TableAction[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
+const handleBatchAction = (action: string) => {
   if (action === "sync") {
     syncCode(null);
   }
@@ -130,11 +130,10 @@ const handleRowOperation = (action: string, row: any) => {
       @refresh="onSearch"
     >
       <template #buttons>
-        <ReTableActions
-          :actions="tableActions"
+        <ReBatchActions
+          :actions="batchActions"
           :selectedCount="changeList.length"
-          :loading="loading"
-          @action="handleTableAction"
+          @batchAction="handleBatchAction"
         />
       </template>
       <template v-slot="{ size, dynamicColumns }">

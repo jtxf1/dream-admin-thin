@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { transformI18n } from "@/plugins/i18n";
@@ -65,12 +66,7 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="30">
       <re-col>
         <el-form-item :label="t('pages.system.menu.fields.menuType')">
@@ -106,41 +102,44 @@ defineExpose({ getRef });
       </re-col>
 
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.menu.fields.menuName')"
           prop="title"
+          :rules="formRules.title"
         >
           <el-input
             v-model="newFormInline.title"
             clearable
             :placeholder="t('pages.system.menu.placeholders.menuName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col v-if="newFormInline.menuType !== 3" :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.menu.fields.routeName')"
           prop="name"
+          :rules="formRules.name"
         >
           <el-input
             v-model="newFormInline.name"
             clearable
             :placeholder="t('pages.system.menu.placeholders.routeName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
 
       <re-col v-if="newFormInline.menuType !== 3" :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.menu.fields.routePath')"
           prop="path"
+          :rules="formRules.path"
         >
           <el-input
             v-model="newFormInline.path"
             clearable
             :placeholder="t('pages.system.menu.placeholders.routePath')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col
         v-show="newFormInline.menuType === 0"

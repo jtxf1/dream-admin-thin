@@ -6,10 +6,9 @@ import { getPickerShortcuts } from "../../utils";
 import { message } from "@/utils/message";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
+import { ReExport } from "@/components/ReExport";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { TableAction } from "@/components/ReTableActions/src/types";
 import { download } from "@/api/monitor/log";
 
 import Delete from "~icons/ep/delete";
@@ -79,21 +78,6 @@ const searchFields = computed<SearchFormField[]>(() => [
     type: "custom"
   }
 ]);
-
-const tableActions = computed<TableAction[]>(() => [
-  {
-    label: t("common.export"),
-    type: "success",
-    icon: "solar:upload-bold",
-    action: "export"
-  }
-]);
-
-const handleTableAction = (action: string) => {
-  if (action === "export") {
-    exportClick();
-  }
-};
 </script>
 
 <template>
@@ -137,12 +121,7 @@ const handleTableAction = (action: string) => {
             </template>
           </el-popconfirm>
         </div>
-        <ReTableActions
-          :actions="tableActions"
-          :selectedCount="0"
-          :loading="loading"
-          @action="handleTableAction"
-        />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

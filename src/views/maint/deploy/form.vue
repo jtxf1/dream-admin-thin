@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 const { t } = useI18n();
@@ -27,15 +28,14 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="30">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item :label="t('pages.maint.deploy.fields.app')" prop="appId">
+        <ReFormItem
+          :label="t('pages.maint.deploy.fields.app')"
+          prop="appId"
+          :rules="formRules.appId"
+        >
           <el-select
             v-model="newFormInline.appId"
             :placeholder="t('common.selectPlaceholder')"
@@ -51,12 +51,13 @@ defineExpose({ getRef });
               {{ item.name }}
             </el-option>
           </el-select>
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.maint.deploy.fields.server')"
           prop="deployIds"
+          :rules="formRules.deployIds"
         >
           <el-select
             v-model="newFormInline.deployIds"
@@ -74,7 +75,7 @@ defineExpose({ getRef });
               {{ item.name }}
             </el-option>
           </el-select>
-        </el-form-item>
+        </ReFormItem>
       </re-col>
     </el-row>
   </el-form>

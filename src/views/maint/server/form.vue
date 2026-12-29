@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { useFormRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
@@ -28,33 +29,40 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="20">
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item :label="t('common.name')" prop="name">
+        <ReFormItem
+          :label="t('common.name')"
+          prop="name"
+          :rules="formRules.name"
+        >
           <el-input
             v-model="newFormInline.name"
             clearable
             :placeholder="t('pages.maint.server.fields.namePlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item :label="t('pages.maint.server.fields.ip')" prop="ip">
+        <ReFormItem
+          :label="t('pages.maint.server.fields.ip')"
+          prop="ip"
+          :rules="formRules.ip"
+        >
           <el-input
             v-model="newFormInline.ip"
             clearable
             :placeholder="t('pages.maint.server.fields.ipPlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item :label="t('pages.maint.server.fields.port')" prop="port">
+        <ReFormItem
+          :label="t('pages.maint.server.fields.port')"
+          prop="port"
+          :rules="formRules.port"
+        >
           <el-input-number
             v-model="newFormInline.port"
             :min="0"
@@ -62,24 +70,26 @@ defineExpose({ getRef });
             clearable
             :placeholder="t('pages.maint.server.fields.portPlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.maint.server.fields.account')"
           prop="account"
+          :rules="formRules.account"
         >
           <el-input
             v-model="newFormInline.account"
             clearable
             :placeholder="t('pages.maint.server.fields.accountPlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="20">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.maint.server.fields.password')"
           prop="password"
+          :rules="formRules.password"
         >
           <el-input
             v-model="newFormInline.password"
@@ -88,7 +98,7 @@ defineExpose({ getRef });
             type="password"
             :placeholder="t('pages.maint.server.fields.passwordPlaceholder')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
     </el-row>
   </el-form>

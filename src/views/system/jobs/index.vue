@@ -5,9 +5,12 @@ import { useDept } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 defineOptions({
@@ -67,23 +70,20 @@ const tableActions = computed<TableAction[]>(() => [
     disabled: count => count !== 1
   },
   {
+    label: t("pages.system.jobs.actions.logs"),
+    type: "warning",
+    icon: "ep:document",
+    action: "logs"
+  }
+]);
+
+const batchActions = computed<BatchAction[]>(() => [
+  {
     label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
-  },
-  {
-    label: t("pages.system.jobs.actions.export"),
-    type: "warning",
-    icon: "solar:upload-bold",
-    action: "export"
-  },
-  {
-    label: t("pages.system.jobs.actions.logs"),
-    type: "warning",
-    icon: "ep:document",
-    action: "logs"
   }
 ]);
 
@@ -173,6 +173,12 @@ const handleRowOperation = (action: string, row: any) => {
           :loading="loading"
           @action="handleTableAction"
         />
+        <ReBatchActions
+          :actions="batchActions"
+          :selectedCount="multipleSelection.length"
+          @batchAction="handleTableAction"
+        />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

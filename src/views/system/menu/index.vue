@@ -6,6 +6,7 @@ import { transformI18n } from "@/plugins/i18n";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
@@ -58,13 +59,6 @@ const tableActions = computed<TableAction[]>(() => [
     type: "primary",
     icon: "ri:add-circle-line",
     action: "add",
-    disabled: () => false
-  },
-  {
-    label: t("common.export"),
-    type: "info",
-    icon: "solar:upload-bold",
-    action: "export",
     disabled: () => false
   }
 ]);
@@ -153,6 +147,7 @@ const handleRowOperation = (action: string, row: any) => {
           :loading="loading"
           @action="handleTableAction"
         />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

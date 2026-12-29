@@ -2,6 +2,7 @@
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
+import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 
@@ -33,66 +34,68 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <el-form
-    ref="ruleFormRef"
-    :model="newFormInline"
-    :rules="formRules"
-    label-width="82px"
-  >
+  <el-form ref="ruleFormRef" :model="newFormInline" label-width="82px">
     <el-row :gutter="30">
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.jobs.fields.jobName')"
           prop="jobName"
+          :rules="formRules.jobName"
         >
           <el-input
             v-model="newFormInline.jobName"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.jobName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.jobs.fields.description')"
           prop="description"
+          :rules="formRules.description"
         >
           <el-input
             v-model="newFormInline.description"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.description')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="Bean" prop="beanName">
+        <ReFormItem label="Bean" prop="beanName" :rules="formRules.beanName">
           <el-input
             v-model="newFormInline.beanName"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.beanName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.jobs.fields.methodName')"
           prop="methodName"
+          :rules="formRules.methodName"
         >
           <el-input
             v-model="newFormInline.methodName"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.methodName')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item label="cron" prop="cronExpression">
+        <ReFormItem
+          label="cron"
+          prop="cronExpression"
+          :rules="formRules.cronExpression"
+        >
           <el-input
             v-model="newFormInline.cronExpression"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.cronExpression')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item
@@ -107,16 +110,17 @@ defineExpose({ getRef });
         </el-form-item>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
-        <el-form-item
+        <ReFormItem
           :label="t('pages.system.jobs.fields.personInCharge')"
           prop="personInCharge"
+          :rules="formRules.personInCharge"
         >
           <el-input
             v-model="newFormInline.personInCharge"
             clearable
             :placeholder="t('pages.system.jobs.placeholders.personInCharge')"
           />
-        </el-form-item>
+        </ReFormItem>
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item :label="t('pages.system.jobs.fields.email')" prop="email">

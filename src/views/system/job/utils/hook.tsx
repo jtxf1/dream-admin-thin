@@ -1,7 +1,5 @@
-import editForm from "../form.vue";
 import { message } from "@/utils/message";
-import { addDialog } from "@/components/ReDialog";
-import { reactive, ref, onMounted, h, computed } from "vue";
+import { reactive, ref, onMounted, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { usePublicHooks } from "@/utils/theme";
@@ -159,77 +157,73 @@ export function useDept() {
    * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
    */
+  const dialogVisible = ref(false);
+  const dialogLoading = ref(false);
+  const dialogTitle = ref("");
+  const dialogFormInline = ref<FormItemProps>({} as FormItemProps);
+  let isEditMode = false;
+
   function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const isEdit = mode === "edit";
-    const formInline = {
+    isEditMode = mode === "edit";
+    dialogTitle.value = isEditMode
+      ? t("pages.system.job.dialogs.editTitle")
+      : t("pages.system.job.dialogs.addTitle");
+    dialogFormInline.value = {
       id: row?.id,
       name: row?.name ?? "",
       jobSort: row?.jobSort ?? 0,
       enabled: row?.enabled ?? false,
       dictsDetails: dictsDetails.value ?? []
     };
-    addDialog({
-      title: isEdit
-        ? t("pages.system.job.dialogs.editTitle")
-        : t("pages.system.job.dialogs.addTitle"),
-      props: {
-        formInline: formInline
-      },
-      width: "40%",
-      draggable: true,
-      fullscreenIcon: true,
-      closeOnClickModal: false,
-      contentRenderer: () =>
-        h(editForm, { ref: formRef, formInline: formInline }),
-      beforeSure: async (done, { options }) => {
-        const FormRef = formRef.value.getRef();
-        const curData = options.props.formInline as FormItemProps;
-        try {
-          const valid = await new Promise(resolve => {
-            FormRef.validate(valid => resolve(valid));
-          });
-          if (valid) {
-            // 表单规则校验通过
-            if (!isEdit) {
-              await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-                data: {
-                  name: curData.name,
-                  enabled: curData.enabled,
-                  jobSort: curData.jobSort
-                }
-              });
-            } else {
-              await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-                data: curData
-              });
-            }
-            message(
-              isEdit
-                ? t("pages.system.job.messages.editSuccess", {
-                    name: curData.name
-                  })
-                : t("pages.system.job.messages.addSuccess", {
-                    name: curData.name
-                  }),
-              {
-                type: "success"
-              }
-            );
-            done(); // 关闭弹框
-            onSearch(); // 刷新表格数据
+    dialogVisible.value = true;
+  }
+
+  async function handleSave() {
+    const FormRef = formRef.value?.getRef();
+    const curData = dialogFormInline.value;
+    try {
+      const valid = await FormRef?.validate().catch(() => false);
+      if (!valid) return;
+      dialogLoading.value = true;
+      if (!isEditMode) {
+        await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
+          data: {
+            name: curData.name,
+            enabled: curData.enabled,
+            jobSort: curData.jobSort
           }
-        } catch (error) {
-          message(
-            t("common.messages.operationFailed", {
-              error: error.message || t("common.messages.unknownError")
-            }),
-            {
-              type: "error"
-            }
-          );
-        }
+        });
+      } else {
+        await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
+          data: curData
+        });
       }
-    });
+      message(
+        isEditMode
+          ? t("pages.system.job.messages.editSuccess", {
+              name: curData.name
+            })
+          : t("pages.system.job.messages.addSuccess", {
+              name: curData.name
+            }),
+        {
+          type: "success"
+        }
+      );
+      dialogVisible.value = false;
+      onSearch();
+    } catch (error) {
+      message(
+        t("common.messages.operationFailed", {
+          error: error.message || t("common.messages.unknownError")
+        }),
+        {
+          type: "error"
+        }
+      );
+    } finally {
+      dialogLoading.value = false;
+    }
   }
   /**
    * 删除函数
@@ -435,6 +429,12 @@ export function useDept() {
     /** 删除 */
     deleteAll,
     /** 导出 */
-    exportClick
+    exportClick,
+    formRef,
+    dialogVisible,
+    dialogLoading,
+    dialogTitle,
+    dialogFormInline,
+    handleSave
   };
 }

@@ -6,8 +6,11 @@ import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReBatchActions } from "@/components/ReBatchActions";
+import { ReExport } from "@/components/ReExport";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
+import type { BatchAction } from "@/components/ReBatchActions/src/types";
 
 defineOptions({
   // 定义组件的名称
@@ -54,19 +57,16 @@ const tableActions = computed<TableAction[]>(() => [
     icon: "ep:edit-pen",
     action: "edit",
     disabled: count => count !== 1
-  },
+  }
+]);
+
+const batchActions = computed<BatchAction[]>(() => [
   {
     label: t("common.delete"),
     type: "danger",
     icon: "ep:delete",
     action: "delete",
     disabled: count => count <= 0
-  },
-  {
-    label: t("pages.sysTools.storage.actions.export"),
-    type: "warning",
-    icon: "solar:upload-bold",
-    action: "export"
   }
 ]);
 
@@ -110,6 +110,12 @@ const handleTableAction = (action: string) => {
           :loading="loading"
           @action="handleTableAction"
         />
+        <ReBatchActions
+          :actions="batchActions"
+          :selectedCount="multipleSelection.length"
+          @batchAction="handleTableAction"
+        />
+        <ReExport :loading="loading" @export="exportClick" />
       </template>
       <template v-slot="{ size, dynamicColumns }">
         <pure-table

@@ -2,9 +2,12 @@
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useRole } from "./utils/hook";
+import editForm from "./form.vue";
+import { ReFormDialog } from "@/components/ReFormDialog";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
 import { ReTableActions } from "@/components/ReTableActions";
+import { ReExport } from "@/components/ReExport";
 import { ReTableOperation } from "@/components/ReTableOperation";
 import { ReDeptTree } from "@/components/ReDeptTree";
 import * as Role from "@/api/system/role";
@@ -52,7 +55,13 @@ const {
   handleDelete,
   handleSizeChange,
   handleCurrentChange,
-  handleCurrentChange1
+  handleCurrentChange1,
+  formRef: dialogFormRef,
+  dialogVisible,
+  dialogLoading,
+  dialogTitle,
+  dialogFormInline,
+  handleSave
 } = useRole();
 const searchFields = computed<SearchFormField[]>(() => [
   {
@@ -76,13 +85,6 @@ const tableActions = computed<TableAction[]>(() => [
     type: "primary",
     icon: "ri:add-circle-line",
     action: "add",
-    disabled: () => false
-  },
-  {
-    label: t("common.export"),
-    type: "success",
-    icon: "solar:upload-bold",
-    action: "export",
     disabled: () => false
   }
 ]);
@@ -153,6 +155,7 @@ const handleRowOperation = (action: string, row: any) => {
             :loading="loading"
             @action="handleTableAction"
           />
+          <ReExport :loading="loading" @export="exportClick" />
         </template>
         <template v-slot="{ size, dynamicColumns }">
           <pure-table
@@ -198,5 +201,16 @@ const handleRowOperation = (action: string, row: any) => {
       :treeLoading="treeLoading"
       @tree-select="onTreeSelect"
     />
+
+    <ReFormDialog
+      v-model:visible="dialogVisible"
+      :title="dialogTitle"
+      :loading="dialogLoading"
+      width="40%"
+      :destroy-on-close="true"
+      @save="handleSave"
+    >
+      <editForm ref="dialogFormRef" :formInline="dialogFormInline" />
+    </ReFormDialog>
   </div>
 </template>
