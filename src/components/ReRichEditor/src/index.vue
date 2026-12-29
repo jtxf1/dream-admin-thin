@@ -120,13 +120,13 @@ onBeforeUnmount(() => {
       :editor="editorRef"
       :defaultConfig="toolbarConfig"
       :mode="mode"
-      style="border-bottom: 1px solid #ccc"
+      style="border-bottom: 1px solid var(--el-border-color)"
     />
     <Editor
       v-model="valueHtml"
       :defaultConfig="editorConfig"
       :mode="mode"
-      style="height: 500px; overflow-y: hidden"
+      style="height: min(500px, 60vh); overflow-y: hidden"
       @onCreated="handleCreated"
     />
   </div>
@@ -135,7 +135,7 @@ onBeforeUnmount(() => {
 <style scoped>
 .wangeditor {
   overflow: hidden;
-  border: 1px solid #ccc;
+  border: 1px solid var(--el-border-color);
   border-radius: 4px;
 }
 </style>

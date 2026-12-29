@@ -51,7 +51,7 @@ const { formData, loading } = useEmail();
           </span>
         </template>
         <el-space direction="vertical">
-          <el-card class="box-card" style="width: 50ch">
+          <el-card class="box-card" style="width: 50ch; max-width: 100%">
             <template #header>
               <div class="card-header">
                 <span>
@@ -72,7 +72,7 @@ const { formData, loading } = useEmail();
               }}
             </div>
           </el-card>
-          <el-card class="box-card" style="width: 50ch">
+          <el-card class="box-card" style="width: 50ch; max-width: 100%">
             <template #header>
               <div class="card-header">
                 <span>{{ t("pages.sysTools.email.usage.moreHelp") }}</span>
@@ -95,13 +95,6 @@ const { formData, loading } = useEmail();
 </template>
 
 <style lang="scss" scoped>
-.demo-tabs > .el-tabs__content {
-  padding: 32px;
-  font-size: 32px;
-  font-weight: 600;
-  color: #6b778c;
-}
-
 .demo-tabs .custom-tabs-label .el-icon {
   vertical-align: middle;
 }

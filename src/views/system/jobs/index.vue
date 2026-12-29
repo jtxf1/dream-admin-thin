@@ -102,7 +102,7 @@ const rowOperations = computed<TableOperation[]>(() => [
   },
   {
     label: t("common.delete"),
-    type: "primary",
+    type: "danger",
     action: "delete",
     confirm: true,
     confirmMessage: row =>

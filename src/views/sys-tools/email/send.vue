@@ -94,13 +94,13 @@ defineExpose({ getRef });
           @update:content="handleContentUpdate"
         />
       </el-form-item>
-      <el-col :value="22" :xs="24" :sm="24">
+      <re-col :value="22" :xs="24" :sm="24">
         <el-form-item>
           <el-button type="primary" text bg @click="submitForm(ruleFormRef)">
             {{ t("common.submit") }}
           </el-button>
         </el-form-item>
-      </el-col>
+      </re-col>
     </el-row>
   </el-form>
 </template>

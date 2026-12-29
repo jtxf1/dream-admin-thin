@@ -125,7 +125,7 @@ function convertVramBitToGB(vRam: number | null | any): string {
       </re-col>
 
       <re-col v-motion="fadeUpMotion(560)" class="mb-4.5" :value="24" :xs="24">
-        <el-card shadow="never" class="h-120">
+        <el-card shadow="never" class="min-h-[480px]">
           <div v-if="props.sectionTitles?.chart" class="flex justify-between">
             <span class="text-md font-medium">
               {{ props.sectionTitles.chart }}

@@ -54,6 +54,7 @@ defineOptions({
 
 const imgSrcHead = ref(user.avatarPath);
 const onChange = () => {
+  cropperBlob.value = undefined;
   isShow.value = true;
   /* const reader = new FileReader();
   reader.onload = e => {
@@ -67,52 +68,76 @@ const handleClose = () => {
   isShow.value = false;
 };
 const handleSubmitImage = () => {
+  if (!cropperBlob.value) {
+    message(t("pages.system.user.messages.avatarCropRequired"), {
+      type: "warning"
+    });
+    return;
+  }
   isDisabled.value = true;
-  var fd = new FormData();
-  fd.append("file", cropperBlob.value, "test.png");
-  Img.uploadPost(fd).then(data => {
-    if (data) {
-      User.updateAvatarByid({
-        id: user.id,
-        avatar: data?.data?.links?.url,
-        key: data?.data?.key
-      })
-        .then(data1 => {
-          if (data1) {
-            message(t("pages.system.user.messages.avatarUpdateSuccess"), {
-              type: "success"
-            });
-            const info = storageLocal().getItem<DataInfo<Date>>("user-info");
-            // 假设 data 的类型是 { data: { avatarName: string } }
-            const result = data1 as {
-              data: { avatarName: string; avatar: string };
-            };
-            info.user.avatarName = result?.data?.avatarName;
-            info.user.avatarPath = result?.data?.avatar;
-            imgSrcHead.value = baseUrlAvatar(result?.data?.avatar);
-            storageLocal().setItem("user-info", info);
-
-            handleClose();
-          } else {
-            message(t("pages.system.user.messages.avatarUpdateFailed"));
-          }
-          isDisabled.value = false;
+  const ext =
+    cropperBlob.value.type === "image/jpeg"
+      ? "jpg"
+      : cropperBlob.value.type === "image/webp"
+        ? "webp"
+        : "png";
+  const fd = new FormData();
+  fd.append("file", cropperBlob.value, `avatar.${ext}`);
+  Img.uploadPost(fd)
+    .then(data => {
+      if (data) {
+        User.updateAvatarByid({
+          id: user.id,
+          avatar: data?.data?.links?.url,
+          key: data?.data?.key
         })
-        .catch(error => {
-          message(t("pages.system.user.messages.submitError", { error }), {
-            type: "error"
+          .then(data1 => {
+            if (data1) {
+              message(t("pages.system.user.messages.avatarUpdateSuccess"), {
+                type: "success"
+              });
+              const info = storageLocal().getItem<DataInfo<Date>>("user-info");
+              // 假设 data 的类型是 { data: { avatarName: string } }
+              const result = data1 as {
+                data: { avatarName: string; avatar: string };
+              };
+              info.user.avatarName = result?.data?.avatarName;
+              info.user.avatarPath = result?.data?.avatar;
+              imgSrcHead.value = baseUrlAvatar(result?.data?.avatar);
+              storageLocal().setItem("user-info", info);
+
+              handleClose();
+            } else {
+              message(t("pages.system.user.messages.avatarUpdateFailed"));
+            }
+            isDisabled.value = false;
+          })
+          .catch(error => {
+            message(t("pages.system.user.messages.submitError", { error }), {
+              type: "error"
+            });
+            isDisabled.value = false;
           });
-          isDisabled.value = false;
+      } else {
+        message(t("pages.system.user.messages.avatarUpdateFailed"), {
+          type: "error"
         });
-    }
-  });
+        isDisabled.value = false;
+      }
+    })
+    .catch(() => {
+      message(t("pages.system.user.messages.avatarUpdateFailed"), {
+        type: "error"
+      });
+      isDisabled.value = false;
+    });
 };
 </script>
 
 <template>
-  <div class="justify-between">
+  <div>
     <el-row :gutter="30">
-      <el-col :xs="8" :sm="6" :md="4" :lg="6" :xl="5">
+      <el-col :xs="24" :sm="24" :md="8" :lg="6" :xl="5">
         <div class="grid-content">
           <el-card class="box-card">
             <template #header>
@@ -120,9 +145,12 @@ const handleSubmitImage = () => {
                 <span>{{ t("pages.system.user.info.personalInfo") }}</span>
               </div>
             </template>
-            <div class="el-upload" @click="onChange">
-              <el-avatar :size="80" :src="baseUrlHello(imgSrcHead)">
-                <img :src="baseUrlHello(imgSrcHead)" />
+            <div class="avatar-upload" @click="onChange">
+              <el-avatar
+                :size="80"
+                :src="imgSrcHead ? baseUrlHello(imgSrcHead) : undefined"
+              >
+                <img v-if="imgSrcHead" :src="baseUrlHello(imgSrcHead)" />
               </el-avatar>
             </div>
 
@@ -171,7 +199,7 @@ const handleSubmitImage = () => {
           </el-card>
         </div>
       </el-col>
-      <el-col :xs="8" :sm="6" :md="8" :lg="18" :xl="11"
+      <el-col :xs="24" :sm="24" :md="16" :lg="18" :xl="19"
         ><div class="grid-content">
           <el-tabs
             v-model="activeName"
@@ -213,9 +241,10 @@ const handleSubmitImage = () => {
                     clearable
                     style="width: 35%"
                   />
-                  <span style="margin-left: 10px; color: #e6a23c">{{
-                    t("pages.system.user.info.nickNameTip")
-                  }}</span>
+                  <span
+                    style="margin-left: 10px; color: var(--el-color-warning)"
+                    >{{ t("pages.system.user.info.nickNameTip") }}</span
+                  >
                 </el-form-item>
                 <el-form-item
                   :label="t('pages.system.user.fields.phoneLabel')"
@@ -248,15 +277,16 @@ const handleSubmitImage = () => {
                   ]"
                 >
                   <el-input v-model="user.phone" clearable style="width: 35%" />
-                  <span style="margin-left: 10px; color: #e6a23c">{{
-                    t("pages.system.user.info.phoneTip")
-                  }}</span>
+                  <span
+                    style="margin-left: 10px; color: var(--el-color-warning)"
+                    >{{ t("pages.system.user.info.phoneTip") }}</span
+                  >
                 </el-form-item>
                 <el-form-item
                   :label="t('pages.system.user.fields.gender')"
                   prop="gender"
                 >
-                  <el-radio-group v-model="user.gender" style="width: 178px">
+                  <el-radio-group v-model="user.gender">
                     <el-radio label="男" value="男">{{
                       t("common.male")
                     }}</el-radio>
@@ -293,8 +323,6 @@ const handleSubmitImage = () => {
                 :loading="loading"
                 :data="dataList"
                 :columns="columns"
-                height="80%"
-                style="height: 80%"
                 :pagination="pagination"
                 @page-size-change="handleSizeChange"
                 @page-current-change="handleCurrentChange"
@@ -305,7 +333,7 @@ const handleSubmitImage = () => {
     </el-row>
     <el-dialog
       v-model="isShow"
-      width="40%"
+      width="min(90vw, 720px)"
       :title="t('pages.system.user.info.editAvatar')"
       destroy-on-close
       :closeOnClickModal="false"
@@ -314,7 +342,7 @@ const handleSubmitImage = () => {
     >
       <ReCropperPreview
         ref="cropRef"
-        :imgSrc="baseUrlHello(imgSrcHead)"
+        :imgSrc="imgSrcHead ? baseUrlHello(imgSrcHead) : ''"
         @cropper="onCropper"
       />
       <template #footer>
@@ -337,24 +365,18 @@ const handleSubmitImage = () => {
   </div>
 </template>
 
-<style>
-.el-col {
-  border-radius: 4px;
-}
-
+<style lang="scss" scoped>
 .grid-content {
   min-height: 36px;
   border-radius: 4px;
 }
 
-.demo-tabs > .el-tabs__content {
-  padding: 32px;
-  font-size: 32px;
-  font-weight: 600;
-  color: #6b778c;
+:deep(.demo-tabs > .el-tabs__content) {
+  padding: 16px;
+  color: var(--el-text-color-regular);
 }
 
-.el-upload {
+.avatar-upload {
   display: inline-block;
   width: 100%;
   text-align: center;
@@ -369,14 +391,14 @@ const handleSubmitImage = () => {
   li {
     padding: 11px 0;
     font-size: 13px;
-    border-bottom: 1px solid #f0f3f4;
+    border-bottom: 1px solid var(--el-border-color-lighter);
   }
 
   .user-right {
     float: right;
 
     a {
-      color: #317ef3;
+      color: var(--el-color-primary);
     }
   }
 }

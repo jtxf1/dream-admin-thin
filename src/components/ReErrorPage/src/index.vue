@@ -13,9 +13,11 @@ const { t } = useI18n();
 </script>
 
 <template>
-  <div class="flex justify-center items-center h-[640px]">
-    <component :is="props.svg" />
-    <div class="ml-12">
+  <div
+    class="flex flex-wrap justify-center items-center gap-8 min-h-[640px] px-4 py-8"
+  >
+    <component :is="props.svg" class="max-w-full" />
+    <div class="ml-0 sm:ml-12">
       <p
         v-motion="fadeUpMotion(80)"
         class="font-medium text-4xl mb-4! dark:text-white"

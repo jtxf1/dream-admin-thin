@@ -255,6 +255,7 @@ components:
     title: 菜单分配
     placeholder: 请输入部门名称
   cropper:
+    empty: 裁剪后在此预览头像
     tip: 温馨提示：右键上方裁剪区可开启功能菜单
     imageSize: 图像大小：{width} × {height} 像素
     fileSize: 文件大小：{size}（{bytes} 字节）
@@ -434,6 +435,7 @@ pages:
       messages:
         addSuccess: 您新增了用户名称为 {name} 的这条数据
         addUserFailed: 新增用户失败，请稍后重试
+        avatarCropRequired: 请先选择图片并完成裁剪
         avatarUpdateFailed: 更新头像失败
         avatarUpdateInfoFailed: 更新头像信息失败，请稍后重试
         avatarUpdateSuccess: 更新头像成功

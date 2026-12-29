@@ -78,6 +78,14 @@
   }
 }
 
+/**
+ * 弹窗宽度自适应：页面里大量使用 width="40%" 或固定 px 宽度，
+ * 窄屏（如 375px）下会被压到不可用甚至横向溢出，这里统一限制为视口内留白。
+ */
+.el-dialog:not(.is-fullscreen) {
+  max-width: calc(100vw - 32px);
+}
+
 .pure-dialog {
   .el-dialog__header.show-close {
     padding-right: 16px;

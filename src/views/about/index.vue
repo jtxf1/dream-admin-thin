@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useWindowSize } from "@vueuse/core";
 import { useColumns } from "./columns";
 
 export interface schemaItem {
@@ -13,6 +14,31 @@ defineOptions({
 });
 
 const { t } = useI18n();
+const { width: viewportWidth } = useWindowSize();
+
+/** 描述列表列数随视口收缩，避免窄屏下固定 4~6 列把标签挤到换行或溢出 */
+const descriptionColumn = computed(() =>
+  viewportWidth.value < 768 ? 1 : viewportWidth.value < 1200 ? 2 : 4
+);
+const depsColumn = computed(() =>
+  viewportWidth.value < 768
+    ? 1
+    : viewportWidth.value < 1200
+      ? 2
+      : viewportWidth.value < 1600
+        ? 4
+        : 6
+);
+const devDepsColumn = computed(() =>
+  viewportWidth.value < 768
+    ? 1
+    : viewportWidth.value < 1200
+      ? 2
+      : viewportWidth.value < 1600
+        ? 3
+        : 5
+);
+
 const { pkg } = __APP_INFO__;
 const { dependencies, devDependencies } = pkg;
 
@@ -62,7 +88,7 @@ Object.keys(devDependencies).forEach(key => {
 
 <template>
   <div>
-    <el-card class="mb-4 box-card" shadow="never">
+    <el-card class="m-4 box-card" shadow="never">
       <span>{{ t("pages.about.description") }}</span>
     </el-card>
 
@@ -72,7 +98,7 @@ Object.keys(devDependencies).forEach(key => {
           <span class="font-medium">{{ t("pages.about.platformInfo") }}</span>
         </div>
       </template>
-      <PureDescriptions border :columns="columns" :column="4" />
+      <PureDescriptions border :columns="columns" :column="descriptionColumn" />
     </el-card>
 
     <el-card class="m-4 box-card" shadow="never">
@@ -83,7 +109,7 @@ Object.keys(devDependencies).forEach(key => {
           </span>
         </div>
       </template>
-      <el-descriptions border size="small" :column="6">
+      <el-descriptions border size="small" :column="depsColumn">
         <el-descriptions-item
           v-for="(item, index) in schema"
           :key="index"
@@ -113,7 +139,7 @@ Object.keys(devDependencies).forEach(key => {
           <span class="font-medium">{{ t("pages.about.devDeps") }}</span>
         </div>
       </template>
-      <el-descriptions border size="small" :column="5">
+      <el-descriptions border size="small" :column="devDepsColumn">
         <el-descriptions-item
           v-for="(item, index) in devSchema"
           :key="index"

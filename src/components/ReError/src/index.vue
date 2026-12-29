@@ -159,22 +159,22 @@ defineEmits(["retry", "close"]);
     align-items: center;
     max-width: 400px;
     padding: 24px;
-    background-color: #fff;
+    background-color: var(--el-bg-color-overlay);
     border-radius: 8px;
-    box-shadow: 0 2px 12px 0 rgb(0 0 0 / 10%);
+    box-shadow: var(--el-box-shadow-light);
   }
 
   &__icon {
     &--error {
-      color: #f56c6c;
+      color: var(--el-color-danger);
     }
 
     &--warning {
-      color: #e6a23c;
+      color: var(--el-color-warning);
     }
 
     &--info {
-      color: #409eff;
+      color: var(--el-color-primary);
     }
   }
 

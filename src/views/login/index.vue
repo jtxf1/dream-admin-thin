@@ -401,6 +401,7 @@ watch(loginDay, value => {
 
 .img img {
   width: 500px;
+  max-width: 100%;
 }
 
 .login-box {
@@ -412,11 +413,13 @@ watch(loginDay, value => {
 
 .login-form {
   width: 360px;
+  max-width: 100%;
 }
 
 .avatar {
   width: 350px;
-  height: 80px;
+  max-width: 100%;
+  height: auto;
 }
 
 .login-form h2 {
@@ -449,7 +452,6 @@ watch(loginDay, value => {
 
   .avatar {
     width: 280px;
-    height: 80px;
   }
 }
 
@@ -468,6 +470,16 @@ watch(loginDay, value => {
 
   .login-box {
     justify-content: center;
+  }
+}
+
+@media screen and (width <= 480px) {
+  .login-container {
+    padding: 0 1rem;
+  }
+
+  .login-form {
+    width: 100%;
   }
 }
 </style>

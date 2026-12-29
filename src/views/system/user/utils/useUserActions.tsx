@@ -40,57 +40,63 @@ export function useUserActions(deps: IUserActionsDeps) {
 
   /** 上传头像 */
   function handleUpload(row: UserRow) {
+    // 每次打开都从干净状态开始，避免沿用上一个用户的裁剪结果
+    cropperBlob.value = undefined;
+
     addDialog({
       title: t("pages.system.user.dialogs.uploadAvatarTitle"),
-      width: "40%",
+      width: "min(90vw, 720px)",
       draggable: true,
       closeOnClickModal: false,
+      sureBtnLoading: true,
       contentRenderer: () =>
         h(ReCropperPreview, {
-          imgSrc: baseUrlHello(row.avatarPath),
+          // 无头像时不传 /hello/ 这类无效地址，否则裁切组件加载底图会失败
+          imgSrc: row.avatarPath ? baseUrlHello(row.avatarPath) : "",
           onCropper: ({ blob }: CropperResult) => (cropperBlob.value = blob)
         }),
-      beforeSure: (done: () => void) => {
-        const fd = new FormData();
-        fd.append("file", cropperBlob.value, "test.png");
-        Img.uploadPost(fd)
-          .then((data: UploadResult) => {
-            if (data) {
-              User.updateAvatarByid({
-                id: row.id,
-                avatar: data?.data?.links?.url,
-                key: data?.data?.key
-              })
-                .then(() => {
-                  message(t("pages.system.user.messages.avatarUploadSuccess"), {
-                    type: "success"
-                  });
-                })
-                .catch(error => {
-                  message(
-                    t("pages.system.user.messages.avatarUpdateInfoFailed"),
-                    {
-                      type: "error"
-                    }
-                  );
-                  Logger.error("更新头像信息失败:", error);
-                });
-            } else {
-              message(t("pages.system.user.messages.avatarUploadFailed"), {
-                type: "error"
-              });
-            }
-          })
-          .catch(error => {
-            message(t("pages.system.user.messages.avatarUploadFailed"), {
-              type: "error"
-            });
-            Logger.error("上传头像失败:", error);
-          })
-          .finally(() => {
-            done();
-            onSearch();
+      beforeSure: async (done: () => void, { closeLoading }) => {
+        const blob = cropperBlob.value;
+        if (!blob) {
+          message(t("pages.system.user.messages.avatarCropRequired"), {
+            type: "warning"
           });
+          closeLoading();
+          return;
+        }
+
+        const ext =
+          blob.type === "image/jpeg"
+            ? "jpg"
+            : blob.type === "image/webp"
+              ? "webp"
+              : "png";
+        const fd = new FormData();
+        fd.append("file", blob, `avatar.${ext}`);
+
+        try {
+          // 串行等待：上传拿到地址后再写回用户信息，避免弹窗提前关闭、列表提前刷新
+          const uploadResult = (await Img.uploadPost(fd)) as UploadResult;
+          const url = uploadResult?.data?.links?.url;
+          const key = uploadResult?.data?.key;
+          if (!url || !key) {
+            throw new Error("上传返回值缺少头像地址或 key");
+          }
+
+          await User.updateAvatarByid({ id: row.id, avatar: url, key });
+          message(t("pages.system.user.messages.avatarUploadSuccess"), {
+            type: "success"
+          });
+          cropperBlob.value = undefined;
+          done();
+          onSearch();
+        } catch (error) {
+          message(t("pages.system.user.messages.avatarUploadFailed"), {
+            type: "error"
+          });
+          Logger.error("上传头像失败:", error);
+          closeLoading();
+        }
       }
     });
   }

@@ -255,6 +255,7 @@ components:
     title: Menu Assignment
     placeholder: Enter department name
   cropper:
+    empty: Cropped avatar preview appears here
     tip: "Tip: Right-click the crop area above to open the function menu"
     imageSize: "Image size: {width} × {height} px"
     fileSize: "File size: {size} ({bytes} bytes)"
@@ -434,6 +435,7 @@ pages:
       messages:
         addSuccess: You added the user named {name}
         addUserFailed: Failed to add user. Please try again later
+        avatarCropRequired: Please choose an image and finish cropping first
         avatarUpdateFailed: Failed to update avatar
         avatarUpdateInfoFailed: Failed to update avatar information. Please try again later
         avatarUpdateSuccess: Avatar updated successfully

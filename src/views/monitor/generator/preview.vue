@@ -370,6 +370,6 @@ defineExpose({ getRef });
 
 .spenFone {
   margin-left: 10px;
-  color: #c0c0c0;
+  color: var(--el-text-color-secondary);
 }
 </style>

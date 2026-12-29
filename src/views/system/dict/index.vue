@@ -121,7 +121,7 @@ const rowOperations = computed<TableOperation[]>(() => [
   },
   {
     label: t("common.delete"),
-    type: "primary",
+    type: "danger",
     icon: "ep:delete",
     action: "delete",
     confirm: true,
@@ -139,7 +139,7 @@ const detailRowOperations = computed<TableOperation[]>(() => [
   },
   {
     label: t("common.delete"),
-    type: "primary",
+    type: "danger",
     icon: "ep:delete",
     action: "delete",
     confirm: true,
@@ -286,6 +286,6 @@ const handleDetailRowOperation = (action: string, row: any) => {
 
 .dict-page {
   width: 100%;
-  height: calc(110vh - 300px);
+  height: calc(100vh - 300px);
 }
 </style>
