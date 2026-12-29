@@ -7,14 +7,12 @@ import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { useCrudTable } from "@/hooks/useCrudTable";
-import { useCrudDialog } from "@/hooks/useCrudDialog";
+import { useCrudFormDialog } from "@/hooks/useCrudFormDialog";
 
 export function useDatabase() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "database";
-  /** 新增编辑弹窗 */
-  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   /** 新增编辑内容渲染 */
   const formRef = ref();
   const {
@@ -79,65 +77,22 @@ export function useDatabase() {
       slot: "operation"
     }
   ]);
-  /**
-   * 新增修改函数
-   * @param mode 模式
-   * @param row 数据
-   */
-  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const formInline = {
-      id: row?.id,
-      version: row?.version,
-      name: row?.name,
-      jdbcUrl: row?.jdbcUrl,
-      userName: row?.userName,
-      pwd: row?.pwd
-    };
-    const title =
-      mode === "add"
-        ? t("pages.maint.database.dialogs.addTitle")
-        : t("pages.maint.database.dialogs.editTitle");
-    const confirmTitle =
-      mode === "add"
-        ? t("pages.maint.database.dialogs.addConfirm")
-        : t("pages.maint.database.dialogs.editConfirm");
-    openCrudDialog({
-      title,
-      formInline,
+  const { openDialog } = useCrudFormDialog<FormItemProps, FormItemProps>(
+    {
+      url: crudURL,
       component: editForm,
+      i18nPrefix: "pages.maint.database",
       width: "40%",
-      confirmTitle,
-      failedText: t(
-        mode === "add"
-          ? "common.messages.addFailed"
-          : "common.messages.editFailed"
-      ),
-      onSubmit: async (curData, formInstance) => {
-        const valid = await formInstance?.validate().catch(() => false);
-        if (!valid) return false;
-        if (mode === "add") {
-          curData.id = null;
-          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        } else if (mode === "edit") {
-          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        }
-        message(
-          t(
-            mode === "add"
-              ? "pages.maint.database.messages.addSuccess"
-              : "pages.maint.database.messages.editSuccess",
-            { name: curData.name }
-          ),
-          {
-            type: "success"
-          }
-        );
-        onSearch();
-      },
+      createFormInline: (_mode, row) => ({
+        id: row?.id,
+        version: row?.version,
+        name: row?.name,
+        jdbcUrl: row?.jdbcUrl,
+        userName: row?.userName,
+        pwd: row?.pwd
+      }),
+      transformPayload: (mode, data) =>
+        mode === "add" ? { ...data, id: null } : data,
       extraButtons: [
         {
           label: t("pages.maint.database.actions.testConnect"),
@@ -171,8 +126,9 @@ export function useDatabase() {
           }
         }
       ]
-    });
-  }
+    },
+    onSearch
+  );
   function formUpload(
     title = t("pages.maint.database.actions.runScript"),
     row?: FormItemProps

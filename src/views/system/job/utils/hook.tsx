@@ -1,35 +1,94 @@
-import { message } from "@/utils/message";
-import { reactive, ref, onMounted, computed } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
-import type { FormItemProps, FormQuery } from "./types";
+import { message } from "@/utils/message";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox } from "element-plus";
-import { CRUD, pagination } from "@/api/utils";
+import { CRUD } from "@/api/utils";
 import { getDictDetail } from "@/api/system/dict";
-import { PageQuery } from "@/utils/http/ApiAbstract";
+import type { FormItemProps, FormQuery } from "./types";
+import { createIndexMethod } from "@/utils/tableColumns";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useDept() {
   const { t } = useI18n();
-  //查询条件
-  const formQuery = reactive<FormQuery>(new PageQuery());
   /** 请求URL */
   const crudURL = "job";
   /** 新增编辑内容渲染 */
   const formRef = ref();
-  /** 表格数据 */
-  const dataList = reactive([]);
-  /** 表格加载状态 */
-  const loading = ref(true);
-  /** 多选选中的数据 */
-  const multipleSelection = ref([]);
   const { switchStyle } = usePublicHooks();
   /** 字典列表 */
   const dictsDetails = ref([]);
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    handleDelete,
+    deleteAll,
+    exportClick
+  } = useCrudTable<FormQuery, FormItemProps>({
+    url: crudURL,
+    fetcher: async ({ params }) => {
+      // 先获取字典数据
+      await getDictDetails("job_status");
 
+      const res = await CRUD.get<FormItemProps, FormQuery>(crudURL, {
+        params
+      });
+
+      // 数据格式验证
+      if (!res || !res.data || !Array.isArray(res.data.content)) {
+        message(t("pages.system.job.messages.invalidResponse"), {
+          type: "error"
+        });
+        console.error("返回数据格式错误:", res);
+        return res;
+      }
+
+      // 空数据处理
+      if (res.data.content.length === 0) {
+        message(t("pages.system.job.messages.noData"), { type: "info" });
+      }
+
+      return res;
+    },
+    buildParams: (query, page) => {
+      query.page = (page.currentPage ?? 1) - 1;
+      query.size = page.pageSize ?? 10;
+      return query;
+    },
+    fetchFailedText: t("pages.system.job.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    deleteFailedText: t("pages.system.job.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    batchDeleteFailedText: t("pages.system.job.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    exportFailedText: t("pages.system.job.messages.exportFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    batchConfirm: {
+      content: count =>
+        t("pages.system.job.dialogs.deleteSelectedConfirm", { count }),
+      title: t("common.systemTip"),
+      confirmButtonText: t("common.ok"),
+      cancelButtonText: t("common.cancel")
+    },
+    deleteSuccessText: ({ row }) =>
+      row
+        ? t("pages.system.job.messages.deleteSuccess", { name: row.name })
+        : t("pages.system.job.messages.deleteSelectedSuccess")
+  });
   /** 表格索引 */
-  const indexMethod = (index: number) => {
-    return index + 1 + (pagination.currentPage - 1) * pagination.pageSize;
-  };
+  const indexMethod = createIndexMethod(pagination);
   /**
    * 定义表头和数据格式
    */
@@ -82,76 +141,6 @@ export function useDept() {
       slot: "operation"
     }
   ]);
-  /**
-   * 重置函数
-   * @param formEl form对象
-   */
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  /**
-   * 加载数据
-   */
-  async function onSearch() {
-    loading.value = true;
-    try {
-      // 先获取字典数据
-      await getDictDetails("job_status");
-
-      // 数据格式验证
-      if (!formQuery) {
-        message(t("pages.system.job.messages.invalidParams"), {
-          type: "error"
-        });
-        return;
-      }
-
-      formQuery.page = pagination.currentPage - 1;
-      formQuery.size = pagination.pageSize;
-      dataList.splice(0, dataList.length);
-
-      const res = await CRUD.get<FormQuery, FormItemProps>(crudURL, {
-        params: formQuery
-      });
-
-      // 数据格式验证
-      if (!res || !res.data || !Array.isArray(res.data.content)) {
-        message(t("pages.system.job.messages.invalidResponse"), {
-          type: "error"
-        });
-        console.error("返回数据格式错误:", res);
-        return;
-      }
-
-      // 空数据处理
-      if (res.data.content.length === 0) {
-        message(t("pages.system.job.messages.noData"), { type: "info" });
-      }
-
-      pagination.total = res.data.totalElements;
-      dataList.push(...res.data.content);
-    } catch (error) {
-      message(
-        t("pages.system.job.messages.fetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-      console.error("获取岗位数据失败:", error);
-      // 错误恢复：使用缓存数据或默认数据
-      if (dataList.length === 0) {
-        dataList.splice(0, dataList.length);
-        pagination.total = 0;
-      }
-    } finally {
-      loading.value = false;
-    }
-  }
   /**
    * 新增修改函数
    * @param mode 模式：add 新增 / edit 编辑
@@ -226,33 +215,6 @@ export function useDept() {
     }
   }
   /**
-   * 删除函数
-   * @param row 删除的数据
-   */
-  async function handleDelete(row) {
-    try {
-      await CRUD.delete(crudURL, {
-        data: [row.id]
-      });
-      message(
-        t("pages.system.job.messages.deleteSuccess", { name: row.name }),
-        {
-          type: "success"
-        }
-      );
-      onSearch();
-    } catch (error) {
-      message(
-        t("pages.system.job.messages.deleteFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  }
-  /**
    * 状态: 停用 启用
    * @param row   表数据
    * @param index 数据索引
@@ -297,94 +259,6 @@ export function useDept() {
       row.enabled = !row.enabled;
     }
   }
-
-  async function deleteAll() {
-    try {
-      await ElMessageBox.confirm(
-        t("pages.system.job.dialogs.deleteSelectedConfirm", {
-          count: multipleSelection.value.length
-        }),
-        t("common.systemTip"),
-        {
-          confirmButtonText: t("common.ok"),
-          cancelButtonText: t("common.cancel"),
-          type: "warning",
-          dangerouslyUseHTMLString: true,
-          draggable: true
-        }
-      );
-
-      await CRUD.delete(crudURL, {
-        data: multipleSelection.value.map(dept => dept.id)
-      });
-      message(t("pages.system.job.messages.deleteSelectedSuccess"), {
-        type: "success"
-      });
-      onSearch();
-    } catch (error) {
-      // 用户取消操作
-      if (error !== "cancel") {
-        message(
-          t("pages.system.job.messages.deleteFailed", {
-            error: error.message || t("common.messages.unknownError")
-          }),
-          {
-            type: "error"
-          }
-        );
-      }
-    }
-  }
-  /**
-   * 下载表格数据
-   */
-  const exportClick = async () => {
-    try {
-      await CRUD.download(crudURL);
-      message(t("common.messages.exportSuccess"), {
-        type: "success"
-      });
-    } catch (error) {
-      message(
-        t("pages.system.job.messages.exportFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  };
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    formQuery.size = pagination.pageSize;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    formQuery.page = pagination.currentPage - 1;
-    onSearch();
-  }
-
-  /**
-   * 多选
-   * @param val 选中的数据
-   */
-  const handleSelectionChange = val => {
-    multipleSelection.value = val;
-  };
-  /** 页面初始化完成执行的函数 */
-  onMounted(() => {
-    onSearch();
-  });
 
   /** 字典查询 */
   async function getDictDetails(name) {

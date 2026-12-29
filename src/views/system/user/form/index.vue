@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "../utils/rule";
 import { FormProps } from "../utils/types";
 import { usePublicHooks } from "@/utils/theme";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
@@ -39,14 +40,8 @@ const sexOptions = computed(() => [
     label: t("common.female")
   }
 ]);
-const ruleFormRef = ref();
 const { switchStyle } = usePublicHooks();
-const newFormInline = ref(props.formInline);
-
-function getRef() {
-  return ruleFormRef.value;
-}
-
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 defineExpose({ getRef });
 </script>
 

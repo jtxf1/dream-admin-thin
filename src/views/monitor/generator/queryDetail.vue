@@ -2,7 +2,7 @@
 import { useDetail } from "./hook";
 import { onMounted, ref } from "vue";
 import { get, type Generator } from "@/api/generator/generator";
-import { Code } from "@/views/editor/components";
+import { Code } from "@/components/ReCodeEditor";
 
 defineOptions({
   name: "TabQueryDetail"

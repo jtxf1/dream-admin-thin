@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { RoleFormProps } from "../utils/types";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 const props = withDefaults(defineProps<RoleFormProps>(), {
@@ -14,7 +14,7 @@ const props = withDefaults(defineProps<RoleFormProps>(), {
   })
 });
 
-const newFormInline = ref(props.formInline);
+const { newFormInline } = useDialogForm(props);
 </script>
 
 <template>

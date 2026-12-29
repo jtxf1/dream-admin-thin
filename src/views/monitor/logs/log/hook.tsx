@@ -1,36 +1,48 @@
 import { message } from "@/utils/message";
 import {
   get,
+  download,
   delInfo,
   queryErrorLogDetail,
+  type ILog,
   type LogQueryCriteria
 } from "@/api/monitor/log";
-import type { PaginationProps } from "@pureadmin/table";
-import { type Ref, computed, reactive, ref, onMounted, toRaw } from "vue";
+import { computed, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
-import { addDialog } from "@/components/ReDialog";
-import { Code } from "@/views/editor/components";
 import { ReStatusTag } from "@/components/ReStatusTag";
 import { formatDateTime } from "@/utils/date";
+import { useExceptionDetailDialog } from "@/hooks/useExceptionDetailDialog";
+import { useCrudTable } from "@/hooks/useCrudTable";
+import { useBlobExport } from "@/hooks/useBlobExport";
 
-export function useLog(tableRef: Ref) {
+export function useLog() {
   const { t } = useI18n();
-  const form = reactive({
-    blurry: "",
-    createTime: [],
-    logType: ""
+  const { open: openExceptionDetail } = useExceptionDetailDialog<ILog>({
+    fetchDetail: row => queryErrorLogDetail(row.id as number),
+    title: row => row.description
   });
-  const dataList = ref([]);
-  const loading = ref(true);
-  const selectedNum = ref(0);
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange
+  } = useCrudTable<LogQueryCriteria, ILog>({
+    url: "logs",
+    createQuery: () => ({
+      blurry: "",
+      createTime: [],
+      logType: "",
+      page: 0,
+      size: 10
+    }),
+    fetcher: params => get(toRaw(params.params))
+  });
+  const { exportClick } = useBlobExport(() => download(null));
 
-  const pagination = reactive<PaginationProps>({
-    total: 0,
-    pageSize: 10,
-    pageSizes: [10, 20, 50],
-    currentPage: 1,
-    background: true
-  });
   const columns = computed<TableColumnList>(() => [
     {
       type: "expand",
@@ -66,22 +78,7 @@ export function useLog(tableRef: Ref) {
       prop: "time",
       minWidth: 100,
       cellRenderer: ({ row, props }) => (
-        <ReStatusTag
-          size={props.size}
-          value={row.time <= 100}
-          options={[
-            {
-              value: true,
-              label: row.time + "ms",
-              type: "success"
-            },
-            {
-              value: false,
-              label: row.time + "ms",
-              type: "warning"
-            }
-          ]}
-        />
+        <ReStatusTag size={props.size} preset="duration" time={row.time} />
       )
     },
     {
@@ -125,35 +122,11 @@ export function useLog(tableRef: Ref) {
           type="danger"
           effect="dark"
           fallbackLabel={t("pages.monitor.log.actions.viewException")}
-          onClick={() => onHideFooterClick(row)}
+          onClick={() => openExceptionDetail(row)}
         />
       )
     }
   ]);
-
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    onSearch();
-  }
-
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    onSearch();
-  }
-
-  /** 当CheckBox选择项发生变化时会触发该事件 */
-  function handleSelectionChange(val) {
-    selectedNum.value = val.length;
-    // 重置表格高度
-    tableRef.value.setAdaptive();
-  }
-
-  /** 取消选择 */
-  function onSelectionCancel() {
-    selectedNum.value = 0;
-    // 用于多选表格，清空用户的选择
-    tableRef.value.getTableRef().clearSelection();
-  }
 
   /** 清空日志 */
   function clearAll() {
@@ -173,56 +146,23 @@ export function useLog(tableRef: Ref) {
       });
   }
 
-  async function onSearch() {
-    loading.value = true;
-    const forms: LogQueryCriteria = toRaw(form);
-    forms.page = pagination.currentPage - 1;
-    forms.size = pagination.pageSize;
-    const { data } = await get(forms);
-
-    dataList.value = data?.content;
-    pagination.total = data?.totalElements;
-
-    loading.value = false;
-  }
-
-  function onHideFooterClick(row) {
-    queryErrorLogDetail(row.id).then(res => {
-      addDialog({
-        title: row.description,
-        hideFooter: true,
-        fullscreen: true,
-        contentRenderer: () => (
-          <p>
-            <Code code={res?.data?.exception} type="type" />
-          </p>
-        )
-      });
-    });
-  }
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  onMounted(() => {
-    onSearch();
-  });
-
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
     pagination,
-    selectedNum,
+    /** 搜索 */
     onSearch,
-    clearAll,
+    /** 重置 */
     resetForm,
+    /** 分页大小 */
     handleSizeChange,
-    onSelectionCancel,
+    /** 第几页 */
     handleCurrentChange,
-    handleSelectionChange
+    /** 清空日志 */
+    clearAll,
+    /** 导出 */
+    exportClick
   };
 }

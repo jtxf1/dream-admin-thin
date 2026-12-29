@@ -2,42 +2,67 @@ import editForm from "../form.vue";
 import logsList from "../logs.vue";
 import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
-import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, h, computed } from "vue";
+import { ref, h, computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { ElMessageBox } from "element-plus";
 import { CRUD } from "@/api/utils";
+import { createIndexMethod } from "@/utils/tableColumns";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useDept() {
   const { t } = useI18n();
-  //查询条件
-  const formQuery = reactive<FormQuery>({ sort: "id,asc" });
   /** 请求URL */
   const crudURL = "jobs";
   /** 新增编辑内容渲染 */
   const formRef = ref();
-  /** 表格数据 */
-  const dataList = reactive([]);
-  /** 表格加载状态 */
-  const loading = ref(true);
-  /** 多选选中的数据 */
-  const multipleSelection = ref([]);
   /** 字典列表 */
   const dictsDetails = ref([]);
-
-  /** 分页配置 */
-  const pagination = reactive<PaginationProps>({
-    total: 10,
-    pageSize: 10,
-    pageSizes: [10, 20, 50],
-    currentPage: 1,
-    align: "left"
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    handleDelete,
+    deleteAll,
+    exportClick
+  } = useCrudTable<FormQuery, FormItemProps>({
+    url: crudURL,
+    createQuery: () => ({ sort: "id,asc" }) as FormQuery,
+    fetchFailedText: t("pages.system.jobs.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    deleteFailedText: t("pages.system.jobs.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    batchDeleteFailedText: t("pages.system.jobs.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    exportFailedText: t("pages.system.jobs.messages.exportFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    batchConfirm: {
+      content: count =>
+        t("pages.system.jobs.dialogs.deleteSelectedConfirm", { count }),
+      title: t("common.systemTip"),
+      confirmButtonText: t("common.ok"),
+      cancelButtonText: t("common.cancel")
+    },
+    deleteSuccessText: ({ row }) =>
+      row
+        ? t("pages.system.jobs.messages.deleteSuccess", {
+            name: row.jobName
+          })
+        : t("pages.system.jobs.messages.deleteSelectedSuccess")
   });
   /** 表格索引 */
-  const indexMethod = (index: number) => {
-    return index + 1 + (pagination.currentPage - 1) * pagination.pageSize;
-  };
+  const indexMethod = createIndexMethod(pagination);
   /**
    * 定义表头和数据格式
    */
@@ -145,41 +170,6 @@ export function useDept() {
     }
   ]);
   /**
-   * 重置函数
-   * @param formEl form对象
-   */
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  /**
-   * 加载数据
-   */
-  async function onSearch() {
-    loading.value = true;
-    try {
-      dataList.splice(0, dataList.length);
-      const res = await CRUD.get<FormQuery, FormItemProps>(crudURL, {
-        params: formQuery
-      });
-      pagination.total = res.data.totalElements;
-      dataList.push(...res.data.content);
-    } catch (error) {
-      message(
-        t("pages.system.jobs.messages.fetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    } finally {
-      loading.value = false;
-    }
-  }
-  /**
    * 新增修改函数
    * @param mode 模式：add 新增 / edit 编辑
    * @param row 数据
@@ -258,88 +248,6 @@ export function useDept() {
       }
     });
   }
-  /**
-   * 删除函数
-   * @param row 删除的数据
-   */
-  async function handleDelete(row) {
-    try {
-      await CRUD.delete(crudURL, {
-        data: [row.id]
-      });
-      message(
-        t("pages.system.jobs.messages.deleteSuccess", { name: row.jobName }),
-        {
-          type: "success"
-        }
-      );
-      onSearch();
-    } catch (error) {
-      message(
-        t("pages.system.jobs.messages.deleteFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  }
-
-  async function deleteAll() {
-    try {
-      await ElMessageBox.confirm(
-        t("pages.system.jobs.dialogs.deleteSelectedConfirm", {
-          count: multipleSelection.value.length
-        }),
-        t("common.systemTip"),
-        {
-          confirmButtonText: t("common.ok"),
-          cancelButtonText: t("common.cancel"),
-          type: "warning",
-          dangerouslyUseHTMLString: true,
-          draggable: true
-        }
-      );
-
-      await CRUD.delete(crudURL, {
-        data: multipleSelection.value.map(dept => dept.id)
-      });
-      message(t("pages.system.jobs.messages.deleteSelectedSuccess"), {
-        type: "success"
-      });
-      onSearch();
-    } catch (error) {
-      // 用户取消操作
-      if (error !== "cancel") {
-        message(
-          t("pages.system.jobs.messages.deleteFailed", {
-            error: error.message || t("common.messages.unknownError")
-          }),
-          {
-            type: "error"
-          }
-        );
-      }
-    }
-  }
-  const exportClick = async () => {
-    try {
-      await CRUD.download(crudURL);
-      message(t("common.messages.exportSuccess"), {
-        type: "success"
-      });
-    } catch (error) {
-      message(
-        t("pages.system.jobs.messages.exportFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  };
   const runTask = async (id: number) => {
     try {
       await CRUD.put(crudURL + "/exec/" + id);
@@ -374,32 +282,6 @@ export function useDept() {
         }
       );
     }
-  };
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    formQuery.size = pagination.pageSize;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    formQuery.page = pagination.currentPage - 1;
-    onSearch();
-  }
-
-  /**
-   * 多选
-   * @param val 选中的数据
-   */
-  const handleSelectionChange = val => {
-    multipleSelection.value = val;
   };
 
   function openLogsDialog() {
@@ -451,10 +333,6 @@ export function useDept() {
       row.isPause = !row.isPause;
     }
   }
-  /** 页面初始化完成执行的函数 */
-  onMounted(() => {
-    onSearch();
-  });
 
   return {
     formQuery,

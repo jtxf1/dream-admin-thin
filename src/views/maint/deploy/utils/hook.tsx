@@ -8,7 +8,7 @@ import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { useCrudTable } from "@/hooks/useCrudTable";
-import { useCrudDialog } from "@/hooks/useCrudDialog";
+import { useCrudFormDialog } from "@/hooks/useCrudFormDialog";
 
 export function useDeploy() {
   const { t } = useI18n();
@@ -16,8 +16,6 @@ export function useDeploy() {
   const crudURL = "deploy";
   const appURL = "app";
   const serverURL = "serverDeploy";
-  /** 新增编辑弹窗 */
-  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   /** 新增编辑内容渲染 */
   const formRef = ref();
   const appList = reactive([]);
@@ -81,76 +79,40 @@ export function useDeploy() {
       slot: "operation"
     }
   ]);
-  /**
-   * 新增修改函数
-   * @param mode 模式
-   * @param row 数据
-   */
-  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const formInline = {
-      id: row?.id,
-      version: row?.version,
-      servers: row?.servers,
-      app: row?.app,
-      deploys: serverList,
-      appList: appList,
-      createTime: row?.createTime,
-      appId: row?.app?.id,
-      deployIds: row?.deploys?.map(server => server.id)
-    };
-    const title =
-      mode === "add"
-        ? t("pages.maint.deploy.dialogs.addTitle")
-        : t("pages.maint.deploy.dialogs.editTitle");
-    const confirmTitle =
-      mode === "add"
-        ? t("pages.maint.deploy.dialogs.addConfirm")
-        : t("pages.maint.deploy.dialogs.editConfirm");
-    openCrudDialog({
-      title,
-      formInline,
+  const { openDialog } = useCrudFormDialog<FormItemProps, FormItemProps>(
+    {
+      url: crudURL,
       component: editForm,
+      i18nPrefix: "pages.maint.deploy",
       width: "40%",
-      confirmTitle,
-      failedText: t(
-        mode === "add"
-          ? "common.messages.addFailed"
-          : "common.messages.editFailed"
-      ),
-      onSubmit: async (curData, formInstance) => {
-        const valid = await formInstance?.validate().catch(() => false);
-        if (!valid) return false;
-        if (mode === "add") {
-          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-            data: {
-              app: { id: curData.appId },
-              deploys: curData?.deployIds?.map(num => ({ id: num }))
-            }
-          });
-        } else if (mode === "edit") {
-          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-            data: {
-              id: curData.id,
-              app: { id: curData.appId },
-              deploys: curData?.deployIds?.map(num => ({ id: num }))
-            }
-          });
-        }
-        message(
-          t(
-            mode === "add"
-              ? "pages.maint.deploy.messages.addSuccess"
-              : "pages.maint.deploy.messages.editSuccess",
-            { name: curData?.app?.name }
-          ),
-          {
-            type: "success"
-          }
-        );
-        onSearch();
-      }
-    });
-  }
+      createFormInline: (_mode, row) => ({
+        id: row?.id,
+        version: row?.version,
+        servers: row?.servers,
+        app: row?.app,
+        deploys: serverList,
+        appList: appList,
+        createTime: row?.createTime,
+        appId: row?.app?.id,
+        deployIds: row?.deploys?.map(server => server.id)
+      }),
+      transformPayload: (mode, data) => {
+        const payload = {
+          app: { id: data.appId },
+          deploys: data?.deployIds?.map(num => ({ id: num }))
+        };
+        return mode === "edit" ? { id: data.id, ...payload } : payload;
+      },
+      successText: (mode, data) =>
+        t(
+          mode === "add"
+            ? "pages.maint.deploy.messages.addSuccess"
+            : "pages.maint.deploy.messages.editSuccess",
+          { name: data?.app?.name }
+        )
+    },
+    onSearch
+  );
   /**
    * 系统还原
    * @param title 标题

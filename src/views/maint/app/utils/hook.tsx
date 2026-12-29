@@ -1,18 +1,15 @@
 import editForm from "../form.vue";
-import { message } from "@/utils/message";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types.ts";
-import { CRUD } from "@/api/utils";
 import { useCrudTable } from "@/hooks/useCrudTable";
-import { useCrudDialog } from "@/hooks/useCrudDialog";
+import { useCrudFormDialog } from "@/hooks/useCrudFormDialog";
+import { createIndexMethod } from "@/utils/tableColumns";
 
 export function useApp() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "app";
-  /** 新增编辑弹窗 */
-  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   const {
     formQuery,
     dataList,
@@ -42,9 +39,7 @@ export function useApp() {
         : t("pages.maint.app.messages.deletedSelected")
   });
   /** 表格索引 */
-  const indexMethod = (index: number) => {
-    return index + 1 + (pagination.currentPage - 1) * pagination.pageSize;
-  };
+  const indexMethod = createIndexMethod(pagination);
   /**
    * 定义表头和数据格式
    */
@@ -93,78 +88,30 @@ export function useApp() {
       slot: "operation"
     }
   ]);
-  /**
-   * 新增修改函数
-   * @param mode 模式
-   * @param row 数据
-   */
-  function openDialog(
-    mode: "add" | "edit" | "copy" = "add",
-    row?: FormItemProps
-  ) {
-    const isCopy = mode === "copy";
-    const formInline = {
-      id: isCopy ? null : row?.id,
-      version: isCopy ? null : row?.version,
-      name: isCopy ? null : row?.name,
-      uploadPath: row?.uploadPath,
-      deployPath: row?.deployPath,
-      backupPath: row?.backupPath,
-      port: row?.port,
-      startScript: isCopy ? null : row?.startScript,
-      deployScript: isCopy ? null : row?.deployScript
-    };
-    const title =
-      mode === "add"
-        ? t("pages.maint.app.dialogs.addTitle")
-        : mode === "edit"
-          ? t("pages.maint.app.dialogs.editTitle")
-          : t("pages.maint.app.dialogs.copyTitle");
-    const confirmTitle =
-      mode === "add"
-        ? t("pages.maint.app.dialogs.addConfirm")
-        : mode === "edit"
-          ? t("pages.maint.app.dialogs.editConfirm")
-          : t("pages.maint.app.dialogs.copyConfirm");
-    openCrudDialog({
-      title,
-      formInline,
+  const { openDialog } = useCrudFormDialog<FormItemProps, FormItemProps>(
+    {
+      url: crudURL,
       component: editForm,
+      i18nPrefix: "pages.maint.app",
       width: "40%",
-      confirmTitle,
-      failedText: t(
-        mode === "add"
-          ? "common.messages.addFailed"
-          : "common.messages.editFailed"
-      ),
-      onSubmit: async (curData, formInstance) => {
-        const valid = await formInstance?.validate().catch(() => false);
-        if (!valid) return false;
-        if (mode === "copy") return false;
-        if (mode === "add") {
-          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        } else if (mode === "edit") {
-          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        }
-        message(
-          t(
-            mode === "add"
-              ? "pages.maint.app.messages.addSuccess"
-              : "pages.maint.app.messages.editSuccess",
-            { name: curData.name }
-          ),
-          {
-            type: "success"
-          }
-        );
-        onSearch();
+      copyWithoutSubmit: true,
+      createFormInline: (mode, row) => {
+        const isCopy = mode === "copy";
+        return {
+          id: isCopy ? null : row?.id,
+          version: isCopy ? null : row?.version,
+          name: isCopy ? null : row?.name,
+          uploadPath: row?.uploadPath,
+          deployPath: row?.deployPath,
+          backupPath: row?.backupPath,
+          port: row?.port,
+          startScript: isCopy ? null : row?.startScript,
+          deployScript: isCopy ? null : row?.deployScript
+        };
       }
-    });
-  }
+    },
+    onSearch
+  );
   return {
     formQuery,
     loading,

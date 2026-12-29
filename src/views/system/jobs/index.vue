@@ -1,13 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useDept } from "./utils/hook";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
@@ -18,7 +14,6 @@ defineOptions({
   name: "Jobs"
 });
 const { t } = useI18n();
-const tableRef = ref();
 const {
   formQuery,
   loading,
@@ -27,6 +22,7 @@ const {
   multipleSelection,
   pagination,
   onSearch,
+  resetForm,
   openDialog,
   handleDelete,
   handleSizeChange,
@@ -113,116 +109,45 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "add":
-      openDialog();
-      break;
-    case "edit":
-      openDialog("edit", multipleSelection[0]);
-      break;
-    case "delete":
-      deleteAll();
-      break;
-    case "export":
-      exportClick();
-      break;
-    case "logs":
-      openLogsDialog();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  add: () => openDialog(),
+  edit: () => openDialog("edit", multipleSelection[0]),
+  delete: () => deleteAll(),
+  export: () => exportClick(),
+  logs: () => openLogsDialog()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  switch (action) {
-    case "edit":
-      openDialog("edit", row);
-      break;
-    case "run":
-      runTask(row.id);
-      break;
-    case "recover":
-      recoverTask(row.id);
-      break;
-    case "delete":
-      handleDelete(row);
-      break;
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  edit: row => openDialog("edit", row),
+  run: row => runTask(row.id),
+  recover: row => recoverTask(row.id),
+  delete: row => handleDelete(row)
+});
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="formQuery"
-      :loading="loading"
-      @search="onSearch"
-      @reset="onSearch"
-    />
-
-    <PureTableBar
-      :title="t('pages.system.jobs.title')"
-      :columns="columns"
-      @refresh="onSearch"
-    >
-      <template #buttons>
-        <ReTableActions
-          :actions="tableActions"
-          :selectedCount="multipleSelection.length"
-          :loading="loading"
-          @action="handleTableAction"
-        />
-        <ReBatchActions
-          :actions="batchActions"
-          :selectedCount="multipleSelection.length"
-          @batchAction="handleTableAction"
-        />
-        <ReExport :loading="loading" @export="exportClick" />
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          ref="tableRef"
-          row-key="id"
-          align-whole="center"
-          table-layout="auto"
-          :loading="loading"
-          :size="size"
-          stripe
-          adaptive
-          :adaptiveConfig="{ offsetBottom: 108 }"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :pagination="pagination"
-          :paginationSmall="size === 'small' ? true : false"
-          showOverflowTooltip
-          default-expand-all
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          @selection-change="handleSelectionChange"
-          @page-size-change="handleSizeChange"
-          @page-current-change="handleCurrentChange"
-        >
-          <template #operation="{ row }">
-            <ReTableOperation
-              :row="row"
-              :size="size"
-              :operations="rowOperations"
-              @operation="handleRowOperation"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.system.jobs.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :table-actions="tableActions"
+    :batch-actions="batchActions"
+    :row-operations="rowOperations"
+    :selected-count="multipleSelection.length"
+    :table-props="{ 'default-expand-all': true }"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @table-action="handleTableAction"
+    @batch-action="handleTableAction"
+    @row-operation="handleRowOperation"
+    @selection-change="handleSelectionChange"
+    @page-size-change="handleSizeChange"
+    @page-current-change="handleCurrentChange"
+    @export="exportClick"
+  />
 </template>
-
-<style lang="scss" scoped>
-/* 使用Tailwind工具类替代原有样式 */
-
-/* :deep(.el-dropdown-menu__item i) 已通过在i元素上添加class="m-0"实现 */
-
-/* .search-form 已通过class="search-form bg-bg_color w-[99/100] pl-8 pt-[12px] space-y-3"实现 */
-</style>

@@ -1,36 +1,39 @@
-import { message } from "@/utils/message";
-import type { PaginationProps } from "@pureadmin/table";
-import { reactive, ref, onMounted, computed } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import type { LogsProps, FormQuery } from "./types";
-import { CRUD } from "@/api/utils";
-import { Code } from "@/views/editor/components";
-import { addDialog } from "@/components/ReDialog";
 import { ReStatusTag } from "@/components/ReStatusTag";
+import { createIndexMethod } from "@/utils/tableColumns";
+import { useExceptionDetailDialog } from "@/hooks/useExceptionDetailDialog";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useDept() {
   const { t } = useI18n();
-  //查询条件
-  const formQuery = reactive<FormQuery>({ sort: "id,asc" });
+  const { open: openExceptionDetail } = useExceptionDetailDialog<LogsProps>({
+    fetchDetail: async row => ({
+      data: { exception: row.exceptionDetail }
+    }),
+    title: row => row.jobName
+  });
   /** 请求URL */
   const crudURL = "jobs/logs";
-  /** 表格数据 */
-  const dataList = reactive([]);
-  /** 表格加载状态 */
-  const loading = ref(true);
-
-  /** 分页配置 */
-  const pagination = reactive<PaginationProps>({
-    total: 10,
-    pageSize: 10,
-    pageSizes: [10, 20, 50],
-    currentPage: 1,
-    align: "left"
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    onSearch,
+    handleSizeChange,
+    handleCurrentChange,
+    exportClick
+  } = useCrudTable<FormQuery, LogsProps>({
+    url: crudURL,
+    createQuery: () => ({ sort: "id,asc" }) as FormQuery,
+    fetchFailedText: t("pages.system.jobs.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    })
   });
   /** 表格索引 */
-  const indexMethod = (index: number) => {
-    return index + 1 + (pagination.currentPage - 1) * pagination.pageSize;
-  };
+  const indexMethod = createIndexMethod(pagination);
   /**
    * 定义表头和数据格式
    */
@@ -75,7 +78,7 @@ export function useDept() {
           type="danger"
           effect="dark"
           fallbackLabel={t("pages.system.jobs.logs.viewException")}
-          onClick={() => onHideFooterClick(row)}
+          onClick={() => openExceptionDetail(row)}
         />
       )
     },
@@ -84,22 +87,7 @@ export function useDept() {
       prop: "time",
       minWidth: 70,
       cellRenderer: ({ row, props }) => (
-        <ReStatusTag
-          size={props.size}
-          value={row.time <= 100}
-          options={[
-            {
-              value: true,
-              label: row.time + "ms",
-              type: "success"
-            },
-            {
-              value: false,
-              label: row.time + "ms",
-              type: "warning"
-            }
-          ]}
-        />
+        <ReStatusTag size={props.size} preset="duration" time={row.time} />
       )
     },
     {
@@ -131,63 +119,6 @@ export function useDept() {
       minWidth: 110
     }
   ]);
-  /**
-   * 加载数据
-   */
-  async function onSearch() {
-    dataList.splice(0, dataList.length);
-    await CRUD.get<FormQuery, LogsProps>(crudURL, {
-      params: formQuery
-    }).then(res => {
-      pagination.total = res.data.totalElements;
-      dataList.push(...res.data.content);
-    });
-    /** 表格加载完成 */
-    setTimeout(() => {
-      loading.value = false;
-    }, 500);
-  }
-  const exportClick = async () => {
-    CRUD.download(crudURL);
-    message(t("common.messages.exportSuccess"), {
-      type: "success"
-    });
-  };
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    formQuery.size = pagination.pageSize;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    formQuery.page = pagination.currentPage - 1;
-    onSearch();
-  }
-
-  function onHideFooterClick(row) {
-    addDialog({
-      title: row.jobName,
-      hideFooter: true,
-      fullscreen: true,
-      contentRenderer: () => (
-        <p>
-          <Code code={row?.exceptionDetail} type="type" />
-        </p>
-      )
-    });
-  }
-  /** 页面初始化完成执行的函数 */
-  onMounted(() => {
-    onSearch();
-  });
 
   return {
     formQuery,

@@ -5,7 +5,7 @@ import { SearchFormProps, SearchFormEmits } from "./types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import Search from "~icons/ep/search";
 import Refresh from "~icons/ep/refresh";
-import datePicker from "@/views/components/date-picker.vue";
+import { ReDatePicker } from "@/components/ReDatePicker";
 
 const props = withDefaults(defineProps<SearchFormProps>(), {
   loading: false,
@@ -49,14 +49,14 @@ const handleReset = () => {
           v-model="model[field.prop]"
           :placeholder="field.placeholder"
           :clearable="field.clearable"
-          :class="field.width ? `!w-[${field.width}]` : ''"
+          :style="field.width ? { width: field.width } : undefined"
         />
         <el-select
           v-else-if="field.type === 'select'"
           v-model="model[field.prop]"
           :placeholder="field.placeholder"
           :clearable="field.clearable"
-          :class="field.width ? `!w-[${field.width}]` : ''"
+          :style="field.width ? { width: field.width } : undefined"
         >
           <el-option
             v-for="option in field.options"
@@ -65,9 +65,15 @@ const handleReset = () => {
             :value="option.value"
           />
         </el-select>
-        <datePicker
-          v-else-if="field.type === 'date' || field.type === 'daterange'"
+        <ReDatePicker
+          v-else-if="
+            field.type === 'date' ||
+            field.type === 'daterange' ||
+            field.type === 'datetimerange'
+          "
           v-model="model[field.prop]"
+          :type="field.type === 'date' ? 'date' : 'datetimerange'"
+          :width="field.width"
         />
       </slot>
     </el-form-item>

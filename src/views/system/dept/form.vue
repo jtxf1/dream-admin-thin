@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted } from "vue";
+import { onMounted } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { usePublicHooks } from "@/utils/theme";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 
@@ -28,13 +29,8 @@ const props = withDefaults(defineProps<FormProps>(), {
   })
 });
 
-const ruleFormRef = ref();
 const { switchStyle } = usePublicHooks();
-const newFormInline = ref(props.formInline);
-
-function getRef() {
-  return ruleFormRef.value;
-}
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 onMounted(() => {
   // 在这里编写页面加载后要执行的代码
 });

@@ -1,16 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, reactive } from "vue";
+import { computed, reactive } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useDept } from "./utils/hook";
 import editForm from "./form.vue";
 import editFormDetail from "./formDictDetail.vue";
 import { ReFormDialog } from "@/components/ReFormDialog";
-import { PureTableBar } from "@/components/RePureTableBar";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
@@ -22,7 +19,6 @@ defineOptions({
   name: "Dict"
 });
 const { t } = useI18n();
-const tableRef = ref();
 
 const settingLR: ContextProps = reactive({
   minPercent: 20,
@@ -30,11 +26,6 @@ const settingLR: ContextProps = reactive({
   split: "vertical"
 });
 
-const settingTB: ContextProps = reactive({
-  minPercent: 20,
-  defaultPercent: 40,
-  split: "horizontal"
-});
 const {
   formQuery,
   loading,
@@ -42,8 +33,8 @@ const {
   dataList,
   multipleSelection,
   pagination,
-  dictsDetails,
   onSearch,
+  resetForm,
   openDialog,
   handleDelete,
   handleSizeChange,
@@ -53,6 +44,7 @@ const {
   exportClick,
   handleRowClick,
   dataListDictDetail,
+  loadingDictDetail,
   paginationDictDetail,
   columnsDictDetail,
   onSearchDictDetail,
@@ -156,22 +148,12 @@ const detailRowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "add":
-      openDialog();
-      break;
-    case "edit":
-      openDialog("edit", multipleSelection[0]);
-      break;
-    case "delete":
-      deleteAll();
-      break;
-    case "export":
-      exportClick();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  add: () => openDialog(),
+  edit: () => openDialog("edit", multipleSelection[0]),
+  delete: () => deleteAll(),
+  export: () => exportClick()
+});
 
 const handleDetailTableAction = (action: string) => {
   if (action === "add") {
@@ -179,13 +161,10 @@ const handleDetailTableAction = (action: string) => {
   }
 };
 
-const handleRowOperation = (action: string, row: any) => {
-  if (action === "edit") {
-    openDialog("edit", row);
-  } else if (action === "delete") {
-    handleDelete(row);
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  edit: row => openDialog("edit", row),
+  delete: row => handleDelete(row)
+});
 
 const handleDetailRowOperation = (action: string, row: any) => {
   if (action === "edit") {
@@ -197,13 +176,13 @@ const handleDetailRowOperation = (action: string, row: any) => {
 </script>
 
 <template>
-  <div class="main">
+  <div class="main dict-page">
     <ReSearchForm
       :fields="searchFields"
       :model="formQuery"
       :loading="loading"
       @search="onSearch"
-      @reset="onSearch"
+      @reset="resetForm()"
     />
 
     <splitpane :splitSet="settingLR">
@@ -212,118 +191,59 @@ const handleDetailRowOperation = (action: string, row: any) => {
         <!-- 自定义左侧面板的内容 -->
         <el-scrollbar>
           <div class="dv-a">
-            <PureTableBar
+            <ReCrudTablePage
               :title="t('pages.system.dict.title')"
+              :show-search="false"
+              :search-model="formQuery"
+              :loading="loading"
               :columns="columns"
+              :data="dataList"
+              :pagination="pagination"
+              :table-actions="tableActions"
+              :batch-actions="batchActions"
+              :row-operations="rowOperations"
+              :selected-count="multipleSelection.length"
+              :table-props="{
+                'default-expand-all': true,
+                onRowClick: handleRowClick
+              }"
               @refresh="onSearch"
-            >
-              <template #buttons>
-                <ReTableActions
-                  :actions="tableActions"
-                  :selectedCount="multipleSelection.length"
-                  :loading="loading"
-                  @action="handleTableAction"
-                />
-                <ReBatchActions
-                  :actions="batchActions"
-                  :selectedCount="multipleSelection.length"
-                  @batchAction="handleTableAction"
-                />
-                <ReExport :loading="loading" @export="exportClick" />
-              </template>
-              <template v-slot="{ size, dynamicColumns }">
-                <pure-table
-                  ref="tableRef"
-                  row-key="id"
-                  align-whole="center"
-                  table-layout="auto"
-                  :loading="loading"
-                  :size="size"
-                  adaptive
-                  stripe
-                  :adaptiveConfig="{ offsetBottom: 108 }"
-                  :data="dataList"
-                  :columns="dynamicColumns"
-                  :pagination="pagination"
-                  :paginationSmall="size === 'small' ? true : false"
-                  showOverflowTooltip
-                  default-expand-all
-                  :header-cell-style="{
-                    background: 'var(--el-fill-color-light)',
-                    color: 'var(--el-text-color-primary)'
-                  }"
-                  @selection-change="handleSelectionChange"
-                  @page-size-change="handleSizeChange"
-                  @page-current-change="handleCurrentChange"
-                  @row-click="handleRowClick"
-                >
-                  <template #operation="{ row }">
-                    <ReTableOperation
-                      :row="row"
-                      :size="size"
-                      :operations="rowOperations"
-                      @operation="handleRowOperation"
-                    />
-                  </template>
-                </pure-table>
-              </template>
-            </PureTableBar>
+              @table-action="handleTableAction"
+              @batch-action="handleTableAction"
+              @row-operation="handleRowOperation"
+              @selection-change="handleSelectionChange"
+              @page-size-change="handleSizeChange"
+              @page-current-change="handleCurrentChange"
+              @export="exportClick"
+            />
           </div>
         </el-scrollbar>
       </template>
       <!-- #paneR 表示指定该组件为右侧面板 -->
       <template #paneR>
-        <el-scrollbar
-          ><div class="dv-b">
-            <PureTableBar
+        <el-scrollbar>
+          <div class="dv-b">
+            <ReCrudTablePage
               :title="t('pages.system.dict.detailTitle')"
+              :show-search="false"
+              :search-model="formQuery"
+              :loading="loadingDictDetail"
               :columns="columnsDictDetail"
+              :data="dataListDictDetail"
+              :pagination="paginationDictDetail"
+              :table-actions="detailTableActions"
+              :show-batch-actions="false"
+              :show-export="false"
+              :row-operations="detailRowOperations"
+              :table-props="{ 'default-expand-all': true }"
               @refresh="onSearchDictDetail"
-            >
-              <template #buttons>
-                <ReTableActions
-                  :actions="detailTableActions"
-                  :selectedCount="0"
-                  :loading="loading"
-                  @action="handleDetailTableAction"
-                />
-              </template>
-              <template v-slot="{ size, dynamicColumns }">
-                <pure-table
-                  ref="tableRef"
-                  row-key="id"
-                  align-whole="center"
-                  table-layout="auto"
-                  :loading="loading"
-                  :size="size"
-                  adaptive
-                  stripe
-                  :adaptiveConfig="{ offsetBottom: 108 }"
-                  :data="dataListDictDetail"
-                  :columns="dynamicColumns"
-                  :pagination="paginationDictDetail"
-                  :paginationSmall="size === 'small' ? true : false"
-                  showOverflowTooltip
-                  default-expand-all
-                  :header-cell-style="{
-                    background: 'var(--el-fill-color-light)',
-                    color: 'var(--el-text-color-primary)'
-                  }"
-                  @page-size-change="handleSizeChange1"
-                  @page-current-change="handleCurrentChange1"
-                >
-                  <template #operation="{ row }">
-                    <ReTableOperation
-                      :row="row"
-                      :size="size"
-                      :operations="detailRowOperations"
-                      @operation="handleDetailRowOperation"
-                    />
-                  </template>
-                </pure-table>
-              </template>
-            </PureTableBar></div
-        ></el-scrollbar>
+              @table-action="handleDetailTableAction"
+              @row-operation="handleDetailRowOperation"
+              @page-size-change="handleSizeChange1"
+              @page-current-change="handleCurrentChange1"
+            />
+          </div>
+        </el-scrollbar>
       </template>
     </splitpane>
 
@@ -364,7 +284,7 @@ const handleDetailRowOperation = (action: string, row: any) => {
   }
 }
 
-.main {
+.dict-page {
   width: 100%;
   height: calc(110vh - 300px);
 }

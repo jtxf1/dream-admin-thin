@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
-import { getPickerShortcuts } from "@/views/monitor/utils";
+import { getPickerShortcuts } from "@/utils/date";
+import { ReDatePicker } from "@/components/ReDatePicker";
+import { useDialogForm } from "@/hooks/useDialogForm";
 const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -16,12 +17,7 @@ const props = withDefaults(defineProps<FormProps>(), {
   })
 });
 
-const ruleFormRef = ref();
-const newFormInline = ref(props.formInline);
-
-function getRef() {
-  return ruleFormRef.value;
-}
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 defineExpose({ getRef });
 </script>
 
@@ -78,10 +74,10 @@ defineExpose({ getRef });
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item :label="t('common.createTime')" prop="createTime">
-          <el-date-picker
+          <ReDatePicker
             v-model="newFormInline.createTime"
             type="date"
-            class="w-40!"
+            width="160px"
             :placeholder="t('pages.sysTools.cos.placeholders.createTime')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{
@@ -104,10 +100,10 @@ defineExpose({ getRef });
       </re-col>
       <re-col :value="12" :xs="24" :sm="24">
         <el-form-item :label="t('common.updateTime')" prop="updateTime">
-          <el-date-picker
+          <ReDatePicker
             v-model="newFormInline.updateTime"
             type="date"
-            class="w-40!"
+            width="160px"
             :placeholder="t('pages.sysTools.cos.placeholders.updateTime')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{
@@ -145,10 +141,10 @@ defineExpose({ getRef });
           :label="t('pages.sysTools.cos.fields.creationDate')"
           prop="creationDate"
         >
-          <el-date-picker
+          <ReDatePicker
             v-model="newFormInline.creationDate"
             type="date"
-            class="w-40!"
+            width="160px"
             :placeholder="t('pages.sysTools.cos.placeholders.creationDate')"
             :shortcuts="getPickerShortcuts()"
             :popper-options="{

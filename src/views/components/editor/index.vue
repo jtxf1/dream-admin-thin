@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { EditorUpload } from "./components";
+import { EditorUpload } from "@/components/ReRichEditor";
 
 /**
  * 编辑器页面组件

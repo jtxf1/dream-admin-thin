@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useMenu } from "./utils/hook";
 import { transformI18n } from "@/plugins/i18n";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
@@ -17,13 +14,12 @@ defineOptions({
 });
 
 const { t } = useI18n();
-const formRef = ref();
-const tableRef = ref();
 const {
-  form,
+  formQuery,
   loading,
   columns,
   dataList,
+  pagination,
   onSearch,
   resetForm,
   openDialog,
@@ -31,11 +27,6 @@ const {
   handleDelete,
   handleSelectionChange
 } = useMenu();
-
-function onFullscreen() {
-  // 重置表格高度
-  tableRef.value.setAdaptive();
-}
 
 const searchFields = computed<SearchFormField[]>(() => [
   {
@@ -96,91 +87,41 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "add":
-      openDialog();
-      break;
-    case "export":
-      exportClick();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  add: () => openDialog(),
+  export: () => exportClick()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  switch (action) {
-    case "edit":
-      openDialog("edit", row);
-      break;
-    case "addChild":
-      openDialog("add", { parentId: row.id } as any);
-      break;
-    case "delete":
-      handleDelete(row);
-      break;
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  edit: row => openDialog("edit", row),
+  addChild: row => openDialog("add", { parentId: row.id } as any),
+  delete: row => handleDelete(row)
+});
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="form"
-      :loading="loading"
-      @search="onSearch"
-      @reset="resetForm(formRef)"
-    />
-
-    <PureTableBar
-      :title="t('pages.system.menu.title')"
-      :columns="columns"
-      :isExpandAll="false"
-      :tableRef="tableRef?.getTableRef()"
-      @refresh="onSearch"
-      @fullscreen="onFullscreen"
-    >
-      <template #buttons>
-        <ReTableActions
-          :actions="tableActions"
-          :selectedCount="0"
-          :loading="loading"
-          @action="handleTableAction"
-        />
-        <ReExport :loading="loading" @export="exportClick" />
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          ref="tableRef"
-          adaptive
-          :adaptiveConfig="{ offsetBottom: 45 }"
-          align-whole="center"
-          row-key="id"
-          showOverflowTooltip
-          stripe
-          table-layout="auto"
-          :loading="loading"
-          :size="size"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          @selection-change="handleSelectionChange"
-        >
-          <template #operation="{ row }">
-            <ReTableOperation
-              :row="row"
-              :size="size"
-              :operations="rowOperations"
-              @operation="handleRowOperation"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.system.menu.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :show-pagination="false"
+    :is-expand-all="false"
+    :show-expand="true"
+    :table-actions="tableActions"
+    :row-operations="rowOperations"
+    :table-props="{ adaptiveConfig: { offsetBottom: 45 } }"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @table-action="handleTableAction"
+    @row-operation="handleRowOperation"
+    @selection-change="handleSelectionChange"
+    @export="exportClick"
+  />
 </template>
 
 <style lang="scss" scoped>

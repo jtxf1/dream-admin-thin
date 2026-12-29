@@ -1,10 +1,10 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules1 } from "./utils/rule";
 import { FormDictDetail } from "./utils/types";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 const props = withDefaults(defineProps<FormDictDetail>(), {
@@ -14,12 +14,7 @@ const props = withDefaults(defineProps<FormDictDetail>(), {
   })
 });
 
-const ruleFormRef = ref();
-const newFormInline = ref(props.formInline);
-
-function getRef() {
-  return ruleFormRef.value;
-}
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 defineExpose({ getRef });
 </script>
 

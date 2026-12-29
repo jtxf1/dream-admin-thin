@@ -25,8 +25,14 @@ export interface IStatusTagProps {
   value?: StatusTagValue;
   /** 状态映射配置，未命中时使用默认配置或 fallbackLabel */
   options?: IStatusTagOption[];
-  /** 内置预设：enabled 对应启用/停用 */
-  preset?: "enabled";
+  /** 内置预设：enabled 对应启用/停用，duration 对应耗时状态 */
+  preset?: "enabled" | "duration";
+  /** 耗时值，preset 为 duration 时使用 */
+  time?: number;
+  /** 耗时阈值，默认 100 */
+  threshold?: number;
+  /** 耗时单位，默认 ms */
+  unit?: string;
   /** 未命中映射时的兜底文本 */
   fallbackLabel?: string;
   /** 默认标签类型，默认 info */

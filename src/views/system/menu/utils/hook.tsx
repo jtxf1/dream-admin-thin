@@ -7,26 +7,25 @@ import {
   edit,
   del,
   download,
+  type IMenu,
   type MenuQueryCriteria
 } from "@/api/system/menu";
 import { transformI18n } from "@/plugins/i18n";
 import { addDialog } from "@/components/ReDialog";
-import { computed, reactive, ref, onMounted, h } from "vue";
+import { computed, ref, h } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { ReStatusTag, type IStatusTagOption } from "@/components/ReStatusTag";
 import { cloneDeep, isAllEmpty, deviceDetection } from "@pureadmin/utils";
+import { useCrudTable } from "@/hooks/useCrudTable";
+import { useBlobExport } from "@/hooks/useBlobExport";
+import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
 
 export function useMenu() {
   const { t } = useI18n();
-  const form = reactive<MenuQueryCriteria>({
-    title: ""
-  });
 
   const formRef = ref();
-  const dataList = ref([]);
-  const loading = ref(true);
 
   const menuTypeOptions = computed<IStatusTagOption[]>(() => [
     {
@@ -50,6 +49,64 @@ export function useMenu() {
       type: "info"
     }
   ]);
+
+  const {
+    formQuery,
+    loading,
+    dataList,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleDelete,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    deleteAll
+  } = useCrudTable<MenuQueryCriteria, IMenu>({
+    url: "menus",
+    createQuery: () => ({
+      title: ""
+    }),
+    fetcher: async ({ params }) => {
+      // 这里是返回一维数组结构，前端自行处理成树结构，返回格式要求：唯一id加父节点parentId，parentId取父节点id
+      const res = await get(params);
+      let newData = (res?.data ?? []) as IMenu[];
+      if (!isAllEmpty(params.title)) {
+        // 前端搜索菜单名称
+        newData = newData.filter(item =>
+          transformI18n(item.title).includes(params.title ?? "")
+        );
+      }
+      const tree = handleTree(newData) as IMenu[];
+      return {
+        ...res,
+        data: {
+          content: tree,
+          totalElements: tree.length
+        }
+      } as ApiAbstract<Page<IMenu>>;
+    },
+    deleter: ids => del(ids as number[]),
+    fetchFailedText: t("pages.system.menu.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    deleteSuccessText: ({ row }) =>
+      t("pages.system.menu.messages.deleteSuccess", {
+        name: transformI18n(row?.title ?? "")
+      }),
+    deleteFailedText: t("pages.system.menu.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    })
+  });
+
+  const { exportClick } = useBlobExport(() => download(formQuery), {
+    successText: t("pages.system.menu.messages.exportSuccess"),
+    failedText: error =>
+      t("pages.system.menu.messages.exportFailed", {
+        error: (error as Error)?.message || t("common.messages.unknownError")
+      })
+  });
 
   const columns = computed<TableColumnList>(() => [
     {
@@ -118,40 +175,6 @@ export function useMenu() {
     }
   ]);
 
-  function handleSelectionChange() {}
-
-  function resetForm(formEl) {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  }
-
-  async function onSearch() {
-    loading.value = true;
-    try {
-      const { data } = await get(form); // 这里是返回一维数组结构，前端自行处理成树结构，返回格式要求：唯一id加父节点parentId，parentId取父节点id
-      let newData = data;
-      if (!isAllEmpty(form.title)) {
-        // 前端搜索菜单名称
-        newData = newData.filter(item =>
-          transformI18n(item.title).includes(form.title)
-        );
-      }
-      dataList.value = handleTree(newData); // 处理成树结构
-    } catch (error) {
-      message(
-        t("pages.system.menu.messages.fetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    } finally {
-      loading.value = false;
-    }
-  }
-
   function formatHigherMenuOptions(treeList) {
     if (!treeList || !treeList.length) return [];
     const newTreeList = [];
@@ -176,7 +199,7 @@ export function useMenu() {
         formInline: {
           id: row?.id,
           menuType: row?.menuType ?? 0,
-          higherMenuOptions: formatHigherMenuOptions(cloneDeep(dataList.value)),
+          higherMenuOptions: formatHigherMenuOptions(cloneDeep(dataList)),
           parentId: row?.parentId ?? 0,
           title: row?.title ?? "",
           name: row?.name ?? "",
@@ -249,29 +272,6 @@ export function useMenu() {
     });
   }
 
-  async function handleDelete(row) {
-    try {
-      await del([row.id]);
-      message(
-        t("pages.system.menu.messages.deleteSuccess", {
-          name: transformI18n(row.title)
-        }),
-        {
-          type: "success"
-        }
-      );
-      onSearch();
-    } catch (error) {
-      message(
-        t("pages.system.menu.messages.deleteFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  }
   /**
    * 遍历对象的所有属性，将值为空字符串的属性替换为null。
    * @param curData 输入的对象
@@ -309,43 +309,14 @@ export function useMenu() {
     // 返回处理后的新对象
     return newData;
   }
-  const exportClick = async () => {
-    try {
-      const response: Blob = await download(form);
-      const a = document.createElement("a");
-      const url = window.URL.createObjectURL(response); // 创建媒体流 url ，详细了解可自己查 URL.createObjectURL（推荐 MDN ）
-
-      a.href = url;
-      a.style.display = "none";
-      document.body.appendChild(a);
-      a.click();
-      a.parentNode.removeChild(a);
-      window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-
-      message(t("pages.system.menu.messages.exportSuccess"), {
-        type: "success"
-      });
-    } catch (error) {
-      message(
-        t("pages.system.menu.messages.exportFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  };
-
-  onMounted(() => {
-    onSearch();
-  });
 
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
+    multipleSelection,
+    pagination,
     /** 搜索 */
     onSearch,
     /** 重置 */
@@ -354,7 +325,15 @@ export function useMenu() {
     openDialog,
     /** 删除菜单 */
     handleDelete,
+    /** 分页大小 */
+    handleSizeChange,
+    /** 第几页 */
+    handleCurrentChange,
+    /** 多选 */
     handleSelectionChange,
+    /** 删除 */
+    deleteAll,
+    /** 导出 */
     exportClick
   };
 }

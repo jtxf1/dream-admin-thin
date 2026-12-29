@@ -2,39 +2,90 @@ import { message } from "@/utils/message";
 import * as Role from "@/api/system/role";
 import * as Dept from "@/api/system/dept";
 import type { FormItemProps } from "../utils/types";
-import type { PaginationProps } from "@pureadmin/table";
-import { computed, reactive, ref, onMounted, toRaw } from "vue";
+import { computed, ref, onMounted, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
 import { handleTree } from "@/utils/tree";
 import * as Menu from "@/api/system/menu";
 import { cloneDeep } from "@pureadmin/utils";
 import { formatDateTime } from "@/utils/date";
-import type { ApiAbstract } from "@/utils/http/ApiAbstract";
+import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useRole() {
   const { t } = useI18n();
   const deptList = ref([]);
-  const form = reactive({
-    blurry: "",
-    createTime: "",
-    size: 10,
-    page: 0
-  });
   const formRef = ref();
-  const dataList = ref([]);
-  const loading = ref(true);
   const treeData = ref([]);
   const treeLoading = ref(true);
   const currentRow = ref([]);
   const parentId = ref<number>();
   const nenus = ref<ApiAbstract<Menu.Menu>>();
-  const pagination = reactive<PaginationProps>({
-    total: 0,
-    pageSize: 10,
-    currentPage: 1,
-    pageSizes: [10, 20, 50, 100],
-    background: true
+
+  const {
+    formQuery,
+    loading,
+    dataList,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleDelete,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    deleteAll,
+    exportClick
+  } = useCrudTable<Role.RoleQueryCriteria, Role.IRole>({
+    url: "roles",
+    createQuery: () => ({
+      page: 0,
+      size: 10,
+      blurry: "",
+      createTime: []
+    }),
+    fetcher: async ({ params }) => {
+      const res = await Role.get(params);
+      const page = res?.data as Page<Role.IRole> | undefined;
+      // 数据格式验证
+      if (!page || !Array.isArray(page.content)) {
+        message(t("pages.system.role.messages.invalidResponse"), {
+          type: "error"
+        });
+        console.error("返回数据格式错误:", page);
+        return {
+          ...res,
+          data: { content: [], totalElements: 0 }
+        };
+      }
+      // 空数据处理
+      if (page.content.length === 0) {
+        message(t("pages.system.role.messages.noData"), { type: "info" });
+      }
+      return res;
+    },
+    deleter: ids => Role.del(ids as number[]),
+    buildParams: query =>
+      Object.entries(toRaw(query))
+        .filter(
+          ([_, value]) =>
+            value !== null &&
+            value !== undefined &&
+            value !== "" &&
+            !(Array.isArray(value) && value.length === 0)
+        )
+        .reduce(
+          (acc, [key, value]) => ({ ...acc, [key]: value }),
+          {} as Role.RoleQueryCriteria
+        ),
+    fetchFailedText: t("pages.system.role.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    deleteSuccessText: ({ row }) =>
+      t("pages.system.role.messages.deleteSuccess", { name: row?.name }),
+    deleteFailedText: t("pages.system.role.messages.deleteFailed"),
+    immediate: false
   });
+
   const columns = computed<TableColumnList>(() => [
     {
       label: t("pages.system.role.fields.name"),
@@ -70,97 +121,12 @@ export function useRole() {
     }
   ]);
 
-  function handleDelete(row) {
-    Role.del([row.id])
-      .then(() => {
-        message(
-          t("pages.system.role.messages.deleteSuccess", { name: row.name }),
-          { type: "success" }
-        );
-        onSearch();
-      })
-      .catch(error => {
-        message(t("pages.system.role.messages.deleteFailed"), {
-          type: "error"
-        });
-        console.error("删除角色失败:", error);
-      });
-  }
-
-  function handleSizeChange(val: number) {
-    form.size = val;
-    onSearch();
-  }
-
-  function handleCurrentChange(val: number) {
-    form.page = val - 1;
-    onSearch();
-  }
   function handleCurrentChange1(value: any) {
     parentId.value = value?.id;
     const { data } = nenus.value;
     treeData.value = cloneDeep(handleTree(data, "id", "parentId"));
     currentRow.value = value?.menus?.map(item => item.id) ?? [-1];
   }
-
-  async function onSearch() {
-    loading.value = true;
-    try {
-      const params = Object.entries(toRaw(form))
-        .filter(([_, value]) => value !== null && value !== "")
-        .reduce((acc, [key, value]) => ({ ...acc, [key]: value }), {});
-
-      // 数据格式验证
-      if (!params) {
-        message(t("pages.system.role.messages.invalidParams"), {
-          type: "error"
-        });
-        return;
-      }
-
-      const { data } = await Role.get(params);
-
-      // 数据格式验证
-      if (!data || !Array.isArray(data.content)) {
-        message(t("pages.system.role.messages.invalidResponse"), {
-          type: "error"
-        });
-        console.error("返回数据格式错误:", data);
-        return;
-      }
-
-      // 空数据处理
-      if (data.content.length === 0) {
-        message(t("pages.system.role.messages.noData"), { type: "info" });
-      }
-
-      dataList.value = data.content;
-      pagination.total = data.totalElements;
-    } catch (error) {
-      message(
-        t("pages.system.role.messages.fetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-      console.error("获取角色数据失败:", error);
-      // 错误恢复：使用缓存数据或默认数据
-      if (dataList.value.length === 0) {
-        dataList.value = [];
-        pagination.total = 0;
-      }
-    } finally {
-      loading.value = false;
-    }
-  }
-
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
 
   function isFiniteNumber(value: any): value is number {
     return typeof value === "number" && isFinite(value);
@@ -311,10 +277,11 @@ export function useRole() {
   });
 
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
+    multipleSelection,
     deptList,
     pagination,
     treeData,
@@ -331,6 +298,9 @@ export function useRole() {
     handleSizeChange,
     handleCurrentChange,
     handleCurrentChange1,
+    handleSelectionChange,
+    deleteAll,
+    exportClick,
     formRef,
     dialogVisible,
     dialogLoading,

@@ -1,12 +1,9 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useOnline } from "./hook";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
@@ -17,17 +14,19 @@ defineOptions({
 
 const { t } = useI18n();
 const {
-  form,
+  formQuery,
   loading,
   columns,
   dataList,
+  multipleSelection,
   pagination,
   onSearch,
-  handleOffline,
+  resetForm,
+  handleDelete,
   handleSizeChange,
   handleCurrentChange,
   handleSelectionChange,
-  handleOfflineAll,
+  deleteAll,
   exportClick
 } = useOnline();
 
@@ -65,83 +64,35 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleBatchAction = (action: string) => {
-  if (action === "forceOffline") {
-    handleOfflineAll();
-  }
-};
+const { handleAction: handleBatchAction } = useTableActionHandlers({
+  forceOffline: () => deleteAll()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  if (action === "offline") {
-    handleOffline(row);
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  offline: row => handleDelete(row)
+});
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="form"
-      :loading="loading"
-      @search="onSearch"
-      @reset="onSearch"
-    />
-
-    <PureTableBar
-      :title="t('pages.monitor.online.title')"
-      :columns="columns"
-      @refresh="onSearch"
-    >
-      <template #buttons>
-        <ReBatchActions
-          :actions="batchActions"
-          :selectedCount="0"
-          @batchAction="handleBatchAction"
-        />
-        <ReExport :loading="loading" @export="exportClick" />
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          row-key="id"
-          align-whole="center"
-          showOverflowTooltip
-          table-layout="auto"
-          :loading="loading"
-          :size="size"
-          adaptive
-          stripe
-          :adaptiveConfig="{ offsetBottom: 108 }"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :pagination="pagination"
-          :paginationSmall="size === 'small' ? true : false"
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          @selection-change="handleSelectionChange"
-          @page-size-change="handleSizeChange"
-          @page-current-change="handleCurrentChange"
-        >
-          <template #operation="{ row }">
-            <ReTableOperation
-              :row="row"
-              :size="size"
-              :operations="rowOperations"
-              @operation="handleRowOperation"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.monitor.online.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :batch-actions="batchActions"
+    :row-operations="rowOperations"
+    :selected-count="multipleSelection.length"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @batch-action="handleBatchAction"
+    @row-operation="handleRowOperation"
+    @selection-change="handleSelectionChange"
+    @page-size-change="handleSizeChange"
+    @page-current-change="handleCurrentChange"
+    @export="exportClick"
+  />
 </template>
-
-<style scoped lang="scss">
-.search-form {
-  :deep(.el-form-item) {
-    margin-bottom: 12px;
-  }
-}
-</style>

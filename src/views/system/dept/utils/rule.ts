@@ -2,6 +2,7 @@ import { reactive } from "vue";
 import type { FormRules } from "element-plus";
 import { isPhone, isEmail } from "@pureadmin/utils";
 import { $t, transformI18n } from "@/plugins/i18n";
+import { requiredRule } from "@/utils/formRules";
 
 // 正则表达式定义
 const REGEXP_DEPT_NAME = /^[\u4e00-\u9fa5a-zA-Z0-9_]{2,20}$/;
@@ -9,11 +10,7 @@ const REGEXP_DEPT_NAME = /^[\u4e00-\u9fa5a-zA-Z0-9_]{2,20}$/;
 /** 自定义表单规则校验 */
 export const formRules = reactive(<FormRules>{
   name: [
-    {
-      required: true,
-      message: transformI18n($t("pages.system.dept.rules.nameRequired")),
-      trigger: "blur"
-    },
+    requiredRule(transformI18n($t("pages.system.dept.rules.nameRequired"))),
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_DEPT_NAME.test(value)) {
@@ -64,11 +61,10 @@ export const formRules = reactive(<FormRules>{
 /** 实时验证规则 */
 export const formRulesRealTime = reactive(<FormRules>{
   name: [
-    {
-      required: true,
-      message: transformI18n($t("pages.system.dept.rules.nameRequired")),
-      trigger: "input"
-    },
+    requiredRule(
+      transformI18n($t("pages.system.dept.rules.nameRequired")),
+      "input"
+    ),
     {
       validator: (rule, value, callback) => {
         if (!REGEXP_DEPT_NAME.test(value)) {

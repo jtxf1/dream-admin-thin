@@ -1,7 +1,7 @@
 export interface SearchFormField {
   label: string;
   prop: string;
-  type: "input" | "select" | "date" | "daterange" | "custom";
+  type: "input" | "select" | "date" | "daterange" | "datetimerange" | "custom";
   placeholder?: string;
   options?: Array<{ label: string; value: any }>;
   clearable?: boolean;

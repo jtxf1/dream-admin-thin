@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref, watch } from "vue";
+import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
 import { handleTree } from "@/utils/tree";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 
@@ -19,8 +20,9 @@ const props = withDefaults(defineProps<FormProps>(), {
     deptIds: []
   })
 });
-const ruleFormRef = ref();
-const newFormInline = ref(props.formInline);
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props, {
+  syncProps: true
+});
 const depts = ref(handleTree(newFormInline.value.depts, "id", "pid"));
 const props1 = {
   multiple: true,
@@ -28,19 +30,6 @@ const props1 = {
   label: "name",
   checkStrictly: true
 };
-
-// 监听props.formInline的变化，更新newFormInline
-watch(
-  () => props.formInline,
-  newValue => {
-    newFormInline.value = { ...newValue };
-  },
-  { deep: true }
-);
-
-function getRef() {
-  return ruleFormRef.value;
-}
 
 defineExpose({ getRef, newFormInline });
 </script>

@@ -6,7 +6,6 @@ import { handleTree } from "@/utils/tree";
 import { message } from "@/utils/message";
 import { usePublicHooks } from "@/utils/theme";
 import { addDialog } from "@/components/ReDialog";
-import type { PaginationProps } from "@pureadmin/table";
 import {
   hideTextAtIndex,
   getKeyList,
@@ -24,14 +23,19 @@ import ReCropperPreview from "@/components/ReCropperPreview";
 import * as Img from "@/api/tools/img";
 import { ExportUtil } from "@/utils/exportUtil";
 import { formatDateTime } from "@/utils/date";
-import { ReStatusTag } from "@/components/ReStatusTag";
 import { http } from "@/utils/http";
+import { ReStatusTag } from "@/components/ReStatusTag";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 // 类型定义
+interface TableInstance {
+  setAdaptive?: () => void;
+  getTableRef?: () => any;
+}
+
 interface TableRef {
-  value: {
-    setAdaptive: () => void;
-    getTableRef: () => any;
+  value?: TableInstance & {
+    tableRef?: TableInstance;
   };
 }
 
@@ -55,17 +59,6 @@ interface UserRow extends User.User {
   remark?: string;
 }
 
-interface FormData {
-  deptId: string;
-  deptIds: number[];
-  username: string;
-  createTime: string;
-  phone: string;
-  status: string;
-  blurry: string;
-  enabled: string;
-}
-
 interface PwdFormData {
   newPwd: string;
 }
@@ -85,40 +78,127 @@ interface UploadResult {
 
 export function useUser(tableRef: TableRef) {
   const { t } = useI18n();
-  const form = reactive<FormData>({
-    // 左侧部门树的id
-    deptId: "",
-    deptIds: [],
-    username: "",
-    createTime: "",
-    phone: "",
-    status: "",
-    blurry: "",
-    enabled: ""
-  });
   //要编辑的user
   const userEdit = reactive({ user: {} as Partial<UserRow> });
   const cropperBlob = ref<Blob | undefined>();
   const formRef = ref<{
     getRef: () => { validate: (callback: (valid: boolean) => void) => void };
   }>();
-  const dataList = ref<UserRow[]>([]);
-  const loading = ref(true);
   const switchLoadMap = ref<SwitchLoadMap>({});
   const { switchStyle } = usePublicHooks();
   const higherDeptOptions = ref<HigherDeptOption[] | undefined>();
   const treeData = ref<HigherDeptOption[]>([]);
   const treeLoading = ref(true);
-  const selectedNum = ref(0);
-  /** 分页配置 */
-  const pagination = reactive<PaginationProps>({
-    total: 0,
-    pageSize: 10,
-    pageSizes: [10, 20, 50, 100],
-    currentPage: 1,
-    align: "left",
-    background: true
+  // 重置的新密码
+  const pwdForm = reactive<PwdFormData>({
+    newPwd: ""
   });
+  // 当前密码强度（0-4）
+  const curScore = ref<number | undefined>();
+  const roleOptions = ref<Role.Role[]>([]);
+  const jobOptions = ref<User.Job[]>([]);
+  let batchDeleteIds: Array<number | string> = [];
+
+  function getTableInstance(): TableInstance | undefined {
+    const instance = tableRef.value;
+    if (!instance) return undefined;
+    return instance.tableRef ?? instance;
+  }
+
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    handleDelete,
+    deleteAll: deleteSelected
+  } = useCrudTable<User.UserQueryCriteria, UserRow>({
+    url: "users",
+    immediate: false,
+    createQuery: () => new User.UserQueryCriteria(),
+    fetcher: async params => {
+      const res = await User.get(params.params);
+      res.data?.content?.forEach(userFor => {
+        userFor["roleOptionsId"] = userFor.roles.map(x => x.id);
+        userFor["jobOptionsId"] = userFor.jobs.map(x => x.id);
+      });
+      return res;
+    },
+    deleter: ids => {
+      batchDeleteIds = ids;
+      return User.del(ids as number[]);
+    },
+    buildParams: (query, page) => {
+      const queryType = new User.UserQueryCriteria();
+      if (!isAllEmpty(query.blurry)) {
+        queryType.blurry = query.blurry;
+      }
+      if (!isAllEmpty(query.enabled)) {
+        queryType.enabled = query.enabled;
+      }
+      if (!isAllEmpty(query.createTime)) {
+        queryType.createTime = query.createTime;
+      }
+      if (query.deptIds && query.deptIds.length > 0) {
+        queryType.deptIds = query.deptIds;
+      }
+      queryType.page = page.currentPage - 1;
+      queryType.size = page.pageSize;
+      return queryType;
+    },
+    deleteConfirm: false,
+    batchConfirm: false,
+    fetchFailedText: t("pages.system.user.messages.fetchUsersFailed"),
+    deleteFailedText: t("pages.system.user.messages.deleteFailed"),
+    batchDeleteFailedText: t("pages.system.user.messages.batchDeleteFailed"),
+    deleteSuccessText: ({ row }) =>
+      row
+        ? t("pages.system.user.messages.deleteSuccess", { id: row.id })
+        : t("pages.system.user.messages.batchDeleteSuccess", {
+            ids: batchDeleteIds.join(",")
+          }),
+    onSelectionChange: rows => {
+      getTableInstance()?.setAdaptive?.();
+      userEdit.user = rows.length === 1 ? rows[0] : ({} as Partial<UserRow>);
+    }
+  });
+  pagination.pageSizes = [10, 20, 50, 100];
+  pagination.align = "left";
+
+  const exportClick = async (): Promise<void> => {
+    // 定义导出API函数
+    const exportApi = async (params: any, format: string) => {
+      const requestUrl = `/api/users/download?format=${format}`;
+      const config = { responseType: "blob" as const };
+      const blob = await http.get<Blob, null>(requestUrl, null, config);
+      return blob;
+    };
+
+    // 使用 ExportUtil 执行导出
+    await ExportUtil.export({
+      api: exportApi,
+      params: formQuery,
+      format: "excel",
+      fileName: `users_${new Date().getTime()}`,
+      onLoading: _loading => {
+        // 这里可以设置加载状态
+      },
+      onSuccess: () => {
+        // 导出成功的额外处理
+      },
+      onError: error => {
+        // 导出失败的额外处理
+        console.error("导出失败:", error);
+      }
+    });
+  };
+
   const columns = computed<TableColumnList>(() => [
     {
       label: t("pages.system.user.fields.selection"), // 如果需要表格多选，此处label必须设置
@@ -327,15 +407,6 @@ export function useUser(tableRef: TableRef) {
     ];
   });
 
-  // 重置的新密码
-  const pwdForm = reactive<PwdFormData>({
-    newPwd: ""
-  });
-  // 当前密码强度（0-4）
-  const curScore = ref<number | undefined>();
-  const roleOptions = ref<Role.Role[]>([]);
-  const jobOptions = ref<User.Job[]>([]);
-
   function onChange({ row, index }: { row: UserRow; index: number }) {
     const originalEnabled = row.enabled;
     const newEnabled = !originalEnabled;
@@ -384,125 +455,26 @@ export function useUser(tableRef: TableRef) {
       });
   }
 
-  function handleDelete(row: UserRow) {
-    User.del([row.id])
-      .then(() => {
-        message(t("pages.system.user.messages.deleteSuccess", { id: row.id }), {
-          type: "success"
-        });
-        onSearch();
-      })
-      .catch(error => {
-        message(t("pages.system.user.messages.deleteFailed"), {
-          type: "error"
-        });
-        console.error("删除用户失败:", error);
-      });
-  }
-
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    onSearch();
-  }
-
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    onSearch();
-  }
-
-  /** 当CheckBox选择项发生变化时会触发该事件 */
-  function handleSelectionChange(val: UserRow[]) {
-    selectedNum.value = val.length;
-    // 重置表格高度
-    tableRef.value.setAdaptive();
-    if (val.length === 1) {
-      userEdit.user = val[0];
-    } else {
-      userEdit.user = {} as Partial<UserRow>;
-    }
-  }
-
   /** 取消选择 */
   function onSelectionCancel() {
-    selectedNum.value = 0;
     userEdit.user = {} as Partial<UserRow>;
     // 用于多选表格，清空用户的选择
-    tableRef.value.getTableRef().clearSelection();
+    getTableInstance()?.getTableRef?.()?.clearSelection();
   }
 
   /** 批量删除 */
-  function onbatchDel() {
-    const curSelected = tableRef.value
-      .getTableRef()
-      .getSelectionRows() as UserRow[];
-    if (curSelected.length === 0) {
+  async function deleteAll() {
+    if (!multipleSelection.value.length) {
       message(t("pages.system.user.messages.selectUsersToDelete"), {
         type: "warning"
       });
       return;
     }
-
-    User.del(getKeyList(curSelected, "id"))
-      .then(() => {
-        message(
-          t("pages.system.user.messages.batchDeleteSuccess", {
-            ids: getKeyList(curSelected, "id")
-          }),
-          {
-            type: "success"
-          }
-        );
-        tableRef.value.getTableRef().clearSelection();
-        onSearch();
-      })
-      .catch(error => {
-        message(t("pages.system.user.messages.batchDeleteFailed"), {
-          type: "error"
-        });
-        console.error("批量删除用户失败:", error);
-      });
-  }
-
-  async function onSearch(): Promise<void> {
-    loading.value = true;
-    try {
-      const queryType = new User.UserQueryCriteria();
-      if (!isAllEmpty(form.blurry)) {
-        queryType.blurry = form.blurry;
-      }
-      if (!isAllEmpty(form.enabled)) {
-        queryType.enabled = form.enabled;
-      }
-      if (!isAllEmpty(form.createTime)) {
-        queryType.createTime = form.createTime;
-      }
-      if (form.deptIds && form.deptIds.length > 0) {
-        queryType.deptIds = form.deptIds;
-      }
-      queryType.page = pagination.currentPage - 1;
-      queryType.size = pagination.pageSize;
-      const data = await User.get(queryType);
-      data.data.content.forEach(userFor => {
-        userFor["roleOptionsId"] = userFor.roles.map(x => x.id);
-        userFor["jobOptionsId"] = userFor.jobs.map(x => x.id);
-      });
-      dataList.value = data.data.content;
-      pagination.total = data.data.totalElements;
-    } catch (error) {
-      message(t("pages.system.user.messages.fetchUsersFailed"), {
-        type: "error"
-      });
-      console.error("获取用户列表失败:", error);
-    } finally {
-      loading.value = false;
+    await deleteSelected();
+    if (!multipleSelection.value.length) {
+      getTableInstance()?.getTableRef?.()?.clearSelection();
     }
   }
-
-  const resetForm = (formEl: { resetFields: () => void } | undefined) => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
 
   function onTreeSelect({
     id,
@@ -511,8 +483,8 @@ export function useUser(tableRef: TableRef) {
     id: number;
     menuIds: (string | number)[];
   }) {
-    form.deptId = id.toString();
-    form.deptIds = menuIds.map(item => Number(item));
+    formQuery.deptId = id;
+    formQuery.deptIds = menuIds.map(item => Number(item));
     onSearch();
   }
 
@@ -614,7 +586,7 @@ export function useUser(tableRef: TableRef) {
               // 返回当前选中的行
               const editData =
                 row == null || row.id == null
-                  ? tableRef.value.getTableRef().getSelectionRows()
+                  ? getTableInstance()?.getTableRef?.()?.getSelectionRows()
                   : userClone;
               User.edit(editData)
                 .then(() => {
@@ -742,11 +714,10 @@ export function useUser(tableRef: TableRef) {
       }
     });
   }
+
   /** 批量重置密码 */
   function handleResetBatch() {
-    const curSelected = tableRef.value
-      .getTableRef()
-      .getSelectionRows() as UserRow[];
+    const curSelected = multipleSelection.value;
     if (curSelected.length === 0) {
       message(t("pages.system.user.messages.selectUsersToReset"), {
         type: "warning"
@@ -797,47 +768,20 @@ export function useUser(tableRef: TableRef) {
     });
   }
 
-  const exportClick = async (): Promise<void> => {
-    // 定义导出API函数
-    const exportApi = async (params: any, format: string) => {
-      const requestUrl = `/api/users/download?format=${format}`;
-      const config = { responseType: "blob" as const };
-      const blob = await http.get<Blob, null>(requestUrl, null, config);
-      return blob;
-    };
-
-    // 使用 ExportUtil 执行导出
-    await ExportUtil.export({
-      api: exportApi,
-      params: form,
-      format: "excel",
-      fileName: `users_${new Date().getTime()}`,
-      onLoading: _loading => {
-        // 这里可以设置加载状态
-      },
-      onSuccess: () => {
-        // 导出成功的额外处理
-      },
-      onError: error => {
-        // 导出失败的额外处理
-        console.error("导出失败:", error);
-      }
-    });
-  };
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
+    multipleSelection,
     treeData,
     treeLoading,
-    selectedNum,
     pagination,
     buttonClass,
     userEdit,
     onSearch,
     resetForm,
-    onbatchDel,
+    deleteAll,
     openDialog,
     onTreeSelect,
     handleDelete,

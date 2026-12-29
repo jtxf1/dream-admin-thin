@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
@@ -9,6 +8,7 @@ import { transformI18n } from "@/plugins/i18n";
 import { IconSelect } from "@/components/ReIcon";
 import Segmented from "@/components/ReSegmented";
 import ReAnimateSelector from "@/components/ReAnimateSelector";
+import { useDialogForm } from "@/hooks/useDialogForm";
 import {
   useMenuTypeOptions,
   useShowLinkOptions,
@@ -55,13 +55,7 @@ const props = withDefaults(defineProps<FormProps>(), {
   })
 });
 
-const ruleFormRef = ref();
-const newFormInline = ref(props.formInline);
-
-function getRef() {
-  return ruleFormRef.value;
-}
-
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 defineExpose({ getRef });
 </script>
 

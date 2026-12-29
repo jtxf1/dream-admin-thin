@@ -1,14 +1,13 @@
 <script setup lang="ts">
-import dayjs from "dayjs";
-import { ref, reactive, onMounted, watch } from "vue";
+import { ref, onMounted, watch } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import { useDark } from "./utils";
 import { ReNormalCountTo } from "@/components/ReCountTo";
 import { lineChart, roundChart } from "./components/chart";
 import { chartData } from "./data";
-import Gauge from "../components/echarts/gauge.vue";
-import Line from "../components/echarts/line.vue";
+import { ReSystemMonitorPanel } from "@/components/ReSystemMonitorPanel";
+import { useMonitorData } from "@/hooks/useMonitorData";
 import { type Monitor } from "@/api/monitor/monitor";
 import { useEventSource } from "@/utils/sse";
 import { getToken } from "@/utils/auth";
@@ -20,34 +19,20 @@ defineOptions({
 
 const { t } = useI18n();
 const { isDark } = useDark();
-const monitorCPU = reactive<Monitor>({});
 
 // 获取 SSE store 实例
 const sseStore = useSSEStore();
 
-const cpuValue = ref(0);
-const romValue = ref(0);
-const swapValue = ref(0);
-
-const cpuData = ref([0]);
-const romData = ref([0]);
-const xData = ref([dayjs().format("HH:mm:ss")]);
-/**
- * 将 GPU VRAM 从 bit 转换为 GB (不保留小数)。
- * @param monitorData - 包含 GPU 信息的对象，可能为 null 或 undefined。
- * @returns 如果 vRam 存在且不为空，则返回以 GB 为单位的整数；否则返回空字符串。
- */
-function convertVramBitToGB(vRam: number | null | any): string {
-  if (vRam != null) {
-    // 假设 0 也被视为空或无效
-    // 1 GB = 8 * 1024 * 1024 * 1024 bits
-    const bitsPerGB = 1024 * 1024 * 1024;
-    // 转换为 GB 并去除小数部分
-    const vRamInGB = Math.floor(vRam / bitsPerGB);
-    return `${vRamInGB}`;
-  }
-  return "";
-}
+const {
+  monitor,
+  cpuValue,
+  romValue,
+  swapValue,
+  cpuData,
+  romData,
+  xData,
+  push
+} = useMonitorData();
 
 const { connect } = useEventSource();
 
@@ -79,16 +64,7 @@ onMounted(() => {
             indexSSE.value = 0;
           }
           if (latestData) {
-            Object.assign(monitorCPU, latestData);
-            // 更新图表数据
-            const currentTime = dayjs().format("HH:mm:ss");
-            // 添加数据到数组
-            cpuData.value.push(parseFloat(latestData.cpu?.used || "0"));
-            romData.value.push(parseFloat(latestData.memory?.used || "0"));
-            xData.value.push(currentTime);
-            cpuValue.value = parseFloat(latestData.cpu?.used || "0");
-            romValue.value = parseFloat(latestData.memory?.used || "0");
-            swapValue.value = parseFloat(latestData.swap?.used || "0");
+            push(latestData);
           }
         }
       }
@@ -99,13 +75,21 @@ onMounted(() => {
 </script>
 
 <template>
-  <div>
-    <el-row :gutter="24" justify="space-around">
+  <ReSystemMonitorPanel
+    :monitor="monitor"
+    :cpu-value="cpuValue"
+    :rom-value="romValue"
+    :swap-value="swapValue"
+    :cpu-data="cpuData"
+    :rom-data="romData"
+    :x-data="xData"
+  >
+    <template #stat-cards>
       <re-col
         v-for="(item, index) in chartData"
         :key="index"
         v-motion
-        class="mb-[18px]"
+        class="mb-4.5"
         :value="6"
         :md="12"
         :sm="12"
@@ -152,155 +136,16 @@ onMounted(() => {
             </div>
             <lineChart
               v-if="item.data.length > 1"
-              class="!w-1/2"
+              class="w-1/2!"
               :color="item.color"
               :data="item.data"
             />
-            <roundChart v-else class="!w-1/2" />
+            <roundChart v-else class="w-1/2!" />
           </div>
         </el-card>
       </re-col>
-
-      <re-col
-        v-motion
-        class="mb-[18px]"
-        :value="14"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 400
-          }
-        }"
-      >
-        <el-card class="bar-card" shadow="never">
-          <Gauge
-            :cpu-value="cpuValue"
-            :rom-value="romValue"
-            :swap-value="swapValue"
-          />
-        </el-card>
-      </re-col>
-
-      <re-col
-        v-motion
-        class="mb-[18px]"
-        :value="8"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 480
-          }
-        }"
-      >
-        <el-card shadow="never">
-          <table
-            class="demo-typo-size"
-            style="width: 100%; table-layout: fixed; border-collapse: collapse"
-          >
-            <tbody>
-              <tr>
-                <!-- 第一个单元格：宽度50% -->
-                <td style="width: 10%; padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.os") }}
-                </td>
-                <!-- 第二个单元格：宽度50% -->
-                <td
-                  class="color-dark-light"
-                  style="width: 50%; padding: 8px; border: 1px solid #eee"
-                >
-                  <pre>{{ monitorCPU?.sys?.os }}<br/>{{ t("pages.welcome.running") }}:{{ monitorCPU?.sys?.day }}<br/>ip:{{ monitorCPU?.sys?.ip }}</pre>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.cpu") }}
-                </td>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  <pre>{{ monitorCPU?.cpu?.name }}<br/>{{ monitorCPU?.cpu?.core }}<br/>{{ monitorCPU?.cpu?.logic }}<br/>{{ monitorCPU?.cpu?.used }}/{{ monitorCPU?.cpu?.idle }}
-                  </pre>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.memory") }}
-                </td>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ monitorCPU?.memory?.used }}/{{ monitorCPU?.memory?.total
-                  }}<br />{{ t("pages.welcome.remaining") }}：{{
-                    monitorCPU?.memory?.available
-                  }}
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.disk") }}
-                </td>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ monitorCPU?.disk?.used }}/{{ monitorCPU?.disk?.total
-                  }}<br />{{ t("pages.welcome.remaining") }}：{{
-                    monitorCPU?.disk?.available
-                  }}
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.gpu") }}
-                </td>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  <pre>{{ monitorCPU?.gpu?.name }} <br/>{{ convertVramBitToGB(monitorCPU?.gpu?.vRam) }}GB
-                  </pre>
-                </td>
-              </tr>
-              <tr>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  {{ t("pages.welcome.swap") }}
-                </td>
-                <td style="padding: 8px; border: 1px solid #eee">
-                  <pre>{{ monitorCPU?.swap?.used }}/{{ monitorCPU?.swap?.total }}<br/>{{ t("pages.welcome.remaining") }}{{ monitorCPU?.swap?.available }}</pre>
-                </td>
-              </tr>
-            </tbody>
-          </table>
-        </el-card>
-      </re-col>
-
-      <re-col
-        v-motion
-        class="mb-[18px]"
-        :value="24"
-        :xs="24"
-        :initial="{
-          opacity: 0,
-          y: 100
-        }"
-        :enter="{
-          opacity: 1,
-          y: 0,
-          transition: {
-            delay: 560
-          }
-        }"
-      >
-        <el-card shadow="never" class="h-[480px]">
-          <div class="flex justify-between items-start mt-3">
-            <Line :cpu-data="cpuData" :rom-data="romData" :x-data="xData" />
-          </div>
-        </el-card>
-      </re-col>
-    </el-row>
-  </div>
+    </template>
+  </ReSystemMonitorPanel>
 </template>
 
 <style lang="scss" scoped>

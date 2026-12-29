@@ -42,8 +42,18 @@ export interface IUseCrudTableOptions<
   deleteConfirm?: IDeleteConfirmOptions | false;
   /** 批量删除确认配置；传 false 可关闭，默认回退到 confirm */
   batchConfirm?: IDeleteConfirmOptions | false;
+  /** 查询参数构造，适配页面自定义查询协议 */
+  buildParams?: (formQuery: TQuery, pagination: PaginationProps) => TQuery;
+  /** 选择变化回调 */
+  onSelectionChange?: (rows: TRow[]) => void;
   /** 查询失败提示文案，默认使用 common.messages.fetchFailed */
   fetchFailedText?: string;
+  /** 单条删除失败提示文案 */
+  deleteFailedText?: string;
+  /** 批量删除失败提示文案，默认回退到 deleteFailedText */
+  batchDeleteFailedText?: string;
+  /** 导出失败提示文案 */
+  exportFailedText?: string;
   /** 删除成功提示文案，默认使用 common.success */
   deleteSuccessText?:
     string | ((context: { row?: TRow; count: number }) => string);
@@ -108,7 +118,10 @@ export function useCrudTable<
     loading.value = true;
     dataList.splice(0, dataList.length);
     try {
-      const res = await fetcher({ params: formQuery });
+      const params = options.buildParams
+        ? options.buildParams(formQuery, pagination)
+        : formQuery;
+      const res = await fetcher({ params });
       const page = res?.data as Page<TRow> | undefined;
       pagination.total = page?.totalElements ?? 0;
       if (Array.isArray(page?.content)) {
@@ -143,6 +156,7 @@ export function useCrudTable<
 
   function handleSelectionChange(rows: TRow[]): void {
     multipleSelection.value = rows;
+    options.onSelectionChange?.(rows);
   }
 
   function resolveConfirmOptions(
@@ -200,7 +214,7 @@ export function useCrudTable<
       await onSearch();
     } catch (error) {
       if (isCancelError(error)) return;
-      message(t("common.messages.deleteFailed"), {
+      message(options.deleteFailedText ?? t("common.messages.deleteFailed"), {
         type: "error"
       });
     }
@@ -219,9 +233,14 @@ export function useCrudTable<
       await onSearch();
     } catch (error) {
       if (isCancelError(error)) return;
-      message(t("common.messages.deleteFailed"), {
-        type: "error"
-      });
+      message(
+        options.batchDeleteFailedText ??
+          options.deleteFailedText ??
+          t("common.messages.deleteFailed"),
+        {
+          type: "error"
+        }
+      );
     }
   }
 
@@ -232,7 +251,7 @@ export function useCrudTable<
         type: "success"
       });
     } catch (error) {
-      message(t("common.messages.exportFailed"), {
+      message(options.exportFailedText ?? t("common.messages.exportFailed"), {
         type: "error"
       });
       console.error(error);

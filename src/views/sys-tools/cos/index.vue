@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useCosBucket } from "./utils/hook";
 import { PureTableBar } from "@/components/RePureTableBar";
 import { ReSearchForm } from "@/components/ReSearchForm";
@@ -99,30 +100,17 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "add":
-      openDialog();
-      break;
-    case "edit":
-      openDialog("edit", multipleSelection[0]);
-      break;
-    case "delete":
-      deleteAll();
-      break;
-    case "export":
-      exportClick();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  add: () => openDialog(),
+  edit: () => openDialog("edit", multipleSelection[0]),
+  delete: () => deleteAll(),
+  export: () => exportClick()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  if (action === "edit") {
-    openDialog("edit", row);
-  } else if (action === "delete") {
-    handleDelete(row);
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  edit: row => openDialog("edit", row),
+  delete: row => handleDelete(row)
+});
 </script>
 
 <template>

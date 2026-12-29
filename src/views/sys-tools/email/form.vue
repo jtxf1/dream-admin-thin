@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { ref } from "vue";
 import { useI18n } from "vue-i18n";
 import ReCol from "@/components/ReCol";
 import ReFormItem from "@/components/ReFormItem/src/index.vue";
@@ -7,6 +6,7 @@ import { message } from "@/utils/message";
 import { CRUD } from "@/api/utils";
 import { formRules } from "./utils/rule";
 import { FormProps } from "./utils/types";
+import { useDialogForm } from "@/hooks/useDialogForm";
 
 const { t } = useI18n();
 const props = withDefaults(defineProps<FormProps>(), {
@@ -16,8 +16,7 @@ const props = withDefaults(defineProps<FormProps>(), {
   })
 });
 
-const ruleFormRef = ref();
-const newFormInline = ref(props.formInline);
+const { ruleFormRef, newFormInline, getRef } = useDialogForm(props);
 
 const submitForm = formEl => {
   formEl.validate(valid => {
@@ -47,9 +46,6 @@ const submitForm = formEl => {
     }
   });
 };
-function getRef() {
-  return ruleFormRef.value;
-}
 defineExpose({ getRef });
 </script>
 

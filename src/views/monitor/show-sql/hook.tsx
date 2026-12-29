@@ -1,21 +1,34 @@
-import { computed, reactive, ref, onMounted } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { formatTime } from "@/utils/date";
-import { getShowSql } from "@/api/monitor/log";
+import { getShowSql, type IShowSql } from "@/api/monitor/log";
 import type { PageQuery } from "@/utils/http/ApiAbstract";
-import { pagination } from "@/api/utils";
 import { addDialog } from "@/components/ReDialog";
-import { Code } from "@/views/editor/components";
+import { Code } from "@/components/ReCodeEditor";
 import { View as IconView } from "@element-plus/icons-vue";
+import { useCrudTable } from "@/hooks/useCrudTable";
+
+type ShowSqlRow = IShowSql & {
+  id?: number | string;
+  description?: string;
+};
 
 export function useSql() {
   const { t } = useI18n();
-  //查询条件
-  const formQuery = reactive<PageQuery>({ sort: "id,asc" });
-  /** 表格数据 */
-  const dataList = reactive([]);
-  /** 表格加载状态 */
-  const loading = ref(true);
+  const {
+    formQuery,
+    loading,
+    dataList,
+    pagination,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange
+  } = useCrudTable<PageQuery, ShowSqlRow>({
+    url: "generator/slowLog",
+    createQuery: () => ({ sort: "id,asc" }),
+    fetcher: params => getShowSql(params.params)
+  });
   /**
    * 定义表头和数据格式
    */
@@ -95,7 +108,7 @@ export function useSql() {
     }
   ]);
 
-  function onHideFooterClick(row) {
+  function onHideFooterClick(row: ShowSqlRow) {
     addDialog({
       title: row.description,
       hideFooter: true,
@@ -107,51 +120,6 @@ export function useSql() {
       )
     });
   }
-  /**
-   * 重置函数
-   * @param formEl form对象
-   */
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  /**
-   * 加载数据
-   */
-  async function onSearch() {
-    dataList.splice(0, dataList.length);
-    await getShowSql(formQuery).then(res => {
-      pagination.total = res.data.totalElements;
-      dataList.push(...res.data.content);
-    });
-    /** 表格加载完成 */
-    loading.value = false;
-  }
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    formQuery.size = pagination.pageSize;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    formQuery.page = pagination.currentPage - 1;
-    onSearch();
-  }
-
-  /** 页面初始化完成执行的函数 */
-  onMounted(() => {
-    onSearch();
-  });
 
   return {
     formQuery,

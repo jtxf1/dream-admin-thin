@@ -1,11 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useGenerator, useDetail } from "./hook";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
@@ -17,13 +15,14 @@ defineOptions({
 const { t } = useI18n();
 const { toDetail } = useDetail();
 const {
-  form,
+  formQuery,
   loading,
   columns,
   dataList,
   pagination,
   changeList,
   onSearch,
+  resetForm,
   generateCode,
   handleSizeChange,
   handleCurrentChange,
@@ -53,11 +52,9 @@ const batchActions = computed<BatchAction[]>(() => [
   }
 ]);
 
-const handleBatchAction = (action: string) => {
-  if (action === "sync") {
-    syncCode(null);
-  }
-};
+const { handleAction: handleBatchAction } = useTableActionHandlers({
+  sync: () => syncCode(null)
+});
 
 const rowOperations = computed<TableOperation[]>(() => [
   {
@@ -84,107 +81,53 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleRowOperation = (action: string, row: any) => {
-  switch (action) {
-    case "preview":
-      toDetail({
-        id: row.tableName,
-        name: "TabQueryDetail",
-        path: "queryDetail",
-        title: t("pages.monitor.generator.actions.preview"),
-        apiName: row.remark
-      });
-      break;
-    case "download":
-      downloadCode(row.tableName);
-      break;
-    case "config":
-      toDetail({
-        id: row.tableName,
-        name: "TabQueryPreview",
-        path: "preview",
-        title: t("pages.monitor.generator.actions.config"),
-        apiName: row.remark
-      });
-      break;
-    case "generate":
-      generateCode(row.tableName);
-      break;
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  preview: row =>
+    toDetail({
+      id: row.tableName,
+      name: "TabQueryDetail",
+      path: "queryDetail",
+      title: t("pages.monitor.generator.actions.preview"),
+      apiName: row.remark
+    }),
+  download: row => downloadCode(row.tableName),
+  config: row =>
+    toDetail({
+      id: row.tableName,
+      name: "TabQueryPreview",
+      path: "preview",
+      title: t("pages.monitor.generator.actions.config"),
+      apiName: row.remark
+    }),
+  generate: row => generateCode(row.tableName)
+});
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="form"
-      :loading="loading"
-      @search="onSearch"
-      @reset="onSearch"
-    />
-
-    <PureTableBar
-      :title="t('pages.monitor.generator.title')"
-      :columns="columns"
-      @refresh="onSearch"
-    >
-      <template #buttons>
-        <ReBatchActions
-          :actions="batchActions"
-          :selectedCount="changeList.length"
-          @batchAction="handleBatchAction"
-        />
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          row-key="tableName"
-          adaptive
-          :adaptiveConfig="{ offsetBottom: 45 }"
-          align-whole="center"
-          showOverflowTooltip
-          table-layout="auto"
-          default-expand-all
-          stripe
-          :loading="loading"
-          :size="size"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :pagination="pagination"
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          @selection-change="handleSelectionChange"
-          @page-size-change="handleSizeChange"
-          @page-current-change="handleCurrentChange"
-        >
-          <template #operation="{ row }">
-            <ReTableOperation
-              :row="row"
-              :size="size"
-              :operations="rowOperations"
-              @operation="handleRowOperation"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.monitor.generator.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :batch-actions="batchActions"
+    :row-operations="rowOperations"
+    :selected-count="changeList.length"
+    :show-export="false"
+    :table-props="{
+      rowKey: 'tableName',
+      'default-expand-all': true,
+      adaptiveConfig: { offsetBottom: 45 }
+    }"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @batch-action="handleBatchAction"
+    @row-operation="handleRowOperation"
+    @selection-change="handleSelectionChange"
+    @page-size-change="handleSizeChange"
+    @page-current-change="handleCurrentChange"
+  />
 </template>
-
-<style scoped lang="scss">
-:deep(.el-dropdown-menu__item i) {
-  margin: 0;
-}
-
-.main-content {
-  margin: 24px 24px 0 !important;
-}
-
-.search-form {
-  :deep(.el-form-item) {
-    margin-bottom: 12px;
-  }
-}
-</style>

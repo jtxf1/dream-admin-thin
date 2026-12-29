@@ -16,6 +16,10 @@ const props = withDefaults(defineProps<IStatusTagProps>(), {
 
 const { t } = useI18n();
 
+const durationValue = computed(
+  () => (props.time ?? Number.POSITIVE_INFINITY) <= (props.threshold ?? 100)
+);
+
 const resolvedOptions = computed<IStatusTagOption[]>(() => {
   if (props.preset === "enabled") {
     return [
@@ -31,11 +35,30 @@ const resolvedOptions = computed<IStatusTagOption[]>(() => {
       }
     ];
   }
+  if (props.preset === "duration") {
+    const label = `${props.time ?? 0}${props.unit ?? "ms"}`;
+    return [
+      {
+        value: true,
+        label,
+        type: "success"
+      },
+      {
+        value: false,
+        label,
+        type: "warning"
+      }
+    ];
+  }
   return props.options ?? [];
 });
 
+const effectiveValue = computed(() =>
+  props.preset === "duration" ? durationValue.value : props.value
+);
+
 const resolved = computed(() =>
-  resolveStatusTag(props.value, resolvedOptions.value, {
+  resolveStatusTag(effectiveValue.value, resolvedOptions.value, {
     label: props.fallbackLabel ?? String(props.value ?? ""),
     type: props.type,
     effect: props.effect,

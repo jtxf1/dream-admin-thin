@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useStorage } from "./utils/hook";
-import { PureTableBar } from "@/components/RePureTableBar";
 import { useRenderIcon } from "@/components/ReIcon/src/hooks";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
@@ -17,7 +14,6 @@ defineOptions({
   name: "ToolLocalStorage"
 });
 const { t } = useI18n();
-const tableRef = ref();
 const {
   formQuery,
   loading,
@@ -70,96 +66,52 @@ const batchActions = computed<BatchAction[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "upload":
-      formUpload();
-      break;
-    case "edit":
-      openDialog("edit", multipleSelection[0]);
-      break;
-    case "delete":
-      deleteAll();
-      break;
-    case "export":
-      exportClick();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  upload: () => formUpload(),
+  edit: () => openDialog("edit", multipleSelection[0]),
+  delete: () => deleteAll(),
+  export: () => exportClick()
+});
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="formQuery"
-      :loading="loading"
-      @search="onSearch"
-      @reset="resetForm()"
-    />
-
-    <PureTableBar
-      :title="t('pages.sysTools.storage.title')"
-      :columns="columns"
-      @refresh="onSearch"
-    >
-      <template #buttons>
-        <ReTableActions
-          :actions="tableActions"
-          :selectedCount="multipleSelection.length"
-          :loading="loading"
-          @action="handleTableAction"
-        />
-        <ReBatchActions
-          :actions="batchActions"
-          :selectedCount="multipleSelection.length"
-          @batchAction="handleTableAction"
-        />
-        <ReExport :loading="loading" @export="exportClick" />
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          ref="tableRef"
-          row-key="id"
-          align-whole="center"
-          table-layout="auto"
-          :loading="loading"
-          :size="size"
-          stripe
-          adaptive
-          :adaptiveConfig="{ offsetBottom: 108 }"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :pagination="pagination"
-          :paginationSmall="size === 'small' ? true : false"
-          showOverflowTooltip
-          default-expand-all
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          @selection-change="handleSelectionChange"
-          @page-size-change="handleSizeChange"
-          @page-current-change="handleCurrentChange"
-        >
-          <template #image="{ row, index }">
-            <el-image
-              v-if="row?.type === '图像' || row?.type === '图片'"
-              preview-teleported
-              loading="lazy"
-              :src="row.path"
-              :preview-src-list="dataList.map(v => v.path)"
-              :initial-index="index"
-              fit="cover"
-              class="w-25 h-25"
-            />
-            <el-avatar
-              v-if="row?.type !== '图像' && row?.type !== '图片'"
-              :icon="useRenderIcon('ep:files')"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.sysTools.storage.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :table-actions="tableActions"
+    :batch-actions="batchActions"
+    :selected-count="multipleSelection.length"
+    :table-props="{ 'default-expand-all': true }"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @table-action="handleTableAction"
+    @batch-action="handleTableAction"
+    @selection-change="handleSelectionChange"
+    @page-size-change="handleSizeChange"
+    @page-current-change="handleCurrentChange"
+    @export="exportClick"
+  >
+    <template #image="{ row, index }">
+      <el-image
+        v-if="row?.type === '图像' || row?.type === '图片'"
+        preview-teleported
+        loading="lazy"
+        :src="row.path"
+        :preview-src-list="dataList.map(v => v.path)"
+        :initial-index="index"
+        fit="cover"
+        class="w-25 h-25"
+      />
+      <el-avatar
+        v-if="row?.type !== '图像' && row?.type !== '图片'"
+        :icon="useRenderIcon('ep:files')"
+      />
+    </template>
+  </ReCrudTablePage>
 </template>

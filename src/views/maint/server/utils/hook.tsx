@@ -5,14 +5,12 @@ import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
 import { CRUD } from "@/api/utils";
 import { useCrudTable } from "@/hooks/useCrudTable";
-import { useCrudDialog } from "@/hooks/useCrudDialog";
+import { useCrudFormDialog } from "@/hooks/useCrudFormDialog";
 
 export function useServer() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "serverDeploy";
-  /** 新增编辑弹窗 */
-  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   const {
     formQuery,
     dataList,
@@ -80,65 +78,21 @@ export function useServer() {
       slot: "operation"
     }
   ]);
-  /**
-   * 新增修改函数
-   * @param mode 模式
-   * @param row 数据
-   */
-  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const formInline = {
-      id: row?.id,
-      version: row?.version,
-      account: row?.account,
-      ip: row?.ip,
-      name: row?.name,
-      password: row?.password,
-      port: row?.port
-    };
-    const title =
-      mode === "add"
-        ? t("pages.maint.server.dialogs.addTitle")
-        : t("pages.maint.server.dialogs.editTitle");
-    const confirmTitle =
-      mode === "add"
-        ? t("pages.maint.server.dialogs.addConfirm")
-        : t("pages.maint.server.dialogs.editConfirm");
-    openCrudDialog({
-      title,
-      formInline,
+  const { openDialog } = useCrudFormDialog<FormItemProps, FormItemProps>(
+    {
+      url: crudURL,
       component: editForm,
+      i18nPrefix: "pages.maint.server",
       width: "25%",
-      confirmTitle,
-      failedText: t(
-        mode === "add"
-          ? "common.messages.addFailed"
-          : "common.messages.editFailed"
-      ),
-      onSubmit: async (curData, formInstance) => {
-        const valid = await formInstance?.validate().catch(() => false);
-        if (!valid) return false;
-        if (mode === "add") {
-          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        } else if (mode === "edit") {
-          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        }
-        message(
-          t(
-            mode === "add"
-              ? "pages.maint.server.messages.addSuccess"
-              : "pages.maint.server.messages.editSuccess",
-            { name: curData.name }
-          ),
-          {
-            type: "success"
-          }
-        );
-        onSearch();
-      },
+      createFormInline: (_mode, row) => ({
+        id: row?.id,
+        version: row?.version,
+        account: row?.account,
+        ip: row?.ip,
+        name: row?.name,
+        password: row?.password,
+        port: row?.port
+      }),
       extraButtons: [
         {
           label: t("pages.maint.server.actions.testConnect"),
@@ -172,8 +126,9 @@ export function useServer() {
           }
         }
       ]
-    });
-  }
+    },
+    onSearch
+  );
   return {
     formQuery,
     loading,

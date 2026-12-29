@@ -1,20 +1,16 @@
 import editForm from "../form.vue";
 import upload from "../upload.vue";
-import { message } from "@/utils/message";
 import { addDialog } from "@/components/ReDialog";
 import { computed, h } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps, FormQuery } from "./types";
-import { CRUD } from "@/api/utils";
 import { useCrudTable } from "@/hooks/useCrudTable";
-import { useCrudDialog } from "@/hooks/useCrudDialog";
+import { useCrudFormDialog } from "@/hooks/useCrudFormDialog";
 
 export function useStorage() {
   const { t } = useI18n();
   /** 请求URL */
   const crudURL = "localStorage";
-  /** 新增编辑弹窗 */
-  const { openDialog: openCrudDialog } = useCrudDialog<FormItemProps>();
   const {
     formQuery,
     dataList,
@@ -101,70 +97,46 @@ export function useStorage() {
       minWidth: 70
     }
   ]);
-  /**
-   * 新增修改函数
-   * @param mode 模式
-   * @param row 数据
-   */
-  function openDialog(mode: "add" | "edit" = "add", row?: FormItemProps) {
-    const formInline = {
-      id: row?.id,
-      version: row?.version,
-      realName: row?.realName || "",
-      name: row?.name || "",
-      suffix: row?.suffix || "",
-      path: row?.path || "",
-      type: row?.type || "",
-      size: row?.size || ""
-    };
-    openCrudDialog({
-      title: t(
-        mode === "add"
-          ? "pages.sysTools.storage.dialogs.addTitle"
-          : "pages.sysTools.storage.dialogs.editTitle"
-      ),
-      formInline,
+  const { openDialog } = useCrudFormDialog<FormItemProps, FormItemProps>(
+    {
+      url: crudURL,
       component: editForm,
+      i18nPrefix: "pages.sysTools.storage",
       width: "40%",
-      confirmTitle: t(
-        mode === "add"
-          ? "pages.sysTools.storage.dialogs.confirmAdd"
-          : "pages.sysTools.storage.dialogs.confirmEdit"
-      ),
-      failedText: t(
-        mode === "add"
-          ? "pages.sysTools.storage.messages.addFailed"
-          : "pages.sysTools.storage.messages.editFailed"
-      ),
-      onSubmit: async (curData, formInstance) => {
-        const valid = await formInstance?.validate().catch(() => false);
-        if (!valid) return false;
-        if (mode === "add") {
-          await CRUD.post<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        } else if (mode === "edit") {
-          await CRUD.put<FormItemProps, FormItemProps>(crudURL, {
-            data: curData
-          });
-        }
-        message(
-          t(
-            mode === "add"
-              ? "pages.sysTools.storage.messages.addSuccess"
-              : "pages.sysTools.storage.messages.editSuccess",
-            {
-              name: curData.name || t("pages.sysTools.storage.messages.unknown")
-            }
-          ),
+      createFormInline: (_mode, row) => ({
+        id: row?.id,
+        version: row?.version,
+        realName: row?.realName || "",
+        name: row?.name || "",
+        suffix: row?.suffix || "",
+        path: row?.path || "",
+        type: row?.type || "",
+        size: row?.size || ""
+      }),
+      confirmTitle: mode =>
+        t(
+          mode === "add"
+            ? "pages.sysTools.storage.dialogs.confirmAdd"
+            : "pages.sysTools.storage.dialogs.confirmEdit"
+        ),
+      failedText: mode =>
+        t(
+          mode === "add"
+            ? "pages.sysTools.storage.messages.addFailed"
+            : "pages.sysTools.storage.messages.editFailed"
+        ),
+      successText: (mode, data) =>
+        t(
+          mode === "add"
+            ? "pages.sysTools.storage.messages.addSuccess"
+            : "pages.sysTools.storage.messages.editSuccess",
           {
-            type: "success"
+            name: data.name || t("pages.sysTools.storage.messages.unknown")
           }
-        );
-        onSearch();
-      }
-    });
-  }
+        )
+    },
+    onSearch
+  );
   function formUpload(
     title = t("pages.sysTools.storage.dialogs.uploadTitle"),
     row?: FormItemProps

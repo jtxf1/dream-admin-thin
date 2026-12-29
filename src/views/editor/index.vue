@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useI18n } from "vue-i18n";
-import { Code } from "./components";
+import { Code } from "@/components/ReCodeEditor";
 
 /**
  * 编辑器页面组件

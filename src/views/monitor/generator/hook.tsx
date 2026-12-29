@@ -1,4 +1,6 @@
 import { message } from "@/utils/message";
+import { useBlobExport } from "@/hooks/useBlobExport";
+import { useCrudTable } from "@/hooks/useCrudTable";
 import { CRUD } from "@/api/utils";
 import {
   download,
@@ -8,12 +10,12 @@ import {
   generate
 } from "@/api/generator/generator";
 import { getAllDepts } from "@/api/system/dict";
-import { computed, reactive, ref, onMounted, toRaw } from "vue";
+import { computed, ref, toRaw } from "vue";
 import { useI18n } from "vue-i18n";
-import type { PaginationProps } from "@pureadmin/table";
 import { isString, isEmpty } from "@pureadmin/utils";
 import { useMultiTagsStoreHook } from "@/store/modules/multiTags";
 import { formatDateTime } from "@/utils/date";
+import type { PageQuery } from "@/utils/http/ApiAbstract";
 import {
   useRouter,
   useRoute,
@@ -22,24 +24,58 @@ import {
   type RouteRecordName
 } from "vue-router";
 
+interface GeneratorQuery extends PageQuery {
+  username?: string;
+  name?: string;
+}
+
+interface GeneratorTable {
+  id?: number | string;
+  tableName: string;
+  engine?: string;
+  coding?: string;
+  remark?: string;
+  createTime?: Date;
+}
+
 export function useGenerator() {
   const { t } = useI18n();
-  const form = reactive({
-    username: "",
-    name: "",
-    size: 10,
-    page: 0
-  });
-  const dataList = ref([]);
   const dictsAll = ref([]);
-  const changeList = ref([]);
-  const loading = ref(true);
-  const pagination = reactive<PaginationProps>({
-    total: 0,
-    pageSize: 10,
-    pageSizes: [10, 20, 50],
-    currentPage: 1,
-    background: true
+  const changeList = ref<string[]>([]);
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange
+  } = useCrudTable<GeneratorQuery, GeneratorTable>({
+    url: "generator/tables",
+    createQuery: () => ({
+      username: "",
+      name: "",
+      size: 10,
+      page: 0
+    }),
+    fetcher: async params => {
+      const res = await CRUD.get<GeneratorTable, GeneratorQuery>(
+        "generator/tables",
+        {
+          params: toRaw(params.params)
+        }
+      );
+      //初始化dict
+      await getAllDepts().then(data => {
+        dictsAll.value = data.data;
+      });
+      return res;
+    },
+    onSelectionChange: rows => {
+      changeList.value = rows.map(person => person.tableName);
+    }
   });
   const columns = computed<TableColumnList>(() => [
     {
@@ -79,20 +115,6 @@ export function useGenerator() {
     }
   ]);
 
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    onSearch();
-  }
-
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    onSearch();
-  }
-
-  function handleSelectionChange(val) {
-    changeList.value = val.map(person => person.tableName);
-  }
-
   function handleOffline(row) {
     message(
       t("pages.monitor.generator.messages.offlineSuccess", {
@@ -103,50 +125,12 @@ export function useGenerator() {
     onSearch();
   }
 
-  async function onSearch() {
-    loading.value = true;
-    const forms = toRaw(form);
-    forms.page = pagination.currentPage - 1;
-    forms.size = pagination.pageSize;
-    const { data } = await CRUD.get("generator/tables", {
-      params: forms
-    });
-    dataList.value = data.content;
-    pagination.total = data.totalElements;
-    //初始化dict
-    await getAllDepts().then(data => {
-      dictsAll.value = data.data;
-    });
-
-    loading.value = false;
-  }
-
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  const downloadCode = name => {
-    download(name).then(data => {
-      const a = document.createElement("a");
-      const url = window.URL.createObjectURL(data); // 创建媒体流 url ，详细了解可自己查 URL.createObjectURL（推荐 MDN ）
-
-      // 创建一个 a 标签，并设置其 href 属性和显示样式
-      a.href = url;
-      a.style.display = "none";
-      a.download = name + ".zip";
-      document.body.appendChild(a);
-      a.click();
-      // 点击 a 标签后，移除 a 标签
-      a.parentNode.removeChild(a);
-      // 释放对象 URL，避免内存泄漏
-      window.URL.revokeObjectURL(url); // 删除创建的媒体流 url 对象
-      message(t("common.messages.exportSuccess"), {
-        type: "success"
-      });
-    });
-  };
+  const { exportClick: downloadCode } = useBlobExport(
+    (name?: string) => download(name),
+    {
+      fileName: name => (name ? name + ".zip" : undefined)
+    }
+  );
 
   const syncCode = (syncList?: string[]) => {
     sync(syncList?.length > 0 ? syncList : changeList.value).then(() => {
@@ -157,6 +141,8 @@ export function useGenerator() {
     });
   };
 
+  const dataList1 = ref([]);
+
   const saveCode = () => {
     put(dataList1.value).then(() => {
       message(t("common.messages.saveSuccess"), {
@@ -164,12 +150,6 @@ export function useGenerator() {
       });
     });
   };
-
-  onMounted(() => {
-    onSearch();
-  });
-
-  const dataList1 = ref([]);
 
   const columns1 = computed<TableColumnList>(() => [
     {
@@ -313,7 +293,7 @@ export function useGenerator() {
     });
   }
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,

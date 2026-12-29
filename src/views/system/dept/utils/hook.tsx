@@ -1,33 +1,110 @@
 import { message } from "@/utils/message";
 import * as Dept from "@/api/system/dept";
-import { computed, reactive, ref, onMounted } from "vue";
+import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import type { FormItemProps } from "../utils/types";
 import { cloneDeep, isAllEmpty } from "@pureadmin/utils";
 import { usePublicHooks } from "@/utils/theme";
 import { ElMessageBox, type CascaderProps } from "element-plus";
 import { formatDateTime } from "@/utils/date";
+import { createIndexMethod } from "@/utils/tableColumns";
+import { useCrudTable } from "@/hooks/useCrudTable";
 
 export function useDept() {
   const { t } = useI18n();
-  const form = reactive({
-    name: "",
-    enabled: null,
-    createTime: ""
-  });
 
   const formRef = ref();
-  const dataList = ref([]);
   const deptCascader = ref([]);
-  const loading = ref(true);
-  const multipleSelection = ref([]);
   const switchLoadMap = ref({});
   const { switchStyle } = usePublicHooks();
 
+  function extractFields(arr) {
+    const result = [];
+
+    arr.forEach(item => {
+      const obj = {
+        value: item.id,
+        label: item.name,
+        subCount: item.subCount,
+        leaf: item.subCount === 0,
+        children: extractFields(item.children)
+      };
+      result.push(obj);
+    });
+
+    return result;
+  }
+
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    handleDelete,
+    deleteAll,
+    exportClick
+  } = useCrudTable<Dept.DeptQueryCriteria, Dept.IDept>({
+    url: "dept",
+    createQuery: () => new Dept.DeptQueryCriteria(),
+    buildParams: formQuery => {
+      const queryType = new Dept.DeptQueryCriteria();
+
+      if (!isAllEmpty(formQuery.name)) {
+        queryType.name = formQuery.name;
+      }
+      if (!isAllEmpty(formQuery.enabled)) {
+        queryType.enabled = formQuery.enabled;
+      }
+      if (!isAllEmpty(formQuery.createTime)) {
+        queryType.createTime = formQuery.createTime;
+      }
+      return queryType;
+    },
+    fetcher: async ({ params }) => {
+      const res = await Dept.getDepts(params);
+      const depts = res.data;
+      deptCascader.value = extractFields(depts);
+      return {
+        ...res,
+        data: {
+          content: depts,
+          totalElements: depts.length
+        }
+      };
+    },
+    deleter: ids => Dept.del(ids as number[]),
+    deleteConfirm: false,
+    batchConfirm: {
+      content: count =>
+        t("pages.system.dept.messages.deleteSelectedConfirm", { count }),
+      title: t("common.systemTip"),
+      confirmButtonText: t("common.ok"),
+      cancelButtonText: t("common.cancel")
+    },
+    deleteSuccessText: ({ row }) =>
+      row
+        ? t("pages.system.dept.messages.deleteSuccess", { name: row.name })
+        : t("pages.system.dept.messages.deleteSelectedSuccess"),
+    fetchFailedText: t("pages.system.dept.messages.fetchFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    deleteFailedText: t("pages.system.dept.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    batchDeleteFailedText: t("pages.system.dept.messages.deleteFailed", {
+      error: t("common.messages.unknownError")
+    }),
+    exportFailedText: t("common.messages.exportFailed")
+  });
+
   /** 表格索引 */
-  const indexMethod = (index: number) => {
-    return index + 1;
-  };
+  const indexMethod = createIndexMethod();
 
   const columns = computed<TableColumnList>(() => [
     {
@@ -80,60 +157,6 @@ export function useDept() {
       slot: "operation"
     }
   ]);
-
-  function resetForm(formEl) {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  }
-
-  async function onSearch() {
-    dataList.value = [];
-    loading.value = true;
-    try {
-      const queryType = new Dept.DeptQueryCriteria();
-
-      if (!isAllEmpty(form.name)) {
-        queryType.name = form.name;
-      }
-      if (!isAllEmpty(form.enabled)) {
-        queryType.enabled = form.enabled;
-      }
-      if (!isAllEmpty(form.createTime)) {
-        queryType.createTime = form.createTime;
-      }
-      const depts = (await Dept.getDepts(queryType)).data;
-      dataList.value = depts;
-      deptCascader.value = extractFields(depts);
-    } catch (error) {
-      message(
-        t("pages.system.dept.messages.fetchFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    } finally {
-      loading.value = false;
-    }
-  }
-  function extractFields(arr) {
-    const result = [];
-
-    arr.forEach(item => {
-      const obj = {
-        value: item.id,
-        label: item.name,
-        subCount: item.subCount,
-        leaf: item.subCount === 0,
-        children: extractFields(item.children)
-      };
-      result.push(obj);
-    });
-
-    return result;
-  }
 
   function copyFields(arr: any[], id?: number) {
     const result: any[] = cloneDeep(arr);
@@ -265,26 +288,6 @@ export function useDept() {
     }
   }
 
-  async function handleDelete(row) {
-    try {
-      await Dept.del([row.id]);
-      message(
-        t("pages.system.dept.messages.deleteSuccess", { name: row.name }),
-        { type: "success" }
-      );
-      onSearch();
-    } catch (error) {
-      message(
-        t("pages.system.dept.messages.deleteFailed", {
-          error: error.message || t("common.messages.unknownError")
-        }),
-        {
-          type: "error"
-        }
-      );
-    }
-  }
-
   async function onChange({ row, index }) {
     try {
       await ElMessageBox.confirm(
@@ -355,17 +358,15 @@ export function useDept() {
       row.enabled = !row.enabled;
     }
   }
-  onMounted(() => {
-    onSearch();
-  });
 
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
     deptCascader,
     multipleSelection,
+    pagination,
     /** 搜索 */
     onSearch,
     /** 重置 */
@@ -374,6 +375,16 @@ export function useDept() {
     openDialog,
     /** 删除部门 */
     handleDelete,
+    /** 分页大小 */
+    handleSizeChange,
+    /** 第几页 */
+    handleCurrentChange,
+    /** 多选 */
+    handleSelectionChange,
+    /** 删除 */
+    deleteAll,
+    /** 导出 */
+    exportClick,
     formRef,
     dialogVisible,
     dialogLoading,

@@ -3,14 +3,12 @@ import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useHistory } from "./utils/hook";
 import type { FormProps } from "./utils/types";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
+import { useDialogForm } from "@/hooks/useDialogForm";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 
 const props = withDefaults(defineProps<FormProps>(), {
   formInline: () => ({
@@ -23,9 +21,8 @@ defineOptions({
   name: "MntDeployHistory"
 });
 const { t } = useI18n();
-const tableRef = ref();
 const rowRef = ref();
-const newFormInline = ref(props.formInline);
+const { newFormInline } = useDialogForm(props);
 const {
   formQuery,
   loading,
@@ -73,17 +70,13 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleBatchAction = (action: string) => {
-  if (action === "delete") {
-    deleteAll();
-  }
-};
+const { handleAction: handleBatchAction } = useTableActionHandlers({
+  delete: () => deleteAll()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  if (action === "delete") {
-    handleDelete(row);
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  delete: row => handleDelete(row)
+});
 
 const handleCurrentChange2 = (row?: any) => {
   rowRef.value = row;
@@ -95,67 +88,32 @@ defineExpose({ getRef });
 </script>
 
 <template>
-  <div class="main">
-    <ReSearchForm
-      :fields="searchFields"
-      :model="formQuery"
-      :loading="loading"
-      @search="onSearch"
-      @reset="resetForm()"
-    />
-
-    <PureTableBar
-      :title="t('pages.maint.history.title')"
-      :columns="columns"
-      @refresh="onSearch"
-    >
-      <template #buttons>
-        <div v-if="formInline?.id === null || formInline?.id === ''">
-          <ReBatchActions
-            :actions="batchActions"
-            :selectedCount="multipleSelection.length"
-            @batchAction="handleBatchAction"
-          />
-          <ReExport :loading="loading" @export="exportClick" />
-        </div>
-      </template>
-      <template v-slot="{ size, dynamicColumns }">
-        <pure-table
-          ref="tableRef"
-          row-key="id"
-          align-whole="center"
-          table-layout="auto"
-          :loading="loading"
-          :size="size"
-          stripe
-          adaptive
-          :adaptiveConfig="{ offsetBottom: 108 }"
-          :data="dataList"
-          :columns="dynamicColumns"
-          :pagination="pagination"
-          :paginationSmall="size === 'small' ? true : false"
-          showOverflowTooltip
-          default-expand-all
-          :header-cell-style="{
-            background: 'var(--el-fill-color-light)',
-            color: 'var(--el-text-color-primary)'
-          }"
-          highlight-current-row
-          @selection-change="handleSelectionChange"
-          @page-size-change="handleSizeChange"
-          @page-current-change="handleCurrentChange"
-          @current-change="handleCurrentChange2"
-        >
-          <template #operation="{ row }">
-            <ReTableOperation
-              :row="row"
-              :size="size"
-              :operations="rowOperations"
-              @operation="handleRowOperation"
-            />
-          </template>
-        </pure-table>
-      </template>
-    </PureTableBar>
-  </div>
+  <ReCrudTablePage
+    :title="t('pages.maint.history.title')"
+    :search-fields="searchFields"
+    :search-model="formQuery"
+    :loading="loading"
+    :columns="columns"
+    :data="dataList"
+    :pagination="pagination"
+    :batch-actions="batchActions"
+    :row-operations="rowOperations"
+    :selected-count="multipleSelection.length"
+    :show-batch-actions="formInline?.id === null || formInline?.id === ''"
+    :show-export="formInline?.id === null || formInline?.id === ''"
+    :table-props="{
+      'default-expand-all': true,
+      'highlight-current-row': true
+    }"
+    @search="onSearch"
+    @reset="resetForm()"
+    @refresh="onSearch"
+    @batch-action="handleBatchAction"
+    @row-operation="handleRowOperation"
+    @selection-change="handleSelectionChange"
+    @page-size-change="handleSizeChange"
+    @page-current-change="handleCurrentChange"
+    @current-change="handleCurrentChange2"
+    @export="exportClick"
+  />
 </template>

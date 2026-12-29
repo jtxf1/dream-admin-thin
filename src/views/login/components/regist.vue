@@ -12,6 +12,7 @@ import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import Lock from "~icons/ri/lock-fill";
 import Iphone from "~icons/ep/iphone";
 import User from "~icons/ri/user-3-fill";
+import VerifyCodeButton from "./VerifyCodeButton.vue";
 
 const { t } = useI18n();
 const checked = ref(false);
@@ -24,7 +25,6 @@ const ruleForm = reactive({
   repeatPassword: ""
 });
 const ruleFormRef = ref<FormInstance>();
-const { isDisabled, text } = useVerifyCode();
 
 const onUpdate = async (formEl: FormInstance | undefined) => {
   if (!formEl) return;
@@ -98,17 +98,7 @@ function onBack() {
             :placeholder="t('login.smsVerifyCode')"
             :prefix-icon="useRenderIcon('ri:shield-keyhole-line')"
           />
-          <el-button
-            :disabled="isDisabled"
-            class="ml-2"
-            @click="useVerifyCode().start(ruleFormRef, 'phone')"
-          >
-            {{
-              text.length > 0
-                ? text + t("login.info")
-                : t("login.getVerifyCode")
-            }}
-          </el-button>
+          <VerifyCodeButton :form-ref="ruleFormRef" prop="phone" />
         </div>
       </el-form-item>
     </Motion>

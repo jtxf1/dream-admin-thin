@@ -1,25 +1,75 @@
-import { message } from "@/utils/message";
-import { get, del } from "@/api/monitor/online";
-import { computed, reactive, ref, onMounted, toRaw } from "vue";
+import { computed } from "vue";
 import { useI18n } from "vue-i18n";
-import type { PaginationProps } from "@pureadmin/table";
-import { CRUD } from "@/api/utils";
+import {
+  get,
+  del,
+  type IOnline,
+  type IOnlineQueryCriteria
+} from "@/api/monitor/online";
+import { message } from "@/utils/message";
 import { formatDateTime } from "@/utils/date";
+import { useCrudTable } from "@/hooks/useCrudTable";
+
+type OnlineRow = IOnline & { id?: number | string };
 
 export function useOnline() {
   const { t } = useI18n();
-  const form = reactive({
-    username: ""
+  const {
+    formQuery,
+    dataList,
+    loading,
+    pagination,
+    multipleSelection,
+    onSearch,
+    resetForm,
+    handleSizeChange,
+    handleCurrentChange,
+    handleSelectionChange,
+    exportClick
+  } = useCrudTable<IOnlineQueryCriteria, OnlineRow>({
+    url: "auth/online",
+    createQuery: () => ({
+      page: 0,
+      size: 10,
+      username: ""
+    }),
+    fetcher: params => get({ username: params.params.username })
   });
-  const dataList = ref([]);
-  const changeList = ref([]);
-  const loading = ref(true);
-  const pagination = reactive<PaginationProps>({
-    total: 0,
-    pageSize: 10,
-    currentPage: 1,
-    background: true
-  });
+
+  async function handleOffline(row: OnlineRow) {
+    try {
+      await del([row?.id as string]);
+      message(
+        t("pages.monitor.online.messages.offlineSuccess", {
+          name: row.nickName
+        }),
+        { type: "success" }
+      );
+      await onSearch();
+    } catch {
+      message(
+        t("pages.monitor.online.messages.offlineFailed", {
+          name: row.nickName
+        }),
+        { type: "error" }
+      );
+    }
+  }
+
+  async function handleOfflineAll() {
+    try {
+      await del(multipleSelection.value.map(item => item.id as string));
+      message(t("pages.monitor.online.messages.offlineAllSuccess"), {
+        type: "success"
+      });
+      await onSearch();
+    } catch {
+      message(t("pages.monitor.online.messages.offlineAllFailed"), {
+        type: "error"
+      });
+    }
+  }
+
   const columns = computed<TableColumnList>(() => [
     {
       type: "selection",
@@ -68,99 +118,28 @@ export function useOnline() {
     }
   ]);
 
-  /**
-   * 分页大小
-   * @param val pageSize
-   */
-  function handleSizeChange(val: number) {
-    pagination.pageSize = val;
-    onSearch();
-  }
-  /**
-   * 第几页
-   * @param val 第几页
-   */
-  function handleCurrentChange(val: number) {
-    pagination.currentPage = val;
-    onSearch();
-  }
-  function handleSelectionChange(val) {
-    changeList.value = val.map(person => person.id);
-  }
-
-  function handleOffline(row) {
-    del([row?.id])
-      .then(() => {
-        message(
-          t("pages.monitor.online.messages.offlineSuccess", {
-            name: row.nickName
-          }),
-          { type: "success" }
-        );
-        onSearch();
-      })
-      .catch(() => {
-        message(
-          t("pages.monitor.online.messages.offlineFailed", {
-            name: row.nickName
-          }),
-          { type: "error" }
-        );
-      });
-  }
-  function handleOfflineAll() {
-    del(changeList.value)
-      .then(() => {
-        message(t("pages.monitor.online.messages.offlineAllSuccess"), {
-          type: "success"
-        });
-        onSearch();
-      })
-      .catch(() => {
-        message(t("pages.monitor.online.messages.offlineAllFailed"), {
-          type: "error"
-        });
-      });
-  }
-
-  async function onSearch() {
-    loading.value = true;
-    const { data } = await get(toRaw(form));
-    dataList.value = data.content;
-    pagination.total = data.totalElements;
-
-    loading.value = false;
-  }
-
-  const resetForm = formEl => {
-    if (!formEl) return;
-    formEl.resetFields();
-    onSearch();
-  };
-
-  const exportClick = async () => {
-    CRUD.download("auth/online");
-    message(t("common.messages.exportSuccess"), {
-      type: "success"
-    });
-  };
-  onMounted(() => {
-    onSearch();
-  });
-
   return {
-    form,
+    formQuery,
     loading,
     columns,
     dataList,
+    multipleSelection,
     pagination,
+    /** 搜索 */
     onSearch,
+    /** 重置 */
     resetForm,
-    handleOffline,
+    /** 强制下线 */
+    handleDelete: handleOffline,
+    /** 分页大小 */
     handleSizeChange,
+    /** 第几页 */
     handleCurrentChange,
+    /** 多选 */
     handleSelectionChange,
-    handleOfflineAll,
+    /** 批量强制下线 */
+    deleteAll: handleOfflineAll,
+    /** 导出 */
     exportClick
   };
 }

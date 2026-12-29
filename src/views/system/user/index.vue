@@ -1,13 +1,9 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
+import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useUser } from "./utils/hook";
-import { PureTableBar } from "@/components/RePureTableBar";
-import { ReSearchForm } from "@/components/ReSearchForm";
-import { ReTableActions } from "@/components/ReTableActions";
-import { ReBatchActions } from "@/components/ReBatchActions";
-import { ReExport } from "@/components/ReExport";
-import { ReTableOperation } from "@/components/ReTableOperation";
+import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import { ReDeptTree } from "@/components/ReDeptTree";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
@@ -20,22 +16,21 @@ defineOptions({
 
 const { t } = useI18n();
 const treeRef = ref();
-const formRef = ref();
 const tableRef = ref();
 
 const {
-  form,
+  formQuery,
   loading,
   columns,
   dataList,
+  multipleSelection,
   treeData,
   treeLoading,
-  selectedNum,
   pagination,
   userEdit,
   onSearch,
   resetForm,
-  onbatchDel,
+  deleteAll,
   openDialog,
   onTreeSelect,
   handleDelete,
@@ -144,46 +139,26 @@ const rowOperations = computed<TableOperation[]>(() => [
   }
 ]);
 
-const handleTableAction = (action: string) => {
-  switch (action) {
-    case "add":
-      openDialog();
-      break;
-    case "edit":
-      openDialog("edit", userEdit.user);
-      break;
-    case "delete":
-      onbatchDel();
-      break;
-    case "export":
-      exportClick();
-      break;
-    case "resetBatch":
-      handleResetBatch();
-      break;
-  }
-};
+const { handleAction: handleTableAction } = useTableActionHandlers({
+  add: () => openDialog(),
+  edit: () => openDialog("edit", userEdit.user),
+  delete: () => deleteAll(),
+  export: () => exportClick(),
+  resetBatch: () => handleResetBatch()
+});
 
-const handleRowOperation = (action: string, row: any) => {
-  switch (action) {
-    case "edit":
-      openDialog("edit", row);
-      break;
-    case "delete":
-      handleDelete(row);
-      break;
-    case "upload":
-      handleUpload(row);
-      break;
-    case "reset":
-      handleReset(row);
-      break;
-  }
-};
+const { handleAction: handleRowOperation } = useTableActionHandlers<any>({
+  edit: row => openDialog("edit", row),
+  delete: row => handleDelete(row),
+  upload: row => handleUpload(row),
+  reset: row => handleReset(row)
+});
 
 // 重置表单时清空部门树选中状态
-const handleResetForm = formEl => {
-  resetForm(formEl);
+const handleResetForm = () => {
+  formQuery.deptId = undefined;
+  formQuery.deptIds = [];
+  resetForm();
   // 清空ReDeptTree组件的选中状态
   treeRef.value?.onTreeReset(true);
 };
@@ -207,66 +182,31 @@ const handleSearch = () => {
       @tree-select="onTreeSelect"
     />
     <div class="w-[calc(100%-200px)]">
-      <ReSearchForm
-        :fields="searchFields"
-        :model="form"
-        :loading="loading"
-        @search="handleSearch"
-        @reset="handleResetForm(formRef)"
-      />
-
-      <PureTableBar
+      <ReCrudTablePage
+        ref="tableRef"
         :title="t('pages.system.user.title')"
+        :search-fields="searchFields"
+        :search-model="formQuery"
+        :loading="loading"
         :columns="columns"
+        :data="dataList"
+        :pagination="pagination"
+        :table-actions="tableActions"
+        :batch-actions="batchActions"
+        :row-operations="rowOperations"
+        :selected-count="multipleSelection.length"
+        :table-props="{ showOverflowTooltip: false }"
+        @search="handleSearch"
+        @reset="handleResetForm"
         @refresh="onSearch"
-      >
-        <template #buttons>
-          <ReTableActions
-            :actions="tableActions"
-            :selectedCount="selectedNum"
-            :loading="loading"
-            @action="handleTableAction"
-          />
-          <ReBatchActions
-            :actions="batchActions"
-            :selectedCount="selectedNum"
-            @batchAction="handleTableAction"
-          />
-          <ReExport :loading="loading" @export="exportClick" />
-        </template>
-        <template v-slot="{ size, dynamicColumns }">
-          <pure-table
-            ref="tableRef"
-            row-key="id"
-            adaptive
-            stripe
-            align-whole="center"
-            table-layout="auto"
-            :loading="loading"
-            :size="size"
-            :data="dataList"
-            :columns="dynamicColumns"
-            :pagination="pagination"
-            :paginationSmall="size === 'small' ? true : false"
-            :header-cell-style="{
-              background: 'var(--el-fill-color-light)',
-              color: 'var(--el-text-color-primary)'
-            }"
-            @selection-change="handleSelectionChange"
-            @page-size-change="handleSizeChange"
-            @page-current-change="handleCurrentChange"
-          >
-            <template #operation="{ row }">
-              <ReTableOperation
-                :row="row"
-                :size="size"
-                :operations="rowOperations"
-                @operation="handleRowOperation"
-              />
-            </template>
-          </pure-table>
-        </template>
-      </PureTableBar>
+        @table-action="handleTableAction"
+        @batch-action="handleTableAction"
+        @row-operation="handleRowOperation"
+        @selection-change="handleSelectionChange"
+        @page-size-change="handleSizeChange"
+        @page-current-change="handleCurrentChange"
+        @export="exportClick"
+      />
     </div>
   </div>
 </template>

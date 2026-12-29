@@ -146,6 +146,36 @@ describe("useCrudTable", () => {
     expect(table.dataList.length).toBe(1);
   });
 
+  it("支持自定义查询参数与选择变化回调", async () => {
+    const onSelectionChange = vi.fn();
+    const buildParams = vi.fn((query: Query) => ({
+      ...query,
+      blurry: "custom"
+    }));
+    const table = setup({ buildParams, onSelectionChange });
+
+    await table.onSearch();
+    expect(crudMock.get).toHaveBeenCalledWith("serverDeploy", {
+      params: expect.objectContaining({ blurry: "custom" })
+    });
+
+    table.handleSelectionChange([{ id: 1 }]);
+    expect(onSelectionChange).toHaveBeenCalledWith([{ id: 1 }]);
+  });
+
+  it("支持自定义导出失败文案", async () => {
+    const consoleErrorSpy = vi
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    crudMock.download.mockRejectedValueOnce(new Error("failed"));
+    const table = setup({ exportFailedText: "导出失败" });
+
+    await table.exportClick();
+
+    expect(messageMock).toHaveBeenCalledWith("导出失败", { type: "error" });
+    consoleErrorSpy.mockRestore();
+  });
+
   it("exportClick 成功与失败均给出提示", async () => {
     const table = setup();
     const consoleErrorSpy = vi
