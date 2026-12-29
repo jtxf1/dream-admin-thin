@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStandardBatchActions } from "@/utils/crudActions";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
@@ -7,7 +8,6 @@ import { useRenderIcon } from "@/components/ReIcon/src/hooks";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
-import type { BatchAction } from "@/components/ReBatchActions/src/types";
 
 defineOptions({
   // 定义组件的名称
@@ -56,15 +56,7 @@ const tableActions = computed<TableAction[]>(() => [
   }
 ]);
 
-const batchActions = computed<BatchAction[]>(() => [
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    disabled: count => count <= 0
-  }
-]);
+const batchActions = useStandardBatchActions();
 
 const { handleAction: handleTableAction } = useTableActionHandlers({
   upload: () => formUpload(),

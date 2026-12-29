@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { useStandardBatchActions } from "@/utils/crudActions";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
@@ -6,7 +7,6 @@ import { useJobs } from "./utils/hook";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
 import type { TableAction } from "@/components/ReTableActions/src/types";
-import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
 // 定时任务管理（cronExpression / beanName / jobName），与 system/job 的岗位管理是两个不同模块
@@ -74,15 +74,7 @@ const tableActions = computed<TableAction[]>(() => [
   }
 ]);
 
-const batchActions = computed<BatchAction[]>(() => [
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    disabled: count => count <= 0
-  }
-]);
+const batchActions = useStandardBatchActions();
 
 const rowOperations = computed<TableOperation[]>(() => [
   {

@@ -1,5 +1,6 @@
 import { h, defineComponent } from "vue";
 import { Icon, addIcon, type IconifyIcon } from "@iconify/vue/dist/offline";
+import { iconifyAttrs } from "./attrs";
 
 // Iconify Icon在Vue里本地使用（用于内网环境）
 export default defineComponent({
@@ -23,30 +24,16 @@ export default defineComponent({
         Icon,
         {
           icon: this.icon,
-          "aria-hidden": false,
-          style: attrs?.style
-            ? Object.assign(attrs.style, { outline: "none" })
-            : { outline: "none" },
-          ...attrs
+          ...iconifyAttrs(attrs)
         },
         {
           default: () => []
         }
       );
     } else {
-      return h(
-        this.icon,
-        {
-          "aria-hidden": false,
-          style: attrs?.style
-            ? Object.assign(attrs.style, { outline: "none" })
-            : { outline: "none" },
-          ...attrs
-        },
-        {
-          default: () => []
-        }
-      );
+      return h(this.icon, iconifyAttrs(attrs), {
+        default: () => []
+      });
     }
   }
 });

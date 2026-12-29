@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { useStandardBatchActions } from "@/utils/crudActions";
 import { computed, ref } from "vue";
 import { useI18n } from "vue-i18n";
 import { useHistory } from "./utils/hook";
 import type { FormProps } from "./utils/types";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 import { useDialogForm } from "@/hooks/useDialogForm";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
@@ -48,15 +48,7 @@ const searchFields = computed<SearchFormField[]>(() => [
   }
 ]);
 
-const batchActions = computed<BatchAction[]>(() => [
-  {
-    label: t("common.delete"),
-    type: "danger",
-    icon: "ep:delete",
-    action: "delete",
-    disabled: count => count <= 0
-  }
-]);
+const batchActions = useStandardBatchActions();
 
 const rowOperations = computed<TableOperation[]>(() => [
   {

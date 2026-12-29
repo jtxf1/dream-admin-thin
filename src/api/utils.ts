@@ -1,4 +1,4 @@
-import type { PureHttpRequestConfig } from "@/utils/http/types";
+import type { PureHttpRequestConfig } from "@/utils/http/modules/types";
 import type { AxiosRequestConfig } from "axios";
 import type { ApiAbstract, Page } from "@/utils/http/ApiAbstract";
 import { downloadBlob } from "@/utils/download";

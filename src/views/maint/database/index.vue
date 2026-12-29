@@ -1,11 +1,11 @@
 <script setup lang="ts">
+import { useStandardTableActions } from "@/utils/crudActions";
 import { computed } from "vue";
 import { useI18n } from "vue-i18n";
 import { useTableActionHandlers } from "@/hooks/useTableActionHandlers";
 import { useDatabase } from "./utils/hook";
 import { ReCrudTablePage } from "@/components/ReCrudTablePage";
 import type { SearchFormField } from "@/components/ReSearchForm/src/types";
-import type { TableAction } from "@/components/ReTableActions/src/types";
 import type { BatchAction } from "@/components/ReBatchActions/src/types";
 import type { TableOperation } from "@/components/ReTableOperation/src/types";
 
@@ -49,21 +49,7 @@ const searchFields = computed<SearchFormField[]>(() => [
   }
 ]);
 
-const tableActions = computed<TableAction[]>(() => [
-  {
-    label: t("common.add"),
-    type: "primary",
-    icon: "ri:add-circle-line",
-    action: "add"
-  },
-  {
-    label: t("common.edit"),
-    type: "success",
-    icon: "ep:edit-pen",
-    action: "edit",
-    disabled: count => count !== 1
-  }
-]);
+const tableActions = useStandardTableActions();
 
 const batchActions = computed<BatchAction[]>(() => [
   {
