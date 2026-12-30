@@ -64,9 +64,12 @@ const defaultConfig: AxiosRequestConfig = {
       const arr: string[] = [];
       Object.keys(params).forEach(key => {
         if (params[key] !== undefined && params[key] !== null) {
-          arr.push(
-            `${encodeURIComponent(key)}=${encodeURIComponent(String(params[key]))}`
+          // 逗号保持原样（如 sort=id,asc、deptIds=2,17），避免后端按 %2C 解析异常
+          const value = encodeURIComponent(String(params[key])).replace(
+            /%2C/gi,
+            ","
           );
+          arr.push(`${encodeURIComponent(key)}=${value}`);
         }
       });
       return arr.join("&");

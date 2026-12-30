@@ -1,7 +1,7 @@
 # AI 生成代码提示
 
 > 适用范围：`dream-admin-thin`（Vue 3 + TypeScript 后台管理系统，基于 vue-pure-admin 精简版 i18n 分支扩展）
-> 核对基准：当前仓库工作区代码（2026-12-29，基准提交 `c98090d`）
+> 核对基准：当前仓库工作区代码（2026-12-30，基准提交 `aee3866`）
 > 使用原则：以下内容均以仓库实际代码为准；依赖版本以 `pnpm-lock.yaml` 为准；生成代码前先核对相关文件，禁止虚构目录、接口、组件或依赖。
 
 ## 1. 技术栈与环境
@@ -121,7 +121,7 @@ dream-admin-thin/
 ### 4.1 HTTP 封装
 
 - 入口：`src/utils/http/index.ts` 导出单例 `http`；请求方法 `http.request<T>(method, url, param?: AxiosRequestConfig, config?: PureHttpRequestConfig)`，另有 `get/post/put/delete` 便捷方法。
-- 默认配置：`baseURL` 为空、超时 `10000ms`、`withCredentials=false`、自定义 `paramsSerializer`（过滤 `undefined/null` 后按对象 key 顺序拼接，不排序）。
+- 默认配置：`baseURL` 为空、超时 `10000ms`、`withCredentials=false`、自定义 `paramsSerializer`（过滤 `undefined/null` 后按对象 key 顺序拼接，不排序；值经 `encodeURIComponent` 编码但保留逗号原样，如 `sort=id,asc`、`deptIds=2,17`）。
 - 请求防抖/合并（`PureHttpRequestConfig.debounce`）：默认启用 `enabled: true`、`merge: true`；GET/HEAD/OPTIONS 等待 `500ms`，POST/PUT/DELETE/PATCH 等待 `800ms`；相同 method + url + 参数会合并重复请求。可用 `debounce: { enabled: false }` 关闭。
 - 请求拦截：自动附加 `Authorization: Bearer <token>`；白名单为 `/refresh-token`、`/login`、`/auth`、`/auth/*`、`/i/*`（其中 `/auth/*` 通配不包含 `/auth/logout`，登出请求会携带 token）；启动 NProgress；支持 `beforeRequestCallback`。
 - 响应拦截：默认返回 `response.data`；支持 `beforeResponseCallback`；业务层拿到的即 `ApiAbstract<T>` 或 `Page<T>` 等响应体（业务数据在 `res.data`），不要按 AxiosResponse 再解包一次。
@@ -185,7 +185,7 @@ dream-admin-thin/
 - `useTableActionHandlers`（`src/hooks/useTableActionHandlers.ts`）：`useTableActionHandlers(handlers)` 返回 `{ handleAction(action, payload?) }`，用于替换页面 `handleTableAction`/`handleBatchAction`/`handleRowOperation` 中的 `switch`；已用于 16 个列表页。
 - `useBlobExport`（`src/hooks/useBlobExport.ts`）：`useBlobExport(downloadFn, { fileName?, successText?, failedText? })` 返回 `{ exportClick(fileName?) }`，统一 Blob 下载与提示；已用于自定义导出的 `system/menu`、`monitor/logs/log`、`monitor/generator`，标准 CRUD 页（如 `system/{role,dept}`）统一使用 `useCrudTable().exportClick`。
 - `useMonitorData`（`src/hooks/useMonitorData.ts`）：`useMonitorData({ maxPoints?, swapField? })` 返回 `{ monitor, cpuValue, romValue, swapValue, cpuData, romData, xData, push(raw), reset() }`，统一 CPU/内存/Swap 归一化与滚动窗口；已用于 `welcome` 与 `monitor/server`（连接入口统一为 `useMonitorStream`，底层协议保持原状）。
-- `useMonitorStream`（`src/hooks/useMonitorStream.ts`）：`useMonitorStream({ mode, url, request?, onData, onOpen?, onError?, syncStoreStatus?, parseMessage? })` 返回 `{ connect(), close(), status }`。`mode: "event-source" | "fetch-stream"` 分别对应原生 `EventSource` GET 与 `useEventSource` fetch 流；**端点、请求参数与消息格式由调用方按原值传入**，hook 只统一生命周期、状态与数据出口，不替换后端协议。`fetch-stream` 模式内部监听 `useSSEStore.sseData` 并按游标轮转取值，`syncStoreStatus` 控制连接状态回写；组件卸载时自动清理。已用于 `welcome`（fetch-stream，POST `/auth/sse/objects`）与 `monitor/server`（event-source，原硬编码地址）。
+- `useMonitorStream`（`src/hooks/useMonitorStream.ts`）：`useMonitorStream({ mode, url, request?, onData, onOpen?, onError?, syncStoreStatus?, parseMessage? })` 返回 `{ connect(), close(), status }`。`mode: "event-source" | "fetch-stream"` 分别对应原生 `EventSource` GET 与 `useEventSource` fetch 流；**端点、请求参数与消息格式由调用方按原值传入**，hook 只统一生命周期、状态与数据出口，不替换后端协议。`fetch-stream` 模式内部监听 `useSSEStore.sseData` 并按游标轮转取值，`syncStoreStatus` 控制连接状态回写；组件卸载时自动清理。已用于 `welcome`（fetch-stream，POST `/auth/sse/objects`）与 `monitor/server`（event-source，原硬编码地址）。`fetch-stream` 的报文解析在 `src/utils/sse.ts` 的 `processBufferToJson`：先按 `removeChars`（store 默认 `\n`、`\r`、字面量 `"\n\n"`）去噪，再按帧头正则 `"?data:\s*"?` 切分并逐段 `JSON.parse`（后端 `/auth/sse/objects` 实际帧为 `"data: "{"cpu":...}"\n\n"`，帧内无真实换行，故切分必须同时容忍引号与冒号后的空格），解析失败的片段保留原文。
 - `useChartTheme`（`src/hooks/useChartTheme.ts`）：`useChartTheme("light" | "default"?)` 返回 `{ isDark, theme }`，统一 ECharts 明暗主题；welcome 图表用 `light`，监控图表用 `default`（默认）。已用于 `@/components/ReCharts` 下的 4 个图表组件（sparkline/圆环比用 `light`，监控 Gauge/折线用 `default`）。
 - `useDictOptions`（`src/hooks/useDictOptions.ts`）：`useDictOptions({ onError? })` 返回 `{ details, dictOptions, loading, load(name) }`，统一 `getDictDetail` 加载与 `{label, value}` 映射（兼容 `dictLabel`/`dictValue`）；失败时清空明细并回调 `onError`，提示文案仍由调用方决定。已用于 `system/job` 的字典加载。
 - `useCrudDialog`（`src/hooks/useCrudDialog.ts`）：
@@ -280,7 +280,7 @@ dream-admin-thin/
 ### 7.2 测试配置与范围
 
 - `vitest.config.ts`：`environment: "jsdom"`、`globals: true`、别名 `@`；`include` 仅匹配 `src/__tests__/**/*.test.ts`；已加载 `@vitejs/plugin-vue` 与 `@intlify/unplugin-vue-i18n/vite`（`include` 指向 `locales/**`），以便测试引入依赖 i18n 的工具时能解析 YAML。
-- 当前 25 个测试文件（92 个用例）位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/errorMonitor.test.ts`、`utils/debounce.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`utils/performance.test.ts`、`utils/auth.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`、`utils/tableHeightOptimizer.test.ts`。
+- 当前 26 个测试文件（93 个用例）位于 `src/__tests__/`：`api/login.test.ts`、`api/utils.test.ts`、`components/statusTag.test.ts`、`hooks/useCrudDialog.test.ts`、`hooks/useCrudTable.test.ts`、`hooks/useCrudFormDialog.test.ts`、`hooks/useDialogForm.test.ts`、`hooks/useTableActionHandlers.test.ts`、`hooks/useBlobExport.test.ts`、`hooks/useMonitorData.test.ts`、`utils/date.test.ts`、`utils/download.test.ts`、`utils/formRules.test.ts`、`utils/tableColumns.test.ts`、`utils/errorHandling.test.ts`、`utils/errorMonitor.test.ts`、`utils/debounce.test.ts`、`utils/motion.test.ts`、`utils/userStatus.test.ts`、`utils/performance.test.ts`、`utils/auth.test.ts`、`hooks/useChartTheme.test.ts`、`hooks/useDictOptions.test.ts`、`hooks/useMonitorStream.test.ts`、`utils/tableHeightOptimizer.test.ts`、`utils/sse.test.ts`。
 - 新增测试放 `src/__tests__/` 对应子目录；修改 hooks、组件 props/emits、工具函数时同步补充或更新单测。
 - 自动化测试流程由 `.github/workflows/ci.yml` 承担：`pnpm test` 与类型检查、lint、构建在 push / PR 时统一执行，不依赖本地手动触发。
 

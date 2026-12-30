@@ -266,7 +266,8 @@ export function useEventSource() {
       });
 
       const splitArray = bufferStr
-        .split('"data:"')
+        // 后端帧头为 `"data: "`（带引号、冒号后有空格），同时兼容无引号的 `data:`
+        .split(/"?data:\s*"?/)
         .filter(item => item.trim() !== "");
 
       const resultArray = splitArray.map(item => {
