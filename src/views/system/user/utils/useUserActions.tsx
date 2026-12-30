@@ -1,9 +1,11 @@
 import { h, watch, reactive } from "vue";
 import type { useI18n } from "vue-i18n";
 import { ZxcvbnFactory } from "@zxcvbn-ts/core";
-import { getKeyList, isAllEmpty } from "@pureadmin/utils";
+import { getKeyList, isAllEmpty, storageLocal } from "@pureadmin/utils";
 import { addDialog } from "@/components/ReDialog";
 import { message } from "@/utils/message";
+import { userKey, type DataInfo } from "@/utils/auth";
+import { useUserStoreHook } from "@/store/modules/user";
 import { baseUrlHello } from "@/api/utils";
 import * as User from "@/api/system/user";
 import * as Img from "@/api/tools/img";
@@ -74,16 +76,40 @@ export function useUserActions(deps: IUserActionsDeps) {
         const fd = new FormData();
         fd.append("file", blob, `avatar.${ext}`);
 
+        let url: string;
+        let key: string;
         try {
           // 串行等待：上传拿到地址后再写回用户信息，避免弹窗提前关闭、列表提前刷新
           const uploadResult = (await Img.uploadPost(fd)) as UploadResult;
-          const url = uploadResult?.data?.links?.url;
-          const key = uploadResult?.data?.key;
+          url = uploadResult?.data?.links?.url;
+          key = uploadResult?.data?.key;
           if (!url || !key) {
             throw new Error("上传返回值缺少头像地址或 key");
           }
+        } catch (error) {
+          message(t("pages.system.user.messages.avatarUploadFailed"), {
+            type: "error"
+          });
+          Logger.error("上传头像文件失败:", error);
+          closeLoading();
+          return;
+        }
 
+        try {
           await User.updateAvatarByid({ id: row.id, avatar: url, key });
+          // 上传当前登录用户的头像时同步缓存，避免导航栏/个人中心仍显示旧头像
+          const curUserInfo = storageLocal().getItem<DataInfo<number>>(userKey);
+          if (
+            curUserInfo?.user?.id === row.id ||
+            curUserInfo?.user?.username === row.username
+          ) {
+            storageLocal().setItem(userKey, {
+              ...curUserInfo,
+              avatar: url,
+              user: { ...curUserInfo.user, avatarPath: url }
+            });
+            useUserStoreHook().SET_AVATAR(url);
+          }
           message(t("pages.system.user.messages.avatarUploadSuccess"), {
             type: "success"
           });
@@ -91,10 +117,10 @@ export function useUserActions(deps: IUserActionsDeps) {
           done();
           onSearch();
         } catch (error) {
-          message(t("pages.system.user.messages.avatarUploadFailed"), {
+          message(t("pages.system.user.messages.avatarUpdateInfoFailed"), {
             type: "error"
           });
-          Logger.error("上传头像失败:", error);
+          Logger.error("更新头像信息失败:", error);
           closeLoading();
         }
       }

@@ -2,6 +2,7 @@
 import { ref, watch, nextTick, onMounted, onBeforeUnmount } from "vue";
 import { useI18n } from "vue-i18n";
 import ImgCutter from "vue-img-cutter";
+import "vue-img-cutter/vue-img-cutter.css";
 import { formatBytes } from "@pureadmin/utils";
 import { Logger } from "@/utils/http/modules/logger";
 
@@ -231,7 +232,10 @@ onBeforeUnmount(() => observer?.disconnect());
 }
 
 .cropper-panel {
+  display: flex;
   flex: 1 1 240px;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
 }
 
@@ -240,12 +244,6 @@ onBeforeUnmount(() => observer?.disconnect());
   font-size: 12px;
   color: var(--el-text-color-secondary);
   text-align: center;
-}
-
-.cropper-preview {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
 }
 
 .cropper-preview-frame {
@@ -281,8 +279,15 @@ onBeforeUnmount(() => observer?.disconnect());
   text-align: center;
 }
 
-/* 覆盖并隐藏子组件中的弹窗底栏（isModal=false 时不需要） */
+/* isModal=false 时底栏承载选图与确认裁剪按钮，不能隐藏；仅收敛对齐 */
 :deep(.i-dialog-footer) {
-  display: none !important;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 12px 0 4px;
+}
+
+:deep(.i-dialog-footer .btn-group) {
+  float: none;
 }
 </style>

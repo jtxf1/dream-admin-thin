@@ -29,7 +29,7 @@
   - `/avatar` → `${VITE_APP_BASE_API}avatar`；
   - `/file` → `${VITE_APP_BASE_API}file`；
   - `/ws` → `VITE_APP_WS_API`，`ws: true`；
-  - `/hello` → `https://free.picui.cn`，`secure: false`。
+  - `/hello` → `https://free.picui.cn`，`secure: false`（仅 `baseUrlHello` 的非绝对地址会命中；图床绝对地址现直接访问，不再走该代理）。
 - 运行配置：`public/platform-config.json` 必须存在，`src/config/index.ts` 在挂载前用 axios 请求 `${VITE_PUBLIC_PATH}platform-config.json` 并写入全局 `$config`，随后 `main.ts` 通过 `injectResponsiveStorage(app, config)` 注入 `responsive-storage`；缺失会抛错。平台配置优先修改该 JSON，而不是改代码常量。
 
 ## 2. 目录与命名
@@ -136,7 +136,7 @@ dream-admin-thin/
 - `ApiAbstract<T>`（`src/utils/http/ApiAbstract.ts`）：`status`、`timestamp`、`message`、`data`；`Page<T>`：`content: T[]`、`totalElements?: number`。
 - `PageQuery`：`page`（默认 `0`，从 0 开始）、`size`（默认 `10`）、`sort`（默认 `"id,asc"`）、`createTime?: [Date, Date]`。
 - 分页页面 UI 的 `currentPage` 从 `1` 开始；请求时转换为 `page = currentPage - 1`；列表取 `res.data.content`，总数取 `res.data.totalElements`。
-- URL 前缀：`baseUrlApi`（`/api/`）、`baseUrlAuth`（`/auth/`）、`baseUrlAvatar`（`/avatar/`）、`baseUrlHello`（`/hello/`）。
+- URL 前缀：`baseUrlApi`（`/api/`）、`baseUrlAuth`（`/auth/`）、`baseUrlAvatar`（`/avatar/`）、`baseUrlHello`（图床绝对地址 `http(s)://` 原样返回，其余拼 `/hello/`；图床已迁到 `chn.picui.cn`，`/hello` 代理指向的 `free.picui.cn` 已停服，绝对地址再套代理必然 404）。
 
 ### 4.3 CRUD 单例与 API 模块
 

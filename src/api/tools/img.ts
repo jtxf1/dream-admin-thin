@@ -72,7 +72,7 @@ export const imageTokens = (): Promise<ApiAbstract<IImgData>> => {
 export const uploadPost = async (data: FormData): Promise<IImgReturn> => {
   try {
     const req = await imageTokens();
-    const token = req?.data?.data?.tokens[0]?.token;
+    const token = req?.data?.data?.tokens[0]?.token.value;
 
     if (!token) {
       throw new Error("获取上传令牌失败");

@@ -41,7 +41,12 @@ describe("URL 工具函数", () => {
     expect(baseUrlApi("users")).toBe("/api/users");
     expect(baseUrlAuth("login")).toBe("/auth/login");
     expect(baseUrlAvatar("avatar.png")).toBe("/avatar/avatar.png");
-    expect(baseUrlHello("https://free.picui.cn/a.png")).toBe("/hello/a.png");
+    // 图床绝对地址不再套 /hello 代理，避免拼到已停服的 free.picui.cn 上 404
+    expect(baseUrlHello("https://chn.picui.cn/0/2026/12/30/a.png")).toBe(
+      "https://chn.picui.cn/0/2026/12/30/a.png"
+    );
+    expect(baseUrlHello("a.png")).toBe("/hello/a.png");
+    expect(baseUrlHello("")).toBe("/hello/");
   });
 
   it("移除已知前缀并保留未知路径", () => {

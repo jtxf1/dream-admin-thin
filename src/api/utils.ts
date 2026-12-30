@@ -23,8 +23,12 @@ export const pagination: PaginationProps = {
 export const baseUrlApi = (url: string): string => `/api/${url}`;
 export const baseUrlAuth = (url: string): string => `/auth/${url}`;
 export const baseUrlAvatar = (url: string): string => `/avatar/${url}`;
+/**
+ * 图片访问地址：图床绝对地址原样返回（新图在 chn.picui.cn，而 /hello 代理仅指向
+ * 已停服的 free.picui.cn，再套一层代理路径必然 404），非绝对地址维持 /hello 代理
+ */
 export const baseUrlHello = (url: string): string =>
-  `/hello/${removeUrlPrefix(url)}`;
+  /^https?:\/\//i.test(url) ? url : `/hello/${removeUrlPrefix(url)}`;
 
 /**
  * 去除url指定前缀
